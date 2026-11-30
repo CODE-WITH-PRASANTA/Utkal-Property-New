@@ -14,8 +14,8 @@ import "./Topbar.css";
 const CONTACT_ITEMS = [
   {
     icon: FaPhoneVolume,
-    text: "+91 70776 06668",
-    href: "tel:+917077606668",
+    text: "+91 70776 00666",
+    href: "tel:+917077600666",
     className: "Topbar-item--phone",
   },
   {
@@ -43,7 +43,7 @@ const Topbar = () => {
               <FaBuilding />
             </span>
             <span className="Topbar-tagline-text">
-              Welcome to <strong>Utkal Builders</strong> — Trusted Real Estate
+              <strong>Utkal Property</strong> — Trusted Real Estate
             </span>
           </div>
         </div>
@@ -79,13 +79,13 @@ const Topbar = () => {
             )}
 
             <a
-              href="mailto:support@utkalproperty.com"
+              href="mailto:project@utkalproperty.com"
               className="Topbar-item Topbar-link Topbar-item--email"
             >
               <span className="Topbar-icon-wrap" aria-hidden="true">
                 <FaEnvelope className="Topbar-icon" />
               </span>
-              <span className="Topbar-text">support@utkalproperty.com</span>
+              <span className="Topbar-text">project@utkalproperty.com</span>
             </a>
           </div>
 

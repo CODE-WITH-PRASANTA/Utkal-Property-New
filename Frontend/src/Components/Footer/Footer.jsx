@@ -164,18 +164,18 @@ const Footer = () => {
               </span>
             </a>
 
-            <a href="tel:+917077606668" className="uf-line" aria-label="Call Office Hotline">
+            <a href="tel:+917077600666" className="uf-line" aria-label="Call Office Hotline">
               <span className="uf-line-icon" aria-hidden="true">
                 <FiPhoneCall size={20} />
               </span>
               <span className="uf-line-text">
                 <small>Office Hotline</small>
-                <b>+91 70776 06668</b>
+                <b>+91 70776 00666</b>
               </span>
             </a>
 
             <a
-              href="mailto:support@utkalproperty.com"
+              href="mailto:project@utkalproperty.com"
               className="uf-line"
               aria-label="Email Utkal Property Support"
             >
@@ -184,7 +184,7 @@ const Footer = () => {
               </span>
               <span className="uf-line-text">
                 <small>Email</small>
-                <b>support@utkalproperty.com</b>
+                <b>project@utkalproperty.com</b>
               </span>
             </a>
 

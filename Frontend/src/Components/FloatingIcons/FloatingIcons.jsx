@@ -2,17 +2,17 @@ import React, { useEffect, useRef, useState } from "react";
 import "./FloatingIcons.css";
 
 /* ---------------------------------
-   Utkal Builders Contact Numbers
+   Utkal Property Contact Numbers
 --------------------------------- */
 const CONTACT = {
-  officeDisplay: "+91 70776 06668",
-  officeTel: "+917077606668",
+  officeDisplay: "+91 70776 00666",
+  officeTel: "+917077600666",
   advisorDisplay: "+91 83389 08897",
   whatsapp: "918338908897",
 };
 
 const WHATSAPP_MESSAGE = encodeURIComponent(
-  "Hello Utkal Builders! I would like to inquire about your properties."
+  "Hello Utkal Property! I would like to inquire about your properties."
 );
 
 const CALL_HREF = `tel:${CONTACT.officeTel}`;
@@ -260,7 +260,7 @@ const FloatingIcons = () => {
   };
 
   return (
-    <aside className="FloatingIcons" aria-label="Utkal Builders quick actions">
+    <aside className="FloatingIcons" aria-label="Utkal Property quick actions">
       {/* Scroll to top */}
       <div
         className={`FloatingIcons__item FloatingIcons__item--scroll ${
@@ -307,7 +307,7 @@ const FloatingIcons = () => {
         <a
           href={CALL_HREF}
           className="FloatingIcons__btn FloatingIcons__btn--call"
-          aria-label={`Call Utkal Builders Office Hotline ${CONTACT.officeDisplay}`}
+          aria-label={`Call Utkal Property Office Hotline ${CONTACT.officeDisplay}`}
           title={`Call Office: ${CONTACT.officeDisplay}`}
         >
           <PhoneIcon />
@@ -324,7 +324,7 @@ const FloatingIcons = () => {
           target="_blank"
           rel="noopener noreferrer"
           className="FloatingIcons__btn FloatingIcons__btn--whatsapp"
-          aria-label={`Chat with Utkal Builders on WhatsApp ${CONTACT.advisorDisplay}`}
+          aria-label={`Chat with Utkal Property on WhatsApp ${CONTACT.advisorDisplay}`}
           title={`WhatsApp Advisor: ${CONTACT.advisorDisplay}`}
         >
           <WhatsAppIcon />
