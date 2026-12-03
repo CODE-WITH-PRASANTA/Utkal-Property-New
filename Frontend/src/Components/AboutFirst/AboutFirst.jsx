@@ -149,9 +149,8 @@ const AboutFirst = () => {
               </h3>
 
               <p className="AboutFirst__itemText AboutMain__itemText">
-                To become the most trusted name in homes and property,
-                known for quality construction, transparent dealings
-                and communities that grow more valuable with time.
+               To be Bhubaneswar's most trusted name in real estate — renowned for quality service, transparent dealings,
+                and thriving communities that grow in value over time.
               </p>
 
             </div>
@@ -194,9 +193,9 @@ const AboutFirst = () => {
               </h3>
 
               <p className="AboutFirst__itemText AboutMain__itemText">
-                To make buying a home simple and stress-free by
-                listening closely, building carefully and delivering
-                every promise on the day we agreed.
+                To guide families through every step of buying, selling,
+                 and building homes with honest advice, verified titles,
+                  and uncompromising quality.
               </p>
 
             </div>

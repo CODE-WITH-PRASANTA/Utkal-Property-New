@@ -8,11 +8,8 @@ const MOBILE_BREAKPOINT = 900; // must match the CSS media query
 const navLinks = [
   { title: "Home", path: "/" },
   { title: "Properties", path: "/properties" },
-  { title: "About", path: "/about" },
-  { title: "FAQ", path: "/faq" },
+  { title: "New Project", path: "/new-project" },
   { title: "Blog", path: "/blog" },
-  { title: "Our Team", path: "/our-team" },
-  { title: "Contact", path: "/contact" },
 ];
 
 const Navbar = () => {

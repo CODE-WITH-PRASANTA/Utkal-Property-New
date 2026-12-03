@@ -19,7 +19,7 @@ const PrivacyPolicyMain = () => {
             </div>
             <div className="PrivacyPolicyMain-headerText">
               <h1 className="PrivacyPolicyMain-title">Privacy Policy</h1>
-              <p className="PrivacyPolicyMain-date">Last Updated: April 26, 2024</p>
+              <p className="PrivacyPolicyMain-date">Last Updated: April 26, 2026</p>
             </div>
           </div>
           <p className="PrivacyPolicyMain-intro">

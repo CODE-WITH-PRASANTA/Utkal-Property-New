@@ -257,6 +257,10 @@
   display: flex;
   gap: 14px;
   margin-bottom: 26px;
+  color: var(--text);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform 0.22s ease;
 }
 
 .uf-addr:last-child {
@@ -267,6 +271,7 @@
   color: var(--gold-soft);
   flex-shrink: 0;
   margin-top: 3px;
+  transition: transform 0.22s ease, color 0.22s ease;
 }
 
 .uf-badge {
@@ -280,12 +285,31 @@
   padding: 6px 18px;
   border-radius: 999px;
   margin-bottom: 10px;
+  transition: filter 0.22s ease;
 }
 
 .uf-addr-text {
   font-size: 15px;
   line-height: 1.7;
   color: var(--text);
+  transition: color 0.22s ease;
+}
+
+.uf-addr:hover {
+  transform: translateX(4px);
+}
+
+.uf-addr:hover .uf-addr-icon {
+  color: var(--gold);
+  transform: scale(1.1);
+}
+
+.uf-addr:hover .uf-badge {
+  filter: brightness(1.08);
+}
+
+.uf-addr:hover .uf-addr-text {
+  color: var(--gold-soft);
 }
 
 /* ---------- Contact ---------- */
@@ -504,7 +528,7 @@
 .uf-bottom-inner {
   max-width: 1500px;
   margin: 0 auto;
-  padding: 24px 100px 30px 170px; /* left clears the floating Enquiry button, right clears the call/WhatsApp buttons */
+  padding: 24px 100px 30px 170px;
   border-top: 1px solid var(--gold);
   display: flex;
   align-items: center;

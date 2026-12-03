@@ -1,5 +1,6 @@
 
 
+import Calculator from '../../Components/Calculator/Calculator'
 import HomeEight from '../../Components/HomeEight/HomeEight'
 import HomeFive from '../../Components/HomeFive/HomeFive'
 import HomeOne from '../../Components/HomeOne/HomeOne'
@@ -14,8 +15,9 @@ const Home = () => {
        <HomeTwo />
        <HomeThree />
        <HomeFive />
+       <Calculator/>
        <HomeSeven />
-       <HomeEight />
+       <HomeEight/>
     </div>
   )
 }

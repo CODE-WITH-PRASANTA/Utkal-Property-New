@@ -16,6 +16,14 @@ import {
 } from 'react-icons/fa';
 import { FiPhoneCall, FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
 
+const HEAD_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  'Legwork Services Pvt.Ltd, Plot No- 55, Lane 2, Road 2, Jagannath Vihar, Baramunda, Bhubaneswar, Odisha 751003'
+)}`;
+
+const BRANCH_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  'LIG-35, Satyauryan, Po-Sahid Nagar, Infront of Lodia Apartment, Toshali AAH Complex, Bhubaneswar, Odisha'
+)}`;
+
 const Footer = () => {
   return (
     <footer className="uf" aria-label="Site Footer">
@@ -111,19 +119,33 @@ const Footer = () => {
           <div className="uf-col">
             <h4 className="uf-title">Office Address</h4>
 
-            <div className="uf-addr">
+            <a
+              href={HEAD_OFFICE_MAP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="uf-addr"
+              aria-label="Open Head Office location on Google Maps"
+              title="Open Head Office on Google Maps"
+            >
               <FiMapPin className="uf-addr-icon" size={24} aria-hidden="true" />
               <div>
                 <span className="uf-badge">Head Office</span>
                 <p className="uf-addr-text">
                   Plot No-55, Lane-2, Road-2,<br />
-                  Jagrath Vihar, Baramunda,<br />
+                  Jagannath Vihar, Baramunda,<br />
                   Bhubaneswar, Pin-751003
                 </p>
               </div>
-            </div>
+            </a>
 
-            <div className="uf-addr">
+            <a
+              href={BRANCH_OFFICE_MAP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="uf-addr"
+              aria-label="Open Branch Office location on Google Maps"
+              title="Open Branch Office on Google Maps"
+            >
               <FiMapPin className="uf-addr-icon" size={24} aria-hidden="true" />
               <div>
                 <span className="uf-badge">Branch</span>
@@ -133,7 +155,7 @@ const Footer = () => {
                   Toshali AAH Complex)
                 </p>
               </div>
-            </div>
+            </a>
           </div>
 
           {/* ---------- Contact Seller + Newsletter ---------- */}

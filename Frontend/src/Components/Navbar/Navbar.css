@@ -51,8 +51,8 @@
 .navbar-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   text-decoration: none;
+  flex-shrink: 0;
 }
 
 .navbar-logo-img {
@@ -62,35 +62,13 @@
   display: block;
 }
 
-.navbar-brand-text {
-  display: flex;
-  flex-direction: column;
-}
-
-.navbar-brand-title {
-  font-size: 19px;
-  font-weight: 800;
-  color: var(--navbar-text-dark);
-  line-height: 1;
-  letter-spacing: -0.2px;
-}
-
-.navbar-brand-subtitle {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--navbar-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-top: 2px;
-}
-
 /* =====================================================
    NAVIGATION LINKS (PREMIUM ACTIVE STATE)
 ===================================================== */
 .navbar-links {
   display: flex;
   align-items: center;
-  gap: 36px;
+  gap: 44px;
   list-style: none;
 }
 
@@ -99,10 +77,11 @@
   display: inline-block;
   padding: 8px 2px;
   text-decoration: none;
-  font-size: 15px;
+  font-size: 15.5px;
   font-weight: 700;
-  letter-spacing: 0.1px;
+  letter-spacing: 0.15px;
   color: var(--navbar-text-dark);
+  white-space: nowrap;
   transition: color 0.25s ease;
 }
 
@@ -115,7 +94,12 @@
   width: 100%;
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(90deg, var(--navbar-gold), var(--navbar-gold-light), var(--navbar-gold));
+  background: linear-gradient(
+    90deg,
+    var(--navbar-gold),
+    var(--navbar-gold-light),
+    var(--navbar-gold)
+  );
   transform: translateX(-50%) scaleX(0);
   transform-origin: center;
   transition: transform 0.3s cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -149,42 +133,22 @@
 .navbar-desktop-actions {
   display: flex;
   align-items: center;
-  gap: 28px;
+  flex-shrink: 0;
 }
 
-.navbar-auth-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--navbar-text-dark);
-  transition: opacity 0.2s ease;
-}
-
-.navbar-auth-link:hover {
-  opacity: 0.8;
-}
-
-.navbar-auth-icon {
-  width: 20px;
-  height: 20px;
-  color: var(--navbar-text-dark);
-}
-
-/* CTA Sell Button */
+/* CTA Sell & Rent Button */
 .navbar-sell-btn {
   display: inline-flex;
   align-items: center;
   background-color: var(--navbar-primary);
   color: #ffffff;
-  padding: 10px 20px;
+  padding: 11px 22px;
   border-radius: 8px;
   text-decoration: none;
   font-size: 15px;
   font-weight: 700;
   gap: 12px;
+  white-space: nowrap;
   transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -233,7 +197,7 @@
 
 .navbar-toggle-icon::before,
 .navbar-toggle-icon::after {
-  content: '';
+  content: "";
   position: absolute;
   left: 0;
   width: 24px;
@@ -242,8 +206,13 @@
   transition: transform 0.25s ease, top 0.25s ease;
 }
 
-.navbar-toggle-icon::before { top: -7px; }
-.navbar-toggle-icon::after  { top: 7px; }
+.navbar-toggle-icon::before {
+  top: -7px;
+}
+
+.navbar-toggle-icon::after {
+  top: 7px;
+}
 
 /* Hamburger -> X */
 .navbar-toggle-icon.open {
@@ -283,7 +252,7 @@
 /* Responsive Styles */
 @media (max-width: 1024px) {
   .navbar-links {
-    gap: 22px;
+    gap: 28px;
   }
 }
 
@@ -368,6 +337,10 @@
 
 /* Mobile logo sizing adjustment */
 @media (max-width: 480px) {
+  .navbar-container {
+    padding: 10px 18px;
+  }
+
   .navbar-logo-img {
     width: 135px;
     height: auto;
