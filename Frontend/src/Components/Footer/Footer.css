@@ -72,7 +72,7 @@
 /* ---------- Grid ---------- */
 .uf-grid {
   display: grid;
-  grid-template-columns: 1.5fr 0.9fr 1.3fr 1.3fr;
+  grid-template-columns: 1.55fr 0.9fr 1.3fr 1.3fr;
   align-items: start;
 }
 
@@ -151,7 +151,7 @@
 
 .uf-name {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(20px, 1.6vw, 26px);
+  font-size: clamp(20px, 1.55vw, 25px);
   font-weight: 700;
   letter-spacing: 0.4px;
   color: #fff;
@@ -165,20 +165,21 @@
 .uf-sub {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   margin-top: 8px;
 }
 
 .uf-sub span {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 4px;
-  color: #fff;
-  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  color: var(--gold-soft);
+  line-height: 1.35;
 }
 
 .uf-sub i {
   flex: 1;
+  min-width: 18px;
   height: 1px;
   background: linear-gradient(90deg, var(--gold), transparent);
 }
@@ -580,7 +581,7 @@
     padding: 0 24px;
   }
   .uf-grid {
-    grid-template-columns: 1.4fr 0.9fr 1.3fr 1.3fr;
+    grid-template-columns: 1.45fr 0.9fr 1.3fr 1.3fr;
   }
 }
 
@@ -635,7 +636,7 @@
   }
   .uf-sub span {
     font-size: 12px;
-    letter-spacing: 3px;
+    letter-spacing: 0.4px;
   }
   .uf-news-form {
     flex-direction: column;

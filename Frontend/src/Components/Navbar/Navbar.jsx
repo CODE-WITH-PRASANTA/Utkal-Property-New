@@ -7,6 +7,7 @@ const MOBILE_BREAKPOINT = 900; // must match the CSS media query
 
 const navLinks = [
   { title: "Home", path: "/" },
+  { title: "About Us", path: "/about" },
   { title: "Properties", path: "/properties" },
   { title: "New Project", path: "/new-project" },
   { title: "Blog", path: "/blog" },

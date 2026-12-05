@@ -21,7 +21,7 @@ const HEAD_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${encod
 )}`;
 
 const BRANCH_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  'LIG-35, Satyauryan, Po-Sahid Nagar, Infront of Lodia Apartment, Toshali AAH Complex, Bhubaneswar, Odisha'
+  'LIG-35, Satya Nagar, Saheed Nagar, Bhubaneswar, Odisha 751007'
 )}`;
 
 const Footer = () => {
@@ -47,15 +47,14 @@ const Footer = () => {
                   UTKAL <span>PROPERTY</span>
                 </h2>
                 <div className="uf-sub">
-                  <span>PVT. LTD.</span>
+                  <span>A Unit of Legwork Services Pvt. Ltd</span>
                   <i aria-hidden="true" />
                 </div>
               </div>
             </div>
 
             <p className="uf-desc">
-              A Unit of Legwork Services Pvt. Ltd. Helping families find, buy and
-              sell homes with trust across Bhubaneswar.
+              Helping families find, buy and sell homes with trust across Bhubaneswar.
             </p>
 
             <div className="uf-social" aria-label="Social Media Links">
@@ -150,9 +149,9 @@ const Footer = () => {
               <div>
                 <span className="uf-badge">Branch</span>
                 <p className="uf-addr-text">
-                  LIG-35, Satyauryan, Po-Sahid Nagar,<br />
-                  Bhubaneswar (Infront of Lodia Apartment,<br />
-                  Toshali AAH Complex)
+                  LIG-35, Satyanagar, Infront of Neela Apartment,<br />
+                  Toshali Apartment Compound, Po- Sahid Nagar,<br />
+                  Bhubaneswar, Pin-751003
                 </p>
               </div>
             </a>
