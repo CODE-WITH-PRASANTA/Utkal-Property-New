@@ -64,8 +64,7 @@ const HomeFive = () => {
   const features = [
     {
       title: 'Find Real Estate',
-      description:
-        'Sumo petentium ut per, at his wisim utinam adipiscing. Est ei graeco.',
+      description: 'Discover your ideal address in Bhubaneswar',
       icon: (
         <svg viewBox="0 0 48 48" fill="none">
           <path d="M5 22L24 6L43 22" />
@@ -78,9 +77,8 @@ const HomeFive = () => {
       ),
     },
     {
-      title: 'Meet Relator',
-      description:
-        'Sumo petentium ut per, at his wisim utinam adipiscing. Est ei graeco.',
+      title: 'Meet Realtor',
+      description: 'Meet your trusted property advisors',
       icon: (
         <svg viewBox="0 0 48 48" fill="none">
           <rect x="15" y="4" width="19" height="15" rx="3" />
@@ -92,9 +90,21 @@ const HomeFive = () => {
       ),
     },
     {
-      title: 'Take The Keys',
-      description:
-        'Sumo petentium ut per, at his wisim utinam adipiscing. Est ei graeco.',
+      title: 'Take the Keys',
+      steps: [
+        {
+          label: 'Explore Verified Homes:',
+          text: 'Browse legally vetted properties across Bhubaneswar tailored to your budget',
+        },
+        {
+          label: 'Transparent Dealings & Guidance:',
+          text: 'Get complete support with site visits, valuation, home loans, and registration',
+        },
+        {
+          label: 'Take the Keys:',
+          text: 'Step into a home your family is proud to call its own',
+        },
+      ],
       icon: (
         <svg viewBox="0 0 48 48" fill="none">
           <circle cx="21" cy="16" r="9" />
@@ -165,15 +175,12 @@ const HomeFive = () => {
 
           <div className="home-five-heading">
             <h2>
-              How It works?
+              How It Works
               <br />
-              Find a perfect home
+              Find your next home
             </h2>
 
-            <p>
-              Pellentesque egestas elementum egestas faucibus sem.
-              Velit nunc egestas ut morbi. Leo diam diam.
-            </p>
+            <p>Guided by Trust and Transparency</p>
           </div>
 
           {/* FEATURES */}
@@ -191,7 +198,16 @@ const HomeFive = () => {
 
                 <div className="home-five-feature-text">
                   <h3>{feature.title}</h3>
-                  <p>{feature.description}</p>
+                  {feature.description && <p>{feature.description}</p>}
+                  {feature.steps && (
+                    <ol className="home-five-feature-steps">
+                      {feature.steps.map((step) => (
+                        <li key={step.label}>
+                          <strong>{step.label}</strong> {step.text}
+                        </li>
+                      ))}
+                    </ol>
+                  )}
                 </div>
               </div>
             ))}

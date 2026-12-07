@@ -16,6 +16,14 @@ import {
 } from 'react-icons/fa';
 import { FiPhoneCall, FiPhone, FiMail, FiMapPin } from 'react-icons/fi';
 
+const HEAD_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  'Legwork Services Pvt.Ltd, Plot No- 55, Lane 2, Road 2, Jagannath Vihar, Baramunda, Bhubaneswar, Odisha 751003'
+)}`;
+
+const BRANCH_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  'LIG-35, Satya Nagar, Saheed Nagar, Bhubaneswar, Odisha 751007'
+)}`;
+
 const Footer = () => {
   return (
     <footer className="uf" aria-label="Site Footer">
@@ -39,15 +47,14 @@ const Footer = () => {
                   UTKAL <span>PROPERTY</span>
                 </h2>
                 <div className="uf-sub">
-                  <span>PVT. LTD.</span>
+                  <span>A Unit of Legwork Services Pvt. Ltd</span>
                   <i aria-hidden="true" />
                 </div>
               </div>
             </div>
 
             <p className="uf-desc">
-              A Unit of Legwork Services Pvt. Ltd. Helping families find, buy and
-              sell homes with trust across Bhubaneswar.
+              Helping families find, buy and sell homes with trust across Bhubaneswar.
             </p>
 
             <div className="uf-social" aria-label="Social Media Links">
@@ -111,29 +118,43 @@ const Footer = () => {
           <div className="uf-col">
             <h4 className="uf-title">Office Address</h4>
 
-            <div className="uf-addr">
+            <a
+              href={HEAD_OFFICE_MAP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="uf-addr"
+              aria-label="Open Head Office location on Google Maps"
+              title="Open Head Office on Google Maps"
+            >
               <FiMapPin className="uf-addr-icon" size={24} aria-hidden="true" />
               <div>
                 <span className="uf-badge">Head Office</span>
                 <p className="uf-addr-text">
                   Plot No-55, Lane-2, Road-2,<br />
-                  Jagrath Vihar, Baramunda,<br />
+                  Jagannath Vihar, Baramunda,<br />
                   Bhubaneswar, Pin-751003
                 </p>
               </div>
-            </div>
+            </a>
 
-            <div className="uf-addr">
+            <a
+              href={BRANCH_OFFICE_MAP}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="uf-addr"
+              aria-label="Open Branch Office location on Google Maps"
+              title="Open Branch Office on Google Maps"
+            >
               <FiMapPin className="uf-addr-icon" size={24} aria-hidden="true" />
               <div>
                 <span className="uf-badge">Branch</span>
                 <p className="uf-addr-text">
-                  LIG-35, Satyauryan, Po-Sahid Nagar,<br />
-                  Bhubaneswar (Infront of Lodia Apartment,<br />
-                  Toshali AAH Complex)
+                  LIG-35, Satyanagar, Infront of Neela Apartment,<br />
+                  Toshali Apartment Compound, Po- Sahid Nagar,<br />
+                  Bhubaneswar, Pin-751003
                 </p>
               </div>
-            </div>
+            </a>
           </div>
 
           {/* ---------- Contact Seller + Newsletter ---------- */}
@@ -164,18 +185,18 @@ const Footer = () => {
               </span>
             </a>
 
-            <a href="tel:+917077606668" className="uf-line" aria-label="Call Office Hotline">
+            <a href="tel:+917077600666" className="uf-line" aria-label="Call Office Hotline">
               <span className="uf-line-icon" aria-hidden="true">
                 <FiPhoneCall size={20} />
               </span>
               <span className="uf-line-text">
                 <small>Office Hotline</small>
-                <b>+91 70776 06668</b>
+                <b>+91 70776 00666</b>
               </span>
             </a>
 
             <a
-              href="mailto:support@utkalproperty.com"
+              href="mailto:project@utkalproperty.com"
               className="uf-line"
               aria-label="Email Utkal Property Support"
             >
@@ -184,7 +205,7 @@ const Footer = () => {
               </span>
               <span className="uf-line-text">
                 <small>Email</small>
-                <b>support@utkalproperty.com</b>
+                <b>project@utkalproperty.com</b>
               </span>
             </a>
 

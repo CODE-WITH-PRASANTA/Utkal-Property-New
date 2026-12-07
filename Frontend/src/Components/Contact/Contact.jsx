@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { API_ENDPOINTS } from "../../config/api";
 import "./Contact.css";
 
 /* ==========================================
@@ -8,32 +9,46 @@ import "./Contact.css";
 const SITE_NAME = "Utkal Property";
 const SITE_TAGLINE = "A unit of Legwork Services Pvt Ltd";
 
-const MAP_QUERY = "90 Fifth Avenue, San Francisco, CA";
+const ADDRESS_LINES = [
+  "Utkal Property, Plot No 55, Lane - 2, Road - 2",
+  "Baramunda, Jagannath Vihar, Bhubaneswar - 751003",
+];
+
+const MAP_QUERY =
+  "Legwork Services Pvt.Ltd, Plot No- 55, Lane 2, Jagannath Vihar, Baramunda, Bhubaneswar, Odisha 751003";
 const MAP_SRC = `https://www.google.com/maps?q=${encodeURIComponent(
   MAP_QUERY
-)}&z=15&output=embed`;
+)}&z=16&output=embed`;
 const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
   MAP_QUERY
 )}`;
 
-const PHONE_DISPLAY = "+088 (246) 642-27-10";
-const PHONE_TEL = "+0882466422710";
-const EMAIL = "example@gmail.com";
+const PHONE_DISPLAY = "+91 7077600666";
+const PHONE_TEL = "+917077600666";
+const ADVISOR_NAME = "Krushna Chandra Panda";
+const ADVISOR_PHONE_DISPLAY = "+91 8338905897";
+const ADVISOR_PHONE_TEL = "+918338905897";
+const EMAIL = "project@utkalproperty.com";
 const REGISTER_LINK = "/register";
 
 const INFO = [
   {
     key: "address",
     title: "Our Address",
-    lines: ["90 Fifth Avenue, 3rd Floor", "San Francisco, CA 1980"],
+    lines: ADDRESS_LINES,
     action: "See on Map",
     href: MAP_LINK,
     external: true,
+    clickableText: true,
   },
   {
     key: "phone",
     title: "Contact Info",
-    lines: [PHONE_DISPLAY],
+    lines: [
+      PHONE_DISPLAY,
+      `Property Advisor: ${ADVISOR_NAME}`,
+      ADVISOR_PHONE_DISPLAY,
+    ],
     action: "Give us a call",
     href: `tel:${PHONE_TEL}`,
   },
@@ -189,7 +204,8 @@ const Contact = () => {
   const [consent, setConsent] = useState(false);
   const [error, setError] = useState("");
   const [shake, setShake] = useState(false);
-  const [submitted, setSubmitted] = useState(null); // holds the data after submit
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(null);
 
   const [cardsRef, cardsShown] = useReveal();
   const [splitRef, splitShown] = useReveal();
@@ -198,8 +214,9 @@ const Contact = () => {
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
 
     if (!consent) {
       setError("Please tick the consent box to send your message.");
@@ -209,24 +226,47 @@ const Contact = () => {
     }
 
     setError("");
+    setSubmitting(true);
 
     const payload = {
-      ...form,
       name: form.name.trim(),
       email: form.email.trim(),
       phone: form.phone.trim(),
       message: form.message.trim(),
-      website: SITE_NAME,
-      submittedAt: new Date().toISOString(),
+      interest: "General Contact",
+      service: "General Contact",
+      source: "Contact Page",
     };
 
-    // TODO: send `payload` to your API here, e.g.
-    // await fetch("/api/contact", { method: "POST", body: JSON.stringify(payload) });
-    console.log("Contact form submitted:", payload);
+    try {
+      const response = await fetch(API_ENDPOINTS.ENQUIRY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-    setSubmitted(payload);
-    setForm(EMPTY_FORM);
-    setConsent(false);
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data?.success) {
+        setError(
+          data?.message || "Failed to send your message. Please try again."
+        );
+        return;
+      }
+
+      setSubmitted({
+        ...payload,
+        submittedAt: data.data?.createdAt || new Date().toISOString(),
+      });
+      setForm(EMPTY_FORM);
+      setConsent(false);
+    } catch (err) {
+      setError(
+        "Unable to reach the server. Please check your connection and try again."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const sendAnother = () => setSubmitted(null);
@@ -263,7 +303,7 @@ const Contact = () => {
       {/* ---------- MAP ---------- */}
       <div className="Contact-map">
         <iframe
-          title="Our location on the map"
+          title="Legwork Services Pvt.Ltd location on Google Maps"
           src={MAP_SRC}
           loading="lazy"
           referrerPolicy="no-referrer-when-downgrade"
@@ -286,9 +326,21 @@ const Contact = () => {
             <h3>{item.title}</h3>
 
             <div className="Contact-cardText">
-              {item.lines.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
+              {item.clickableText ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: "inherit", textDecoration: "none" }}
+                  title="Open Legwork Services Pvt.Ltd in Google Maps"
+                >
+                  {item.lines.map((line) => (
+                    <p key={line}>{line}</p>
+                  ))}
+                </a>
+              ) : (
+                item.lines.map((line) => <p key={line}>{line}</p>)
+              )}
             </div>
 
             <a
@@ -337,11 +389,28 @@ const Contact = () => {
           </ul>
 
           <div className="Contact-reach">
+            <a href={MAP_LINK} target="_blank" rel="noreferrer">
+              <span className="Contact-reachIcon">
+                <Icon name="address" size={17} />
+              </span>
+              <span>
+                Plot No 55, Lane - 2, Road - 2, Baramunda, Jagannath Vihar,
+                Bhubaneswar - 751003
+              </span>
+            </a>
             <a href={`tel:${PHONE_TEL}`}>
               <span className="Contact-reachIcon">
                 <Icon name="phone" size={17} />
               </span>
               <span>{PHONE_DISPLAY}</span>
+            </a>
+            <a href={`tel:${ADVISOR_PHONE_TEL}`}>
+              <span className="Contact-reachIcon">
+                <Icon name="user" size={17} />
+              </span>
+              <span>
+                {ADVISOR_NAME} (Property Advisor) — {ADVISOR_PHONE_DISPLAY}
+              </span>
             </a>
             <a href={`mailto:${EMAIL}`}>
               <span className="Contact-reachIcon">
@@ -381,6 +450,7 @@ const Contact = () => {
                     value={form.phone}
                     onChange={handleChange}
                     autoComplete="tel"
+                    required
                   />
                 </div>
 
@@ -432,8 +502,12 @@ const Contact = () => {
                   </p>
                 )}
 
-                <button type="submit" className="Contact-submit">
-                  <span>Send Message</span>
+                <button
+                  type="submit"
+                  className="Contact-submit"
+                  disabled={submitting}
+                >
+                  <span>{submitting ? "Sending..." : "Send Message"}</span>
                   <Icon name="arrow" />
                 </button>
               </form>

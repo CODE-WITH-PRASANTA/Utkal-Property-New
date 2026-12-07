@@ -2,20 +2,20 @@ import React, { useEffect, useRef, useState } from "react";
 import "./FloatingIcons.css";
 
 /* ---------------------------------
-   Utkal Builders Contact Numbers
+   Utkal Property Contact Numbers
 --------------------------------- */
 const CONTACT = {
-  officeDisplay: "+91 70776 06668",
-  officeTel: "+917077606668",
-  advisorDisplay: "+91 83389 08897",
-  whatsapp: "918338908897",
+  callDisplay: "+91 83389 05897",
+  callTel: "+918338905897",
+  whatsappDisplay: "+91 70776 00666",
+  whatsapp: "917077600666",
 };
 
 const WHATSAPP_MESSAGE = encodeURIComponent(
-  "Hello Utkal Builders! I would like to inquire about your properties."
+  "Hello Utkal Property! I would like to inquire about your properties."
 );
 
-const CALL_HREF = `tel:${CONTACT.officeTel}`;
+const CALL_HREF = `tel:${CONTACT.callTel}`;
 const WHATSAPP_HREF = `https://wa.me/${CONTACT.whatsapp}?text=${WHATSAPP_MESSAGE}`;
 
 /* Show the scroll-to-top button after this many px */
@@ -260,7 +260,7 @@ const FloatingIcons = () => {
   };
 
   return (
-    <aside className="FloatingIcons" aria-label="Utkal Builders quick actions">
+    <aside className="FloatingIcons" aria-label="Utkal Property quick actions">
       {/* Scroll to top */}
       <div
         className={`FloatingIcons__item FloatingIcons__item--scroll ${
@@ -299,7 +299,7 @@ const FloatingIcons = () => {
         </button>
       </div>
 
-      {/* Call Office Hotline */}
+      {/* Call Contact Number */}
       <div
         className="FloatingIcons__item FloatingIcons__item--call"
         style={{ "--enter": 1 }}
@@ -307,14 +307,14 @@ const FloatingIcons = () => {
         <a
           href={CALL_HREF}
           className="FloatingIcons__btn FloatingIcons__btn--call"
-          aria-label={`Call Utkal Builders Office Hotline ${CONTACT.officeDisplay}`}
-          title={`Call Office: ${CONTACT.officeDisplay}`}
+          aria-label={`Call Utkal Property ${CONTACT.callDisplay}`}
+          title={`Call: ${CONTACT.callDisplay}`}
         >
           <PhoneIcon />
         </a>
       </div>
 
-      {/* WhatsApp Property Advisor */}
+      {/* WhatsApp */}
       <div
         className="FloatingIcons__item FloatingIcons__item--whatsapp"
         style={{ "--enter": 2 }}
@@ -324,8 +324,8 @@ const FloatingIcons = () => {
           target="_blank"
           rel="noopener noreferrer"
           className="FloatingIcons__btn FloatingIcons__btn--whatsapp"
-          aria-label={`Chat with Utkal Builders on WhatsApp ${CONTACT.advisorDisplay}`}
-          title={`WhatsApp Advisor: ${CONTACT.advisorDisplay}`}
+          aria-label={`Chat with Utkal Property on WhatsApp ${CONTACT.whatsappDisplay}`}
+          title={`WhatsApp: ${CONTACT.whatsappDisplay}`}
         >
           <WhatsAppIcon />
         </a>
