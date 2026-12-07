@@ -2,27 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useParams, useSearchParams, useNavigate, Link } from "react-router-dom";
 import { API_ENDPOINTS, getMediaUrl } from "../../config/api";
 
-import blogdetail1 from "../../assets/blogdetail1.jpg";
-import blogdetail2 from "../../assets/blogdetail2.jpg";
-
 import "./BlogDetails.css";
-
-const initialComments = [
-  {
-    id: 1,
-    name: "Rahul Mohanty",
-    date: "2 days ago",
-    message:
-      "Exceptionally informative guide! Choosing the right location and verifying RERA registration is crucial before buying property in Bhubaneswar.",
-  },
-  {
-    id: 2,
-    name: "Priyanka Mishra",
-    date: "Yesterday",
-    message:
-      "Thank you for breaking down the investment potential so clearly. Highly valuable insights for first-time buyers.",
-  },
-];
 
 const BlogDetails = () => {
   const { slug } = useParams();
@@ -38,9 +18,12 @@ const BlogDetails = () => {
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState("");
-  const [comments, setComments] = useState(initialComments);
+  const [comments, setComments] = useState([]);
   const [commentName, setCommentName] = useState("");
   const [commentMessage, setCommentMessage] = useState("");
+  const [commentSubmitting, setCommentSubmitting] = useState(false);
+  const [commentError, setCommentError] = useState("");
+  const [commentSuccess, setCommentSuccess] = useState("");
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
@@ -108,23 +91,24 @@ const BlogDetails = () => {
             id: b._id,
             slug: b.slug || b._id,
             title: b.title,
-            date: new Date(b.createdAt).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            }),
-            category: b.category || "Real Estate",
+            date: b.createdAt
+              ? new Date(b.createdAt).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
+                  year: "numeric",
+                })
+              : "",
+            category: b.category || "",
             image: getMediaUrl(b.image),
-            excerpt: b.desc,
-            intro: b.desc,
-            content: b.content,
+            excerpt: b.desc || "",
+            content: b.content || "",
             tags: Array.isArray(b.tags) ? b.tags : [],
-            readTime: b.readTime || "5 min read",
-            location: b.location || "Odisha",
-            metaTitle: b.metaTitle,
-            metaDescription: b.metaDescription,
-            metaKeywords: b.metaKeywords,
-            author: "Utkal Property Editorial",
+            readTime: b.readTime || "",
+            location: b.location || "",
+            metaTitle: b.metaTitle || "",
+            metaDescription: b.metaDescription || "",
+            metaKeywords: b.metaKeywords || "",
+            author: b.author || "",
           }));
           setPosts(loaded);
         }
@@ -148,32 +132,33 @@ const BlogDetails = () => {
                   id: b._id,
                   slug: b.slug || b._id,
                   title: b.title,
-                  date: new Date(b.createdAt).toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                    year: "numeric",
-                  }),
-                  category: b.category || "Real Estate",
+                  date: b.createdAt
+                    ? new Date(b.createdAt).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      })
+                    : "",
+                  category: b.category || "",
                   image: getMediaUrl(b.image),
-                  excerpt: b.desc,
-                  intro: b.desc,
-                  content: b.content,
+                  excerpt: b.desc || "",
+                  content: b.content || "",
                   tags: Array.isArray(b.tags) ? b.tags : [],
-                  readTime: b.readTime || "5 min read",
-                  location: b.location || "Odisha",
-                  metaTitle: b.metaTitle,
-                  metaDescription: b.metaDescription,
-                  metaKeywords: b.metaKeywords,
-                  author: "Utkal Property Editorial",
+                  readTime: b.readTime || "",
+                  location: b.location || "",
+                  metaTitle: b.metaTitle || "",
+                  metaDescription: b.metaDescription || "",
+                  metaKeywords: b.metaKeywords || "",
+                  author: b.author || "",
                 };
                 setActivePost(formatted);
                 setPosts((prev) => [formatted, ...prev.filter((p) => p.id !== formatted.id)]);
-              } else if (loaded.length > 0) {
-                setActivePost(loaded[0]);
+              } else {
+                setActivePost(null);
               }
             } catch (singleErr) {
               console.error("Failed to fetch individual blog:", singleErr);
-              if (loaded.length > 0) setActivePost(loaded[0]);
+              setActivePost(null);
             }
           }
         } else if (loaded.length > 0) {
@@ -233,24 +218,97 @@ const BlogDetails = () => {
     }
   };
 
-  const handleComment = (e) => {
+  // Fetch published comments for the active blog only
+  useEffect(() => {
+    if (!activePost?.id && !activePost?.slug) {
+      setComments([]);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchComments = async () => {
+      try {
+        const params = new URLSearchParams({ status: "Published" });
+        if (activePost.id) params.set("blogId", activePost.id);
+        if (activePost.slug) params.set("blogSlug", activePost.slug);
+
+        const res = await fetch(`${API_ENDPOINTS.BLOG_REVIEWS}?${params.toString()}`);
+        const json = await res.json();
+
+        if (!isMounted) return;
+        if (json && json.success && Array.isArray(json.data)) {
+          setComments(
+            json.data.map((c) => ({
+              id: c._id,
+              name: c.name,
+              message: c.message,
+              date: c.createdAt
+                ? new Date(c.createdAt).toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                  })
+                : "",
+            }))
+          );
+        } else {
+          setComments([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch blog comments:", err);
+        if (isMounted) setComments([]);
+      }
+    };
+
+    fetchComments();
+    return () => {
+      isMounted = false;
+    };
+  }, [activePost?.id, activePost?.slug]);
+
+  const handleComment = async (e) => {
     e.preventDefault();
-    if (!commentName.trim() || !commentMessage.trim()) return;
+    if (commentSubmitting || !activePost) return;
 
-    setComments((prev) => [
-      {
-        id: Date.now(),
-        name: commentName.trim(),
-        date: "Just now",
-        message: commentMessage.trim(),
-      },
-      ...prev,
-    ]);
+    const cleanName = commentName.trim();
+    const cleanMessage = commentMessage.trim();
+    if (!cleanName || !cleanMessage) return;
 
-    setCommentName("");
-    setCommentMessage("");
-    setNotice("Thank you! Your comment has been posted.");
-    setTimeout(() => setNotice(""), 3500);
+    setCommentError("");
+    setCommentSuccess("");
+    setCommentSubmitting(true);
+
+    try {
+      const res = await fetch(API_ENDPOINTS.BLOG_REVIEWS, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          blogId: activePost.id,
+          blogSlug: activePost.slug,
+          blogTitle: activePost.title,
+          name: cleanName,
+          message: cleanMessage,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+
+      if (!res.ok || !data?.success) {
+        setCommentError(
+          data?.message || "Unable to submit your comment. Please try again."
+        );
+        return;
+      }
+
+      setCommentName("");
+      setCommentMessage("");
+      setCommentSuccess(data.message || "Thank You for review");
+      setTimeout(() => setCommentSuccess(""), 5000);
+    } catch (err) {
+      setCommentError("Network error while submitting your comment. Please try again.");
+    } finally {
+      setCommentSubmitting(false);
+    }
   };
 
   const handleNewsletter = (e) => {
@@ -259,17 +317,6 @@ const BlogDetails = () => {
     setSubscribed(true);
     setNewsletterEmail("");
   };
-
-  const currentIndex =
-    activePost && posts.length > 0
-      ? posts.findIndex((post) => post.id === activePost.id || post.slug === activePost.slug)
-      : 0;
-
-  const previousPost =
-    posts.length > 1 && currentIndex > 0 ? posts[currentIndex - 1] : null;
-
-  const nextPost =
-    posts.length > 1 && currentIndex < posts.length - 1 ? posts[currentIndex + 1] : null;
 
   if (loading) {
     return (
@@ -323,8 +370,12 @@ const BlogDetails = () => {
             {/* Header info badge & title */}
             <header className="blog-details-header">
               <div className="blog-details-header-badges">
-                <span className="blog-details-pill-cat">{activePost.category}</span>
-                <span className="blog-details-pill-time">⏱ {activePost.readTime}</span>
+                {activePost.category && (
+                  <span className="blog-details-pill-cat">{activePost.category}</span>
+                )}
+                {activePost.readTime && (
+                  <span className="blog-details-pill-time">⏱ {activePost.readTime}</span>
+                )}
               </div>
 
               <h1 className="blog-details-main-title">{activePost.title}</h1>
@@ -333,10 +384,14 @@ const BlogDetails = () => {
                 <div className="blog-details-author-info">
                   <div className="blog-details-author-avatar">UP</div>
                   <div>
-                    <span className="blog-details-author-name">{activePost.author}</span>
-                    <span className="blog-details-author-date">
-                      Published on {activePost.date}
-                    </span>
+                    {activePost.author && (
+                      <span className="blog-details-author-name">{activePost.author}</span>
+                    )}
+                    {activePost.date && (
+                      <span className="blog-details-author-date">
+                        Published on {activePost.date}
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -384,17 +439,21 @@ const BlogDetails = () => {
             </header>
 
             {/* HERO FEATURED IMAGE */}
-            <div className="blog-details-featured-image">
-              <img
-                src={activePost.image}
-                alt={activePost.title}
-                loading="eager"
-              />
-              <div className="blog-details-image-gradient" />
-              <div className="blog-details-image-caption">
-                <span>📍 Utkal Property Verified Insights</span>
+            {activePost.image && (
+              <div className="blog-details-featured-image">
+                <img
+                  src={activePost.image}
+                  alt={activePost.title}
+                  loading="eager"
+                />
+                <div className="blog-details-image-gradient" />
+                {activePost.location && (
+                  <div className="blog-details-image-caption">
+                    <span>📍 {activePost.location}</span>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* EXCERPT / LEAD PARAGRAPH */}
             {activePost.excerpt && (
@@ -402,48 +461,11 @@ const BlogDetails = () => {
             )}
 
             {/* DYNAMIC ARTICLE CONTENT (FROM ADMIN HTML EDITOR) */}
-            {activePost.content ? (
+            {activePost.content && (
               <div
                 className="blog-details-dynamic-content"
                 dangerouslySetInnerHTML={{ __html: activePost.content }}
               />
-            ) : (
-              <div className="blog-details-fallback-content">
-                <p className="blog-details-article-paragraph">{activePost.intro}</p>
-
-                <h3>1. Assess Location & Strategic Connectivity</h3>
-                <p className="blog-details-article-paragraph">
-                  Location remains the number one pillar of high-return property investments. Proximity to IT hubs, premium educational institutions, airport corridors, and upcoming metro extensions ensures superior capital appreciation and steady rental yields.
-                </p>
-
-                <div className="blog-details-article-highlight">
-                  <span className="blog-details-highlight-icon">✦</span>
-                  <div>
-                    <h4>Smart Advisory Insight</h4>
-                    <p>
-                      Always verify the master plan connectivity, approved land use zoning, and local municipality infrastructure clearances prior to committing capital.
-                    </p>
-                  </div>
-                </div>
-
-                <h3>2. Verify RERA Approval & Documentation</h3>
-                <p className="blog-details-article-paragraph">
-                  Always demand the legitimate ORERA project registration certificate, encumbrance clearances, title deeds spanning at least 30 years, and conversion clearances.
-                </p>
-
-                <div className="blog-details-article-image-grid">
-                  <img
-                    src={blogdetail1}
-                    alt="Premium residential property development"
-                    loading="lazy"
-                  />
-                  <img
-                    src={blogdetail2}
-                    alt="Modern luxury interior design"
-                    loading="lazy"
-                  />
-                </div>
-              </div>
             )}
 
             {/* NOTICE BANNER */}
@@ -458,20 +480,18 @@ const BlogDetails = () => {
 
             {/* TAGS & SHARE BAR */}
             <div className="blog-details-article-footer">
-              <div className="blog-details-tags-wrap">
-                <span className="blog-details-tag-label">Tags:</span>
-                <div className="blog-details-tags-list">
-                  {activePost.tags && activePost.tags.length > 0 ? (
-                    activePost.tags.map((tag) => (
+              {activePost.tags && activePost.tags.length > 0 && (
+                <div className="blog-details-tags-wrap">
+                  <span className="blog-details-tag-label">Tags:</span>
+                  <div className="blog-details-tags-list">
+                    {activePost.tags.map((tag) => (
                       <span key={tag} className="blog-details-tag-pill">
                         #{tag}
                       </span>
-                    ))
-                  ) : (
-                    <span className="blog-details-tag-pill">#UtkalProperty</span>
-                  )}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="blog-details-social-share-row">
                 <span className="blog-details-share-label">Share:</span>
@@ -529,89 +549,68 @@ const BlogDetails = () => {
               </div>
             </div>
 
-            {/* AUTHOR BIO CARD */}
-            <section className="blog-details-author-card">
-              <div className="author-card-avatar">UP</div>
-              <div className="author-card-details">
-                <span className="author-card-badge">Property Research Desk</span>
-                <h4>Utkal Property Editorial Team</h4>
-                <p>
-                  Dedicated to delivering verified market analytics, Bhubaneswar & Odisha real estate trends, RERA legal compliance frameworks, and strategic investment guidance for buyers and investors.
-                </p>
-                <div className="author-card-links">
-                  <Link to="/properties" className="author-card-link">Explore Properties →</Link>
-                  <Link to="/contact" className="author-card-link secondary">Speak with an Expert</Link>
-                </div>
-              </div>
-            </section>
-
-            {/* PREVIOUS / NEXT ARTICLE NAVIGATION */}
-            {(previousPost || nextPost) && (
-              <div className="blog-details-post-navigation">
-                {previousPost ? (
-                  <Link
-                    to={`/blogs/${previousPost.slug || previousPost.id}`}
-                    className="blog-details-post-nav-card"
-                  >
-                    <span className="nav-arrow-label">
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                        <polyline points="15 18 9 12 15 6"></polyline>
-                      </svg>
-                      PREVIOUS ARTICLE
-                    </span>
-                    <h4 className="nav-post-title">{previousPost.title}</h4>
-                    <span className="nav-post-cat">{previousPost.category}</span>
-                  </Link>
-                ) : (
-                  <div className="blog-details-post-nav-card disabled" />
-                )}
-
-                {nextPost ? (
-                  <Link
-                    to={`/blogs/${nextPost.slug || nextPost.id}`}
-                    className="blog-details-post-nav-card next"
-                  >
-                    <span className="nav-arrow-label">
-                      NEXT ARTICLE
-                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
-                        <polyline points="9 18 15 12 9 6"></polyline>
-                      </svg>
-                    </span>
-                    <h4 className="nav-post-title">{nextPost.title}</h4>
-                    <span className="nav-post-cat">{nextPost.category}</span>
-                  </Link>
-                ) : (
-                  <div className="blog-details-post-nav-card disabled" />
-                )}
-              </div>
-            )}
-
             {/* COMMENTS SECTION */}
             <section className="blog-details-comments-section">
               <div className="blog-details-section-heading">
-                <h3>Discussion & Comments ({comments.length})</h3>
-                <p>Share your perspective or ask a question regarding this article.</p>
+                <h3>Comments ({comments.length})</h3>
+                <p>Read published comments or post your comment on this article.</p>
               </div>
 
-              <div className="blog-details-comments-list">
-                {comments.map((comment) => (
-                  <div className="blog-details-comment-item" key={comment.id}>
-                    <div className="blog-details-comment-avatar">
-                      {comment.name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="blog-details-comment-body">
-                      <div className="blog-details-comment-head">
-                        <h4>{comment.name}</h4>
-                        <time>{comment.date}</time>
+              {comments.length > 0 && (
+                <div className="blog-details-comments-list">
+                  {comments.map((comment) => (
+                    <div className="blog-details-comment-item" key={comment.id}>
+                      <div className="blog-details-comment-avatar">
+                        {comment.name.charAt(0).toUpperCase()}
                       </div>
-                      <p>{comment.message}</p>
+                      <div className="blog-details-comment-body">
+                        <div className="blog-details-comment-head">
+                          <h4>{comment.name}</h4>
+                          {comment.date && <time>{comment.date}</time>}
+                        </div>
+                        <p>{comment.message}</p>
+                      </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
               <form className="blog-details-comment-form" onSubmit={handleComment}>
-                <h4>Join the Discussion</h4>
+                <h4>Post Comments</h4>
+
+                {commentError && (
+                  <p
+                    role="alert"
+                    style={{
+                      margin: "0 0 12px",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      background: "#fef2f2",
+                      color: "#b91c1c",
+                      fontSize: "0.9rem",
+                      fontWeight: 500,
+                    }}
+                  >
+                    {commentError}
+                  </p>
+                )}
+
+                {commentSuccess && (
+                  <p
+                    role="status"
+                    style={{
+                      margin: "0 0 12px",
+                      padding: "10px 12px",
+                      borderRadius: "8px",
+                      background: "#ecfdf5",
+                      color: "#065f46",
+                      fontSize: "0.9rem",
+                      fontWeight: 500,
+                    }}
+                  >
+                    {commentSuccess}
+                  </p>
+                )}
 
                 <div className="blog-details-form-group">
                   <label htmlFor="comment-name">Your Full Name</label>
@@ -619,26 +618,34 @@ const BlogDetails = () => {
                     id="comment-name"
                     type="text"
                     required
-                    placeholder="e.g. Ramesh Chandra Patra"
+                    placeholder="Enter your full name"
                     value={commentName}
-                    onChange={(e) => setCommentName(e.target.value)}
+                    onChange={(e) => {
+                      setCommentName(e.target.value);
+                      if (commentError) setCommentError("");
+                    }}
+                    disabled={commentSubmitting}
                   />
                 </div>
 
                 <div className="blog-details-form-group">
-                  <label htmlFor="comment-message">Your Feedback / Question</label>
+                  <label htmlFor="comment-message">Your Comment</label>
                   <textarea
                     id="comment-message"
                     rows="4"
                     required
-                    placeholder="Write your comments, insights or inquiries here..."
+                    placeholder="Write your comment here..."
                     value={commentMessage}
-                    onChange={(e) => setCommentMessage(e.target.value)}
+                    onChange={(e) => {
+                      setCommentMessage(e.target.value);
+                      if (commentError) setCommentError("");
+                    }}
+                    disabled={commentSubmitting}
                   ></textarea>
                 </div>
 
-                <button type="submit" className="blog-details-submit-btn">
-                  <span>Post Comment</span>
+                <button type="submit" className="blog-details-submit-btn" disabled={commentSubmitting}>
+                  <span>{commentSubmitting ? "Submitting..." : "Post Comment"}</span>
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
                     <line x1="22" y1="2" x2="11" y2="13"></line>
                     <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
@@ -730,16 +737,15 @@ const BlogDetails = () => {
                           isCurrent ? "current-active" : ""
                         }`}
                       >
-                        <div className="recent-thumb-wrap">
-                          <img
-                            src={post.image}
-                            alt={post.title}
-                            loading="lazy"
-                            onError={(e) => {
-                              e.target.src = blogdetail1;
-                            }}
-                          />
-                        </div>
+                        {post.image && (
+                          <div className="recent-thumb-wrap">
+                            <img
+                              src={post.image}
+                              alt={post.title}
+                              loading="lazy"
+                            />
+                          </div>
+                        )}
                         <div className="recent-info">
                           <span className="recent-meta-top">
                             <span className="recent-cat">{post.category}</span>

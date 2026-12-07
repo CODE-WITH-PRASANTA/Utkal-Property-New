@@ -15,6 +15,7 @@ import TeamMember from './Components/TeamMember/TeamMember';
 import BlogManagement from './Components/BlogManagement/BlogManagement';
 import BlogPost from './Components/BlogPost/BlogPost';
 import BlogCategory from './Components/BlogCategory/BlogCategory';
+import BlogReviews from './Components/BlogReviews/BlogReviews';
 import ManageGallery from './Components/ManageGallery/ManageGallery';
 import AddGallery from './Components/AddGallery/AddGallery';
 
@@ -45,6 +46,7 @@ const App = () => {
               <Route index element={<BlogManagement />} />
               <Route path="new" element={<BlogPost />} />
               <Route path="category" element={<BlogCategory />} />
+              <Route path="reviews" element={<BlogReviews />} />
             </Route>
 
             {/* Gallery */}

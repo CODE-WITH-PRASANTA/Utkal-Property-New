@@ -2,10 +2,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   FaHome, FaKey, FaMapMarkerAlt, FaRulerCombined, FaBed, FaBath, FaRupeeSign, FaShieldAlt,
   FaBolt, FaHandshake, FaHeadset, FaCloudUploadAlt, FaUser, FaPhoneAlt, FaEnvelope, FaLock,
-  FaPaperPlane, FaCar, FaDumbbell, FaSwimmingPool, FaTree, FaChild, FaWifi, FaPlug, FaArrowsAltV,
-  FaUsers, FaEllipsisH, FaCouch, FaCompass, FaFileContract, FaChevronDown, FaChevronLeft,
+  FaPaperPlane, FaCar, FaDumbbell, FaSwimmingPool, FaTree, FaChild, FaArrowsAltV,
+  FaCouch, FaCompass, FaFileContract, FaChevronDown, FaChevronLeft,
   FaChevronRight, FaCalendarAlt, FaTimes, FaCheck, FaFileAlt, FaBuilding, FaTag, FaThLarge,
-  FaTint, FaArrowRight, FaCheckCircle, FaLayerGroup,
+  FaTint, FaArrowRight, FaCheckCircle, FaLayerGroup, FaLaptop, FaPlaceOfWorship, FaGamepad,
+  FaWater, FaVideo, FaParking, FaPhoneSquareAlt, FaPaw, FaCamera, FaChargingStation,
+  FaUniversity, FaPowerOff, FaMountain, FaArchway, FaSort, FaWheelchair, FaSpa,
+  FaCloud, FaCloudRain, FaRecycle, FaSeedling, FaFireExtinguisher,
+  FaMap, FaTrash, FaPlus, FaFilePdf,
 } from 'react-icons/fa';
 import './SellProperty.css';
 import { API_ENDPOINTS } from '../../config/api';
@@ -20,12 +24,41 @@ const BATHS = ['1', '2', '3', '4', '4+'];
 const FACING = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West'];
 const FURNISH = ['Unfurnished', 'Semi-furnished', 'Fully furnished'];
 const AMENITIES = [
-  { k: 'Car Parking', i: <FaCar /> }, { k: 'Lift', i: <FaArrowsAltV /> },
-  { k: 'Power Backup', i: <FaPlug /> }, { k: 'Security', i: <FaShieldAlt /> },
-  { k: 'Gym', i: <FaDumbbell /> }, { k: 'Club House', i: <FaUsers /> },
-  { k: 'Swimming Pool', i: <FaSwimmingPool /> }, { k: 'Garden', i: <FaTree /> },
-  { k: "Children's Play Area", i: <FaChild /> }, { k: '24x7 Water Supply', i: <FaTint /> },
-  { k: 'Wi-Fi', i: <FaWifi /> }, { k: 'Other', i: <FaEllipsisH /> },
+  { k: 'Swimming Pool', i: <FaSwimmingPool /> },
+  { k: 'Children Play Area', i: <FaChild /> },
+  { k: 'Coworking Space', i: <FaLaptop /> },
+  { k: 'Elevated Podium Garden', i: <FaTree /> },
+  { k: 'Lift', i: <FaArrowsAltV /> },
+  { k: 'Temple', i: <FaPlaceOfWorship /> },
+  { k: 'Indoor Games', i: <FaGamepad /> },
+  { k: "Kids' Pool", i: <FaWater /> },
+  { k: 'Video Door Phones', i: <FaVideo /> },
+  { k: 'Reserved Parking', i: <FaParking /> },
+  { k: 'Intercom', i: <FaPhoneSquareAlt /> },
+  { k: 'Pet Friendly', i: <FaPaw /> },
+  { k: 'Security', i: <FaShieldAlt /> },
+  { k: 'CCTV Camera', i: <FaCamera /> },
+  { k: 'Guest Parking', i: <FaCar /> },
+  { k: 'EV Charging', i: <FaChargingStation /> },
+  { k: 'Multipurpose Hall', i: <FaUniversity /> },
+  { k: 'Club House', i: <FaCheckCircle /> },
+  { k: 'Power Backup', i: <FaPowerOff /> },
+  { k: 'Landscape', i: <FaMountain /> },
+  { k: 'Grand Entrance', i: <FaArchway /> },
+  { k: 'High Speed Lift', i: <FaSort /> },
+  { k: 'Earthquake-Resistant Structure', i: <FaBuilding /> },
+  { k: 'Senior Citizen Seating', i: <FaWheelchair /> },
+  { k: 'Yoga', i: <FaSpa /> },
+  { k: 'Society Office', i: <FaHome /> },
+  { k: 'Sky Lounge', i: <FaCloud /> },
+  { k: 'Rainwater Harvesting', i: <FaCloudRain /> },
+  { k: 'Sewage Treatment Plant', i: <FaRecycle /> },
+  { k: 'Gym', i: <FaDumbbell /> },
+  { k: 'Garden', i: <FaSeedling /> },
+  { k: 'Water Supply', i: <FaTint /> },
+  { k: 'Fire Safety', i: <FaFireExtinguisher /> },
+  { k: 'Parking', i: <FaParking /> },
+  { k: 'Gated Community', i: <FaShieldAlt /> },
 ];
 const WHY = [
   { i: <FaShieldAlt />, t: 'Trusted & Secure', d: 'Your data is always safe with us' },
@@ -37,11 +70,14 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const DAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MAX_IMAGES = 10;
 const MAX_SIZE = 5 * 1024 * 1024;
+const INITIAL_AMENITIES_COUNT = 12; // 2 rows of 6 on desktop
 
 const initial = {
   title: '', location: '', description: '', type: '', category: 'Residential', area: '',
   bedrooms: '', bathrooms: '', facing: '', furnishing: '', price: '', rent: '', psf: '',
-  rera: '', availability: '', amenities: [], images: [], name: '', mobile: '', email: '',
+  rera: '', availability: '', amenities: [], images: [], floorPlans: [],
+  nearbyPlaces: [{ name: '', distance: '' }],
+  name: '', mobile: '', email: '',
 };
 
 /* ---------- helpers ---------- */
@@ -245,10 +281,14 @@ const SellProperty = ({ onSubmit }) => {
   const [forms, setForms] = useState({ sell: { ...initial }, rent: { ...initial } });
   const [errors, setErrors] = useState({});
   const [imgError, setImgError] = useState('');
+  const [fpError, setFpError] = useState('');
   const [drag, setDrag] = useState(false);
+  const [fpDrag, setFpDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
+  const [showAllAmenities, setShowAllAmenities] = useState(false);
   const fileRef = useRef(null);
+  const fpRef = useRef(null);
   const formRef = useRef(null);
 
   const f = forms[mode];
@@ -287,6 +327,43 @@ const SellProperty = ({ onSubmit }) => {
     set('images', f.images.filter((x) => x.id !== id));
   };
 
+  const addFloorPlans = (list) => {
+    const next = [...f.floorPlans];
+    let msg = '';
+    const maxFpSize = 10 * 1024 * 1024;
+    Array.from(list).forEach((file) => {
+      const okType = /^image\/(jpe?g|png|webp)$/.test(file.type) || file.type === 'application/pdf';
+      if (!okType) msg = 'Floor plans must be PNG, JPG, or PDF.';
+      else if (file.size > maxFpSize) msg = `${file.name} is larger than 10 MB.`;
+      else if (next.length >= MAX_IMAGES) msg = 'You can upload up to 10 floor plans.';
+      else next.push({
+        id: `${file.name}-${file.size}-${Math.random()}`,
+        file,
+        isPdf: file.type === 'application/pdf',
+        url: URL.createObjectURL(file),
+      });
+    });
+    setFpError(msg);
+    set('floorPlans', next);
+  };
+  const removeFloorPlan = (id) => {
+    const fp = f.floorPlans.find((x) => x.id === id);
+    if (fp) URL.revokeObjectURL(fp.url);
+    set('floorPlans', f.floorPlans.filter((x) => x.id !== id));
+  };
+
+  const updateNearbyPlace = (idx, key, val) => {
+    const next = f.nearbyPlaces.map((item, i) => (i === idx ? { ...item, [key]: val } : item));
+    set('nearbyPlaces', next);
+  };
+  const addNearbyPlace = () => {
+    set('nearbyPlaces', [...f.nearbyPlaces, { name: '', distance: '' }]);
+  };
+  const removeNearbyPlace = (idx) => {
+    const next = f.nearbyPlaces.filter((_, i) => i !== idx);
+    set('nearbyPlaces', next.length ? next : [{ name: '', distance: '' }]);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const v = validate(mode, f);
@@ -316,11 +393,15 @@ const SellProperty = ({ onSubmit }) => {
       fd.append('rera', f.rera);
       fd.append('availability', f.availability);
       fd.append('amenities', JSON.stringify(f.amenities || []));
+      fd.append('nearbyPlaces', JSON.stringify(f.nearbyPlaces || []));
       fd.append('ownerName', f.name);
       fd.append('phone', f.mobile);
       fd.append('email', f.email);
       f.images.forEach((x) => {
         if (x.file) fd.append('images', x.file);
+      });
+      f.floorPlans.forEach((x) => {
+        if (x.file) fd.append('floorPlans', x.file);
       });
 
       if (onSubmit) {
@@ -333,6 +414,7 @@ const SellProperty = ({ onSubmit }) => {
         }
       }
       f.images.forEach((x) => URL.revokeObjectURL(x.url));
+      f.floorPlans.forEach((x) => URL.revokeObjectURL(x.url));
       setForms((p) => ({ ...p, [mode]: { ...initial } }));
       setDone(true);
       formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -471,7 +553,7 @@ const SellProperty = ({ onSubmit }) => {
 
           <Section icon={<FaThLarge />} title="Facilities & Amenities" subtitle="Select features available in your property">
             <div className="SellProperty-amenities">
-              {AMENITIES.map(({ k, i }) => (
+              {(showAllAmenities ? AMENITIES : AMENITIES.slice(0, INITIAL_AMENITIES_COUNT)).map(({ k, i }) => (
                 <label key={k} className={`SellProperty-amenity ${f.amenities.includes(k) ? 'SellProperty-amenity--on' : ''}`}>
                   <input type="checkbox" checked={f.amenities.includes(k)} onChange={() => toggleAmenity(k)} />
                   <span className="SellProperty-amenity-box">{f.amenities.includes(k) && <FaCheck />}</span>
@@ -480,6 +562,25 @@ const SellProperty = ({ onSubmit }) => {
                 </label>
               ))}
             </div>
+            {AMENITIES.length > INITIAL_AMENITIES_COUNT && (
+              <div className="SellProperty-amenities-more">
+                <button
+                  type="button"
+                  className="SellProperty-more-btn"
+                  onClick={() => setShowAllAmenities((prev) => !prev)}
+                  aria-expanded={showAllAmenities}
+                >
+                  <span>
+                    {showAllAmenities
+                      ? 'Show Less'
+                      : `Show More (+${AMENITIES.length - INITIAL_AMENITIES_COUNT})`}
+                  </span>
+                  <FaChevronDown
+                    className={`SellProperty-more-icon ${showAllAmenities ? 'is-open' : ''}`}
+                  />
+                </button>
+              </div>
+            )}
           </Section>
 
           <Section icon={<FaCloudUploadAlt />} title="Upload Property Images" subtitle="Add clear images of your home (Max 10 files, 5MB each)">
@@ -509,6 +610,88 @@ const SellProperty = ({ onSubmit }) => {
                 ))}
               </div>
             )}
+          </Section>
+
+          <Section icon={<FaMap />} title="Floor Plans & Nearby Places" subtitle="Upload floor plans and add nearby landmarks with distance">
+            <div className="SellProperty-fp-nearby-grid">
+              <div className="SellProperty-subcard">
+                <h4 className="SellProperty-subcard-title"><FaMap /> Floor Plans</h4>
+                <label className="SellProperty-label">Upload Floor Plans (Multiple)</label>
+                <div
+                  className={`SellProperty-dropzone ${fpDrag ? 'SellProperty-dropzone--drag' : ''}`}
+                  role="button" tabIndex={0}
+                  onClick={() => fpRef.current?.click()}
+                  onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), fpRef.current?.click())}
+                  onDragOver={(e) => { e.preventDefault(); setFpDrag(true); }}
+                  onDragLeave={() => setFpDrag(false)}
+                  onDrop={(e) => { e.preventDefault(); setFpDrag(false); addFloorPlans(e.dataTransfer.files); }}
+                >
+                  <FaCloudUploadAlt className="SellProperty-dropzone-icon" />
+                  <strong>Drag &amp; drop floor plans here or <span>click to upload</span></strong>
+                  <small>PNG, JPG, PDF (Max 10 MB each)</small>
+                  <input ref={fpRef} type="file" accept="image/png,image/jpeg,application/pdf" multiple hidden
+                    onChange={(e) => { addFloorPlans(e.target.files); e.target.value = ''; }} />
+                </div>
+                {fpError && <span className="SellProperty-error" role="alert">{fpError}</span>}
+                {f.floorPlans.length > 0 && (
+                  <div className="SellProperty-previews">
+                    {f.floorPlans.map((fp) => (
+                      <div className="SellProperty-preview" key={fp.id}>
+                        {fp.isPdf ? (
+                          <div className="SellProperty-pdf-preview">
+                            <FaFilePdf />
+                            <span>{fp.file.name}</span>
+                          </div>
+                        ) : (
+                          <img src={fp.url} alt={fp.file.name} />
+                        )}
+                        <button type="button" aria-label={`Remove ${fp.file.name}`} onClick={() => removeFloorPlan(fp.id)}><FaTimes /></button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="SellProperty-subcard">
+                <h4 className="SellProperty-subcard-title"><FaMapMarkerAlt /> Nearby Places</h4>
+                <label className="SellProperty-label">Nearby Places</label>
+                <div className="SellProperty-nearby-list">
+                  {f.nearbyPlaces.map((place, idx) => (
+                    <div className="SellProperty-nearby-row" key={idx}>
+                      <input
+                        type="text"
+                        className="SellProperty-nearby-input"
+                        placeholder="Place name"
+                        value={place.name}
+                        onChange={(e) => updateNearbyPlace(idx, 'name', e.target.value)}
+                      />
+                      <input
+                        type="text"
+                        className="SellProperty-nearby-dist"
+                        placeholder="0 km"
+                        value={place.distance}
+                        onChange={(e) => updateNearbyPlace(idx, 'distance', e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        className="SellProperty-nearby-del"
+                        aria-label="Remove nearby place"
+                        onClick={() => removeNearbyPlace(idx)}
+                      >
+                        <FaTrash />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  className="SellProperty-add-nearby-btn"
+                  onClick={addNearbyPlace}
+                >
+                  <FaPlus /> Add Nearby Place
+                </button>
+              </div>
+            </div>
           </Section>
 
           <Section icon={<FaUser />} title="Owner Information" subtitle="Your contact details">

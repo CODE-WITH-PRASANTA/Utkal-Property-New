@@ -82,6 +82,13 @@ const sellRentListingSchema = new mongoose.Schema(
     },
     amenities: [{ type: String }],
     images: [{ type: String }],
+    floorPlans: [{ type: String }],
+    nearbyPlaces: [
+      {
+        name: { type: String, trim: true, default: "" },
+        distance: { type: String, trim: true, default: "" },
+      },
+    ],
     ownerName: {
       type: String,
       required: [true, "Owner name is required"],

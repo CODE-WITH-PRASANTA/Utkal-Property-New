@@ -50,6 +50,14 @@ const createListing = async (req, res) => {
 
     const defaultStatus = listingType === "rent" ? "Request" : "New";
 
+    const rawNearby = parseJSON(req.body.nearbyPlaces, []);
+    const nearbyPlaces = rawNearby
+      .filter((item) => item && (String(item.name || "").trim() || String(item.distance || "").trim()))
+      .map((item) => ({
+        name: String(item.name || "").trim(),
+        distance: String(item.distance || "").trim(),
+      }));
+
     const doc = await SellRentListing.create({
       listingType,
       title,
@@ -69,6 +77,8 @@ const createListing = async (req, res) => {
       availability: req.body.availability || req.body.date || "",
       amenities: parseJSON(req.body.amenities, []),
       images: req.imageUrls || [],
+      floorPlans: req.floorPlanUrls || [],
+      nearbyPlaces,
       ownerName,
       phone,
       email: (req.body.email || "").trim().toLowerCase(),
@@ -171,6 +181,7 @@ const deleteListing = async (req, res) => {
       return res.status(404).json({ success: false, message: "Listing not found" });
     }
     (doc.images || []).forEach(deleteFile);
+    (doc.floorPlans || []).forEach(deleteFile);
     return res.status(200).json({
       success: true,
       message: "Listing deleted successfully",

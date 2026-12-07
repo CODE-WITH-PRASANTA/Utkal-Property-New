@@ -9,6 +9,7 @@ export const API_ENDPOINTS = {
   LEADS: `${API_BASE_URL}/api/leads`,
   SELL_RENT: `${API_BASE_URL}/api/sell-rent`,
   PROPERTY_REVIEWS: `${API_BASE_URL}/api/property-reviews`,
+  BLOG_REVIEWS: `${API_BASE_URL}/api/blog-reviews`,
 };
 
 export const getMediaUrl = (path, fallback = '') => {
