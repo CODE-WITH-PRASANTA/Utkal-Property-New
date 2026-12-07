@@ -9,7 +9,7 @@ import {
   FaWater, FaVideo, FaParking, FaPhoneSquareAlt, FaPaw, FaCamera, FaChargingStation,
   FaUniversity, FaPowerOff, FaMountain, FaArchway, FaSort, FaWheelchair, FaSpa,
   FaCloud, FaCloudRain, FaRecycle, FaSeedling, FaFireExtinguisher,
-  FaMap, FaTrash, FaPlus, FaFilePdf,
+  FaMap, FaTrash, FaPlus, FaFilePdf, FaDoorOpen, FaMapMarkedAlt, FaBriefcase,
 } from 'react-icons/fa';
 import './SellProperty.css';
 import { API_ENDPOINTS } from '../../config/api';
@@ -17,12 +17,29 @@ import sellImg from '../../assets/sell-1.jpg';
 import rentImg from '../../assets/rent-1.jpg'; // add this image, or point it to sell-1.png
 
 /* ---------- static data ---------- */
-const TYPES = ['Apartment', 'Independent House', 'Villa', 'Plot / Land', 'Shop', 'Office Space', 'Warehouse'];
+const TYPES = ['Apartment', 'Independent House', 'Villa / Duplex', 'Plot / Land', 'Shop', 'Office'];
 const CATEGORIES = ['Residential', 'Commercial', 'Industrial', 'Agricultural'];
-const BEDS = ['1', '2', '3', '4', '5', '5+'];
-const BATHS = ['1', '2', '3', '4', '4+'];
+const CATEGORIES_3 = ['Residential', 'Commercial', 'Industrial'];
+const COUNTS = ['1', '2', '3', '4', '5', '6'];
+const BHK = ['1 RK', '1 BHK', '2 BHK', '3 BHK', '4 BHK', '5 BHK', '6+ BHK'];
+const BALCONY = ['0', '1', '2', '3', '4'];
 const FACING = ['North', 'South', 'East', 'West', 'North-East', 'North-West', 'South-East', 'South-West'];
 const FURNISH = ['Unfurnished', 'Semi-furnished', 'Fully furnished'];
+const LAND_USE = ['Gharabadi', 'Homestead', 'Agricultural', 'Commercial', 'Industrial', 'Orchard / Plantation', 'Other'];
+const OFFICE_TYPES = ['Room Type', 'Hall Type'];
+const AREA_FIELDS = { superArea: 'Super Built-up Area', builtArea: 'Built-up Area', carpetArea: 'Carpet Area' };
+
+/* what each property type needs */
+const HOUSE = { cat: 'Residential', plot: true, areas: ['builtArea'], rooms: true, facing: true };
+const CFG = {
+  Apartment: { cat: 'Residential', areas: ['superArea', 'builtArea', 'carpetArea'], balcony: true, rooms: true, facing: true },
+  'Independent House': HOUSE,
+  'Villa / Duplex': HOUSE,
+  'Plot / Land': { catOptions: CATEGORIES, land: true, facing: true, noFurnish: true, noAmenities: true },
+  Shop: { catOptions: CATEGORIES_3, areas: ['superArea', 'builtArea', 'carpetArea'], facing: true },
+  Office: { catOptions: CATEGORIES_3, areas: ['superArea', 'builtArea', 'carpetArea'], office: true },
+};
+
 const AMENITIES = [
   { k: 'Swimming Pool', i: <FaSwimmingPool /> },
   { k: 'Children Play Area', i: <FaChild /> },
@@ -73,9 +90,12 @@ const MAX_SIZE = 5 * 1024 * 1024;
 const INITIAL_AMENITIES_COUNT = 12; // 2 rows of 6 on desktop
 
 const initial = {
-  title: '', location: '', description: '', type: '', category: 'Residential', area: '',
-  bedrooms: '', bathrooms: '', facing: '', furnishing: '', price: '', rent: '', psf: '',
-  rera: '', availability: '', amenities: [], images: [], floorPlans: [],
+  title: '', location: '', description: '', type: '', category: '',
+  superArea: '', builtArea: '', carpetArea: '', balcony: '',
+  plotL: '', plotB: '', plotArea: '', landUse: '', officeType: '',
+  bedrooms: '', bathrooms: '', bedDims: [], bathDims: [], balconyDims: [], totalUnits: '', facing: '', furnishing: '',
+  price: '', priceBasis: '', rent: '', rera: '', availability: '',
+  amenities: [], images: [], floorPlans: [],
   nearbyPlaces: [{ name: '', distance: '' }],
   name: '', mobile: '', email: '',
 };
@@ -88,6 +108,29 @@ const fmtDate = (iso) => {
   const [y, m, d] = iso.split('-');
   return `${d} ${MONTHS[m - 1].slice(0, 3)} ${y}`;
 };
+const clean = (v) => v.replace(/[^0-9.]/g, '');
+const calc = (l, b) => {
+  const r = parseFloat(l) * parseFloat(b);
+  return Number.isFinite(r) && r > 0 ? String(parseFloat(r.toFixed(2))) : '';
+};
+const resize = (arr, n) => Array.from({ length: n }, (_, i) => arr[i] || { l: '', b: '' });
+const inr = (n) => Number(n).toLocaleString('en-IN');
+
+/* areas the seller can price against */
+const getBases = (f) => {
+  const c = CFG[f.type];
+  if (!c) return [];
+  const list = [];
+  (c.areas || []).forEach((k) => {
+    if (parseFloat(f[k]) > 0) list.push({ k, label: AREA_FIELDS[k], val: parseFloat(f[k]) });
+  });
+  if ((c.plot || c.land) && parseFloat(f.plotArea) > 0) {
+    list.push({ k: 'plotArea', label: c.land ? 'Land Area' : 'Plot Size', val: parseFloat(f.plotArea) });
+  }
+  return list.map((b) => ({ ...b, text: `${b.label} · ${inr(b.val)} sq ft` }));
+};
+const pickBasis = (f, bases) =>
+  bases.find((b) => b.k === f.priceBasis) || (bases.length === 1 ? bases[0] : null);
 
 const useClickOutside = (cb) => {
   const ref = useRef(null);
@@ -106,20 +149,26 @@ const useClickOutside = (cb) => {
 
 const validate = (mode, f) => {
   const e = {};
+  const c = CFG[f.type];
   const req = (k, m) => { if (!String(f[k]).trim()) e[k] = m; };
   req('title', 'Enter a property title');
   req('location', 'Enter the location');
   req('type', 'Select a property type');
-  req('category', 'Select a category');
-  req('area', 'Enter the built-up area');
-  req('bedrooms', 'Select bedrooms');
-  req('bathrooms', 'Select bathrooms');
+  if (c) {
+    req('category', 'Select a category');
+    if (c.areas?.includes('builtArea')) req('builtArea', 'Enter the built-up area');
+    if (c.plot) req('plotArea', 'Enter plot length and breadth');
+    if (c.land) { req('plotArea', 'Enter the land area'); req('landUse', 'Select land use'); }
+    if (c.office) req('officeType', 'Select office type');
+    if (c.rooms) { req('bedrooms', 'Select bedrooms'); req('bathrooms', 'Select bathrooms'); }
+    if (c.facing) req('facing', 'Select facing');
+  }
   if (mode === 'sell') {
-    req('facing', 'Select facing');
     req('price', 'Enter the selling price');
-    req('psf', 'Enter the price per sq. ft.');
+    const bases = getBases(f);
+    if (f.price && bases.length > 1 && !pickBasis(f, bases)) e.priceBasis = 'Choose the area for price per sq. ft.';
   } else {
-    req('furnishing', 'Select furnishing status');
+    if (c && !c.noFurnish) req('furnishing', 'Select furnishing status');
     req('rent', 'Enter the monthly rent');
     req('availability', 'Select an available-from date');
   }
@@ -162,8 +211,43 @@ const Section = ({ icon, title, subtitle, children }) => (
   </section>
 );
 
+const Locked = ({ icon, value }) => (
+  <div className="SellProperty-locked">
+    <span className="SellProperty-input-icon">{icon}</span>
+    <span className="SellProperty-locked-value">{value}</span>
+    <em><FaLock /> Auto-selected</em>
+  </div>
+);
+
+/* length x breadth = area row */
+const DimRow = ({ label, l, b, onL, onB, area }) => (
+  <div className="SellProperty-dim">
+    {label && <span className="SellProperty-dim-label">{label}</span>}
+    <InputBox suffix="ft" inputMode="decimal" placeholder="Length" aria-label={`${label || 'Plot'} length`} value={l} onChange={(e) => onL(clean(e.target.value))} />
+    <span className="SellProperty-dim-x">×</span>
+    <InputBox suffix="ft" inputMode="decimal" placeholder="Breadth" aria-label={`${label || 'Plot'} breadth`} value={b} onChange={(e) => onB(clean(e.target.value))} />
+    <span className="SellProperty-dim-eq">=</span>
+    <div className={`SellProperty-dim-result ${area ? 'SellProperty-dim-result--on' : ''}`}>
+      {area ? `${inr(area)} sq ft` : '— sq ft'}
+    </div>
+  </div>
+);
+
+const RoomDims = ({ title, dims, onChange }) => (dims.length ? (
+  <div className="SellProperty-rooms">
+    <div className="SellProperty-rooms-head">
+      <strong>{title} Dimensions</strong>
+      <small>Enter length × breadth of each room (in feet)</small>
+    </div>
+    {dims.map((d, i) => (
+      <DimRow key={i} label={`${title} ${i + 1}`} l={d.l} b={d.b} area={calc(d.l, d.b)}
+        onL={(v) => onChange(i, 'l', v)} onB={(v) => onChange(i, 'b', v)} />
+    ))}
+  </div>
+) : null);
+
 /* ---------- premium dropdown ---------- */
-const Dropdown = ({ id, options, value, onChange, placeholder, icon, error }) => {
+const Dropdown = ({ id, options, value, onChange, placeholder, icon, error, variant }) => {
   const [open, setOpen] = useState(false);
   const [hi, setHi] = useState(-1);
   const ref = useClickOutside(() => setOpen(false));
@@ -185,7 +269,7 @@ const Dropdown = ({ id, options, value, onChange, placeholder, icon, error }) =>
     }
   };
   return (
-    <div className="SellProperty-dropdown" ref={ref}>
+    <div className={`SellProperty-dropdown ${variant ? `SellProperty-dropdown--${variant}` : ''}`} ref={ref}>
       <button
         type="button" id={id} aria-haspopup="listbox" aria-expanded={open}
         className={`SellProperty-dropdown-btn ${error ? 'SellProperty-input--error' : ''} ${open ? 'SellProperty-dropdown-btn--open' : ''}`}
@@ -293,17 +377,48 @@ const SellProperty = ({ onSubmit }) => {
 
   const f = forms[mode];
   const isSell = mode === 'sell';
-  const set = (k, v) => {
-    setForms((p) => ({ ...p, [mode]: { ...p[mode], [k]: v } }));
-    if (errors[k]) setErrors((p) => ({ ...p, [k]: undefined }));
+  const c = CFG[f.type];
+
+  const patch = (o) => {
+    setForms((p) => ({ ...p, [mode]: { ...p[mode], ...o } }));
+    setErrors((p) => {
+      const n = { ...p };
+      Object.keys(o).forEach((k) => delete n[k]);
+      return n;
+    });
     setDone(false);
   };
-  const num = (k) => (e) => set(k, e.target.value.replace(/[^0-9.]/g, ''));
+  const set = (k, v) => patch({ [k]: v });
+  const num = (k) => (e) => set(k, clean(e.target.value));
   const txt = (k) => (e) => set(k, e.target.value);
   const err = (k) => errors[k];
 
   const switchMode = (m) => {
     setMode(m); setErrors({}); setImgError(''); setDone(false);
+  };
+
+  /* property type: reset type-specific fields and auto-pick category */
+  const changeType = (v) => {
+    const cfg = CFG[v];
+    patch({
+      type: v, category: cfg.cat || '',
+      superArea: '', builtArea: '', carpetArea: '', balcony: '',
+      plotL: '', plotB: '', plotArea: '', landUse: '', officeType: '',
+      bedrooms: '', bathrooms: '', bedDims: [], bathDims: [], balconyDims: [], priceBasis: '',
+    });
+  };
+
+  const changeCount = (kind, dimsKey) => (v) =>
+    patch({ [kind]: v, [dimsKey]: resize(f[dimsKey], parseInt(v, 10)) });
+
+  const setRoom = (dimsKey) => (i, key, val) =>
+    set(dimsKey, f[dimsKey].map((d, idx) => (idx === i ? { ...d, [key]: val } : d)));
+
+  const setPlotDim = (k, v) => {
+    const n = { plotL: f.plotL, plotB: f.plotB, [k]: v };
+    const both = n.plotL && n.plotB;
+    const area = both ? calc(n.plotL, n.plotB) : (c?.land ? f.plotArea : '');
+    patch({ [k]: v, plotArea: area });
   };
 
   const toggleAmenity = (k) =>
@@ -363,6 +478,10 @@ const SellProperty = ({ onSubmit }) => {
     const next = f.nearbyPlaces.filter((_, i) => i !== idx);
     set('nearbyPlaces', next.length ? next : [{ name: '', distance: '' }]);
   };
+  /* price per sq. ft. */
+  const bases = getBases(f);
+  const basis = pickBasis(f, bases);
+  const psf = basis && parseFloat(f.price) > 0 ? Math.round(parseFloat(f.price) / basis.val) : '';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -382,15 +501,29 @@ const SellProperty = ({ onSubmit }) => {
       fd.append('description', f.description);
       fd.append('propertyType', f.type);
       fd.append('category', f.category);
-      fd.append('area', f.area);
+      fd.append('area', f.builtArea || f.plotArea || '');
+      fd.append('superArea', f.superArea);
+      fd.append('builtArea', f.builtArea);
+      fd.append('carpetArea', f.carpetArea);
+      fd.append('balcony', f.balcony);
+      fd.append('plotLength', f.plotL);
+      fd.append('plotBreadth', f.plotB);
+      fd.append('plotArea', f.plotArea);
+      fd.append('landUse', f.landUse);
+      fd.append('officeType', f.officeType);
       fd.append('bedrooms', f.bedrooms);
       fd.append('bathrooms', f.bathrooms);
+      fd.append('bedroomDims', JSON.stringify(f.bedDims));
+      fd.append('bathroomDims', JSON.stringify(f.bathDims));
       fd.append('facing', f.facing);
       fd.append('furnishing', f.furnishing);
       fd.append('price', f.price);
+      fd.append('priceBasis', isSell && basis ? basis.label : '');
       fd.append('rent', f.rent);
-      fd.append('psf', f.psf);
+      fd.append('psf', isSell ? String(psf) : '');
       fd.append('rera', f.rera);
+      fd.append('totalUnits', f.totalUnits);
+      fd.append('balconyDims', JSON.stringify(f.balconyDims));
       fd.append('availability', f.availability);
       fd.append('amenities', JSON.stringify(f.amenities || []));
       fd.append('nearbyPlaces', JSON.stringify(f.nearbyPlaces || []));
@@ -405,7 +538,7 @@ const SellProperty = ({ onSubmit }) => {
       });
 
       if (onSubmit) {
-        await onSubmit({ listingType: mode, ...f, images: f.images.map((x) => x.file) });
+        await onSubmit({ listingType: mode, ...f, pricePerSqft: psf, images: f.images.map((x) => x.file) });
       } else {
         const res = await fetch(API_ENDPOINTS.SELL_RENT, { method: 'POST', body: fd });
         const json = await res.json();
@@ -424,6 +557,14 @@ const SellProperty = ({ onSubmit }) => {
       setBusy(false);
     }
   };
+
+  /* reusable area input */
+  const areaField = (k) => (
+    <Field key={k} id={`sp-${k}`} label={AREA_FIELDS[k]} required={k === 'builtArea'} error={err(k)}>
+      <InputBox id={`sp-${k}`} icon={<FaRulerCombined />} suffix="Sq. Ft." inputMode="decimal" value={f[k]}
+        onChange={num(k)} error={err(k)} placeholder="e.g. 1200" />
+    </Field>
+  );
 
   return (
     <div className="SellProperty">
@@ -458,6 +599,16 @@ const SellProperty = ({ onSubmit }) => {
                   error={err('location')} placeholder="e.g. Patia, Bhubaneswar" />
               </Field>
             </div>
+            <div className="SellProperty-grid SellProperty-grid--2">
+              <Field id="sp-units" label="Total Units">
+                <Dropdown id="sp-units" icon={<FaBuilding />} options={BHK} value={f.totalUnits}
+                  onChange={(v) => set('totalUnits', v)} placeholder="Select BHK (e.g. 2 BHK)" />
+              </Field>
+              <Field id="sp-rera" label="RERA Number (Optional)">
+                <InputBox id="sp-rera" icon={<FaFileContract />} value={f.rera} onChange={txt('rera')}
+                  placeholder="e.g. CD/2024/000123" />
+              </Field>
+            </div>
             <Field id="sp-desc" label="Description">
               <textarea id="sp-desc" className="SellProperty-textarea" rows={3} value={f.description}
                 onChange={txt('description')} placeholder="Write detailed description about your property..." />
@@ -467,85 +618,154 @@ const SellProperty = ({ onSubmit }) => {
           <Section icon={<FaBuilding />} title="Property Details" subtitle="Provide property specifications">
             <div className="SellProperty-grid">
               <Field id="sp-type" label="Property Type" required error={err('type')}>
-                <Dropdown id="sp-type" icon={<FaHome />} options={TYPES} value={f.type} onChange={(v) => set('type', v)}
+                <Dropdown id="sp-type" icon={<FaHome />} options={TYPES} value={f.type} onChange={changeType}
                   placeholder="Select Property Type" error={err('type')} />
               </Field>
-              <Field id="sp-category" label="Category" required error={err('category')}>
-                <Dropdown id="sp-category" icon={<FaLayerGroup />} options={CATEGORIES} value={f.category}
-                  onChange={(v) => set('category', v)} placeholder="Select Category" error={err('category')} />
-              </Field>
-              {isSell ? (
-                <Field id="sp-area" label="Built-up Area" required error={err('area')}>
-                  <InputBox id="sp-area" icon={<FaRulerCombined />} suffix="Sq. Ft." inputMode="decimal" value={f.area}
-                    onChange={num('area')} error={err('area')} placeholder="e.g. 1200" />
-                </Field>
-              ) : (
-                <Field id="sp-furnishing" label="Furnishing Status" required error={err('furnishing')}>
-                  <Dropdown id="sp-furnishing" icon={<FaCouch />} options={FURNISH} value={f.furnishing}
-                    onChange={(v) => set('furnishing', v)} placeholder="Select Furnishing Status" error={err('furnishing')} />
+
+              {c && (
+                <Field id="sp-category" label="Category" required={!c.cat} error={err('category')}>
+                  {c.cat ? (
+                    <Locked icon={<FaLayerGroup />} value={c.cat} />
+                  ) : (
+                    <Dropdown id="sp-category" icon={<FaLayerGroup />} options={c.catOptions} value={f.category}
+                      onChange={(v) => set('category', v)} placeholder="Select Category" error={err('category')} />
+                  )}
                 </Field>
               )}
-              {!isSell && (
-                <Field id="sp-area" label="Built-up Area" required error={err('area')}>
-                  <InputBox id="sp-area" icon={<FaRulerCombined />} suffix="Sq. Ft." inputMode="decimal" value={f.area}
-                    onChange={num('area')} error={err('area')} placeholder="e.g. 1200" />
+
+              {c?.land && (
+                <Field id="sp-landuse" label="Land Use" required error={err('landUse')}>
+                  <Dropdown id="sp-landuse" icon={<FaMapMarkedAlt />} options={LAND_USE} value={f.landUse}
+                    onChange={(v) => set('landUse', v)} placeholder="Select Land Use" error={err('landUse')} />
                 </Field>
               )}
-              <Field id="sp-beds" label="Bedrooms" required error={err('bedrooms')}>
-                <Dropdown id="sp-beds" icon={<FaBed />} options={BEDS} value={f.bedrooms} onChange={(v) => set('bedrooms', v)}
-                  placeholder="e.g. 3" error={err('bedrooms')} />
-              </Field>
-              <Field id="sp-baths" label="Bathrooms" required error={err('bathrooms')}>
-                <Dropdown id="sp-baths" icon={<FaBath />} options={BATHS} value={f.bathrooms} onChange={(v) => set('bathrooms', v)}
-                  placeholder="e.g. 2" error={err('bathrooms')} />
-              </Field>
-              {isSell && (
-                <Field id="sp-facing" label="Facing" required error={err('facing')}>
-                  <Dropdown id="sp-facing" icon={<FaCompass />} options={FACING} value={f.facing}
-                    onChange={(v) => set('facing', v)} placeholder="Select Facing" error={err('facing')} />
+              {c?.office && (
+                <Field id="sp-office" label="Office Type" required error={err('officeType')}>
+                  <Dropdown id="sp-office" icon={<FaBriefcase />} options={OFFICE_TYPES} value={f.officeType}
+                    onChange={(v) => set('officeType', v)} placeholder="Select Office Type" error={err('officeType')} />
                 </Field>
               )}
             </div>
-            {!isSell && (
+
+            {!c && (
+              <div className="SellProperty-hint">
+                <FaBuilding /> Select a property type to see the details you need to fill in.
+              </div>
+            )}
+
+            {/* house / villa : plot size */}
+            {c?.plot && (
+              <Field id="sp-plot" label="Plot Size (Length × Breadth)" required error={err('plotArea')} className="SellProperty-block">
+                <DimRow l={f.plotL} b={f.plotB} area={f.plotArea}
+                  onL={(v) => setPlotDim('plotL', v)} onB={(v) => setPlotDim('plotB', v)} />
+              </Field>
+            )}
+
+            {/* land : length x breadth -> area */}
+            {c?.land && (
               <div className="SellProperty-grid">
-                <Field id="sp-price" label="Property Price">
-                  <InputBox id="sp-price" icon={<FaRupeeSign />} inputMode="decimal" value={f.price} onChange={num('price')}
-                    placeholder="e.g. 85,00,000" />
+                <Field id="sp-plotL" label="Length">
+                  <InputBox id="sp-plotL" icon={<FaRulerCombined />} suffix="ft" inputMode="decimal" value={f.plotL}
+                    onChange={(e) => setPlotDim('plotL', clean(e.target.value))} placeholder="e.g. 30" />
                 </Field>
-                <Field id="sp-rent" label="Monthly Rent (if for rent)" required error={err('rent')}>
-                  <InputBox id="sp-rent" icon={<FaRupeeSign />} inputMode="decimal" value={f.rent} onChange={num('rent')}
-                    error={err('rent')} placeholder="e.g. 26,000" />
+                <Field id="sp-plotB" label="Breadth">
+                  <InputBox id="sp-plotB" icon={<FaRulerCombined />} suffix="ft" inputMode="decimal" value={f.plotB}
+                    onChange={(e) => setPlotDim('plotB', clean(e.target.value))} placeholder="e.g. 50" />
                 </Field>
-                <Field id="sp-psf" label="Price per Sq. Feet (Optional)">
-                  <InputBox id="sp-psf" icon={<FaRupeeSign />} inputMode="decimal" value={f.psf} onChange={num('psf')}
-                    placeholder="e.g. 5,500" />
+                <Field id="sp-plotArea" label="Land Area" required error={err('plotArea')}>
+                  <InputBox id="sp-plotArea" icon={<FaRulerCombined />} suffix="Sq. Ft." inputMode="decimal" value={f.plotArea}
+                    onChange={num('plotArea')} error={err('plotArea')} placeholder="Auto-calculated" />
                 </Field>
-                <Field id="sp-rera" label="RERA Number (Optional)">
-                  <InputBox id="sp-rera" icon={<FaFileContract />} value={f.rera} onChange={txt('rera')}
-                    placeholder="e.g. CD/2024/000123" />
-                </Field>
-                <Field id="sp-avail" label="Availability" required error={err('availability')}>
-                  <DatePicker id="sp-avail" value={f.availability} onChange={(v) => set('availability', v)}
-                    placeholder="Select Availability" error={err('availability')} />
+              </div>
+            )}
+
+            {/* built-up / super / carpet */}
+            {c?.areas && (
+              <div className="SellProperty-grid">{c.areas.map(areaField)}</div>
+            )}
+
+            {/* one row: Bedrooms, Bathrooms, Balcony - then length x breadth for each */}
+            {c?.rooms && (
+              <>
+                <div className="SellProperty-grid">
+                  <Field id="sp-beds" label="Bedrooms" required error={err('bedrooms')}>
+                    <Dropdown id="sp-beds" icon={<FaBed />} options={COUNTS} value={f.bedrooms}
+                      onChange={changeCount('bedrooms', 'bedDims')} placeholder="e.g. 3" error={err('bedrooms')} />
+                  </Field>
+                  <Field id="sp-baths" label="Bathrooms" required error={err('bathrooms')}>
+                    <Dropdown id="sp-baths" icon={<FaBath />} options={COUNTS} value={f.bathrooms}
+                      onChange={changeCount('bathrooms', 'bathDims')} placeholder="e.g. 2" error={err('bathrooms')} />
+                  </Field>
+                  {c.balcony && (
+                    <Field id="sp-balcony" label="Balcony">
+                      <Dropdown id="sp-balcony" icon={<FaDoorOpen />} options={BALCONY} value={f.balcony}
+                        onChange={changeCount('balcony', 'balconyDims')} placeholder="No. of balconies" />
+                    </Field>
+                  )}
+                </div>
+                <RoomDims title="Bedroom" dims={f.bedDims} onChange={setRoom('bedDims')} />
+                <RoomDims title="Bathroom" dims={f.bathDims} onChange={setRoom('bathDims')} />
+                {c.balcony && <RoomDims title="Balcony" dims={f.balconyDims} onChange={setRoom('balconyDims')} />}
+              </>
+            )}
+
+            {c?.facing && (
+              <div className="SellProperty-grid">
+                <Field id="sp-facing" label="Facing" required error={err('facing')}>
+                  <Dropdown id="sp-facing" icon={<FaCompass />} options={FACING} value={f.facing}
+                    onChange={(v) => set('facing', v)} placeholder="Select Facing" error={err('facing')} />
                 </Field>
               </div>
             )}
           </Section>
 
-          {isSell && (
-            <Section icon={<FaTag />} title="Price Details">
+          {isSell ? (
+            <Section icon={<FaTag />} title="Price Details" subtitle="Enter your price, then choose the area to calculate price per sq. ft.">
               <div className="SellProperty-grid">
-                <Field id="sp-price" label="Selling Price" required error={err('price')}>
-                  <InputBox id="sp-price" icon={<FaRupeeSign />} inputMode="decimal" value={f.price} onChange={num('price')}
-                    error={err('price')} placeholder="e.g. 85,00,000" />
+                <Field id="sp-price" label="Selling Price" required error={err('price') || err('priceBasis')} className="SellProperty-span2">
+                  <div className={`SellProperty-pricebox ${err('price') || err('priceBasis') ? 'SellProperty-input--error' : ''}`}>
+                    <span className="SellProperty-input-icon"><FaRupeeSign /></span>
+                    <input id="sp-price" inputMode="decimal" value={f.price} onChange={num('price')}
+                      placeholder="e.g. 85,00,000" />
+                    {f.price && bases.length > 0 && (
+                      <div className="SellProperty-pricebox-pick">
+                        <Dropdown variant="inline" options={bases.map((b) => b.text)} value={basis?.text || ''}
+                          onChange={(t) => set('priceBasis', bases.find((b) => b.text === t).k)}
+                          placeholder="Choose area" error={err('priceBasis')} />
+                      </div>
+                    )}
+                  </div>
+                  {f.price && (
+                    <span className="SellProperty-helper">
+                      ₹ {inr(f.price)}
+                      {bases.length === 0 && c && ' · Enter the area above to calculate price per sq. ft.'}
+                    </span>
+                  )}
                 </Field>
-                <Field id="sp-psf" label="Price per Sq. Feet" required error={err('psf')}>
-                  <InputBox id="sp-psf" icon={<FaRupeeSign />} inputMode="decimal" value={f.psf} onChange={num('psf')}
-                    error={err('psf')} placeholder="e.g. 7,000" />
+                <Field id="sp-psf" label="Price per Sq. Feet">
+                  <div className={`SellProperty-psf ${psf ? 'SellProperty-psf--on' : ''}`}>
+                    <FaRupeeSign />
+                    <span>{psf ? `${inr(psf)} / sq. ft.` : 'Auto-calculated'}</span>
+                  </div>
                 </Field>
-                <Field id="sp-rera" label="RERA Number (Optional)">
-                  <InputBox id="sp-rera" icon={<FaFileContract />} value={f.rera} onChange={txt('rera')}
-                    placeholder="e.g. CD/2024/000123" />
+              </div>
+            </Section>
+          ) : (
+            <Section icon={<FaTag />} title="Rent Details" subtitle="Rent and availability">
+              <div className="SellProperty-grid">
+                <Field id="sp-rent" label="Monthly Rent" required error={err('rent')}>
+                  <InputBox id="sp-rent" icon={<FaRupeeSign />} inputMode="decimal" value={f.rent} onChange={num('rent')}
+                    error={err('rent')} placeholder="e.g. 26,000" />
+                </Field>
+                {!c?.noFurnish && (
+                  <Field id="sp-furnishing" label="Furnishing Status" required error={err('furnishing')}>
+                    <Dropdown id="sp-furnishing" icon={<FaCouch />} options={FURNISH} value={f.furnishing}
+                      onChange={(v) => set('furnishing', v)} placeholder="Select Furnishing Status" error={err('furnishing')} />
+                  </Field>
+                )}
+                <Field id="sp-avail" label="Availability" required error={err('availability')}>
+                  <DatePicker id="sp-avail" value={f.availability} onChange={(v) => set('availability', v)}
+                    placeholder="Select Availability" error={err('availability')} />
                 </Field>
               </div>
             </Section>
@@ -583,7 +803,7 @@ const SellProperty = ({ onSubmit }) => {
             )}
           </Section>
 
-          <Section icon={<FaCloudUploadAlt />} title="Upload Property Images" subtitle="Add clear images of your home (Max 10 files, 5MB each)">
+          <Section icon={<FaCloudUploadAlt />} title="Upload Property Images" subtitle="Add clear images of your property (Max 10 files, 5MB each)">
             <div
               className={`SellProperty-dropzone ${drag ? 'SellProperty-dropzone--drag' : ''} ${err('images') ? 'SellProperty-input--error' : ''}`}
               role="button" tabIndex={0}

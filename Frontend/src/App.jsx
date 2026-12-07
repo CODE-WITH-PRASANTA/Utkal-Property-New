@@ -28,6 +28,8 @@ import Enquiry from './Components/Enquiry/Enquiry';
 import PrivacyPolicy from './Pages/PrivacyPolicy/PrivacyPolicy';
 import TermAndCondition from './Pages/TermAndCondition/TermAndCondition';
 import SellAndRentProperty from './Pages/SellAndRentProperty/SellAndRentProperty';
+import NewProjects from './Pages/NewProjects/NewProjects';
+import NewProjectDetails from './Pages/NewProjectDetails/NewProjectDetails';
 
 const LOADER_TIME = 3000;
 const LOADER_EXIT_TIME = 700;
@@ -100,13 +102,18 @@ const AppContent = () => {
         <Route path="/blogs/:slug" element={<BlogDetailsMain />} />
         <Route path="/blog/:slug" element={<BlogDetailsMain />} />
         <Route path="/blog-details" element={<BlogDetailsMain />} />
+
         <Route path="/blogs" element={<BlogMain />} />
         <Route path="/blog" element={<BlogMain />} />
+
+        <Route path="/new-project" element={<NewProjects/>} />
+        <Route path="/new-project-details" element={<NewProjectDetails/>} />
 
         <Route path="/our-team" element={<OurTeam />} />
 
         <Route path="/properties" element={<PropertyMain />} />
         <Route path="/properties/:slug" element={<PropertyDetails />} />
+        <Route path="/property/:slug" element={<PropertyDetails />} />
 
         <Route path="/sell-property" element={<SellAndRentProperty/>} />
 

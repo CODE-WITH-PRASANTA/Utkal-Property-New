@@ -26,6 +26,15 @@
 .SellProperty button { font-family: inherit; }
 .SellProperty :focus-visible { outline: 3px solid rgba(31, 163, 90, .45); outline-offset: 2px; }
 
+/* single, clean focus ring: wrappers draw the ring, inner fields draw none */
+.SellProperty .SellProperty-input input:focus,
+.SellProperty .SellProperty-input input:focus-visible,
+.SellProperty .SellProperty-pricebox > input:focus,
+.SellProperty .SellProperty-pricebox > input:focus-visible,
+.SellProperty .SellProperty-textarea:focus-visible {
+  outline: none; box-shadow: none;
+}
+
 /* ---------- tabs ---------- */
 .SellProperty-tabs {
   display: flex; width: fit-content; margin: 0 auto 22px; padding: 5px; gap: 4px;
@@ -46,7 +55,7 @@
 /* ---------- layout ---------- */
 .SellProperty-layout {
   display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px;
-   margin: 0 auto; align-items: start;
+  margin: 0 auto; align-items: start;
 }
 .SellProperty-card {
   background: #fff; border: 1px solid var(--sp-line); border-radius: 22px;
@@ -67,11 +76,20 @@
 
 .SellProperty-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 16px; margin-bottom: 14px; }
 .SellProperty-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.SellProperty-span2 { grid-column: span 2; }
+.SellProperty-block { margin-bottom: 14px; }
 .SellProperty-field { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .SellProperty-field:focus-within { z-index: 6; }
 .SellProperty-label { font-size: 13px; font-weight: 600; color: #26402f; }
 .SellProperty-req { color: var(--sp-red); margin-left: 3px; }
 .SellProperty-error { font-size: 12px; color: var(--sp-red); font-weight: 500; margin-top: 2px; }
+.SellProperty-helper { font-size: 12px; color: var(--sp-green-700); font-weight: 600; margin-top: 2px; }
+
+.SellProperty-hint {
+  display: flex; align-items: center; gap: 10px; padding: 14px 16px; margin-bottom: 14px;
+  border: 1.5px dashed #9fcbb0; border-radius: var(--sp-radius); background: var(--sp-green-50);
+  color: var(--sp-green-700); font-size: 13.5px; font-weight: 500;
+}
 
 /* ---------- inputs ---------- */
 .SellProperty-input, .SellProperty-dropdown-btn {
@@ -99,6 +117,72 @@
   transition: border-color .2s, box-shadow .2s;
 }
 .SellProperty-textarea:focus { border-color: var(--sp-green-500); box-shadow: 0 0 0 4px rgba(31, 163, 90, .14); }
+
+/* locked (auto-selected) category */
+.SellProperty-locked {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px;
+  border: 1.5px solid #b8dfc7; border-radius: var(--sp-radius); background: var(--sp-green-100);
+  font-size: 14px; color: var(--sp-green-900);
+}
+.SellProperty-locked-value { flex: 1; font-weight: 600; }
+.SellProperty-locked em {
+  display: inline-flex; align-items: center; gap: 5px; font-style: normal; font-size: 11px; font-weight: 600;
+  color: var(--sp-green-700); background: #fff; padding: 4px 9px; border-radius: 999px; flex: none;
+}
+
+/* ---------- length x breadth rows ---------- */
+.SellProperty-dim {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(104px, auto);
+  align-items: center; gap: 8px 10px;
+}
+.SellProperty-dim-label {
+  grid-column: 1 / -1; font-size: 12.5px; font-weight: 700; color: var(--sp-green-700);
+}
+.SellProperty-dim-x, .SellProperty-dim-eq { font-weight: 700; color: var(--sp-muted); font-size: 16px; }
+.SellProperty-dim-result {
+  min-height: 46px; display: grid; place-items: center; padding: 0 12px; border-radius: var(--sp-radius);
+  border: 1.5px dashed var(--sp-line); background: #fff; color: #9aaba1; font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+.SellProperty-dim-result--on {
+  border: 1.5px solid #b8dfc7; background: var(--sp-green-100); color: var(--sp-green-900);
+}
+.SellProperty-rooms {
+  display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; padding: 16px;
+  border: 1px solid var(--sp-line); border-radius: 16px; background: var(--sp-green-50);
+}
+.SellProperty-rooms-head { display: flex; flex-direction: column; gap: 2px; }
+.SellProperty-rooms-head strong { font-size: 14px; }
+.SellProperty-rooms-head small { font-size: 12px; color: var(--sp-muted); }
+
+/* ---------- price box ---------- */
+.SellProperty-pricebox {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 0 0 14px; position: relative;
+  background: #fff; border: 1.5px solid var(--sp-line); border-radius: var(--sp-radius);
+  transition: border-color .2s, box-shadow .2s;
+}
+.SellProperty-pricebox:hover { border-color: #a9cdb8; }
+.SellProperty-pricebox:focus-within { border-color: var(--sp-green-500); box-shadow: 0 0 0 4px rgba(31, 163, 90, .14); }
+.SellProperty-pricebox.SellProperty-input--error { border-color: var(--sp-red); background: #fff8f8; }
+.SellProperty-pricebox > input {
+  flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px;
+  color: var(--sp-ink); padding: 12px 0;
+}
+.SellProperty-pricebox > input::placeholder { color: #9aaba1; }
+.SellProperty-pricebox-pick { flex: none; align-self: stretch; width: min(230px, 55%); display: flex; }
+.SellProperty-dropdown--inline { width: 100%; }
+.SellProperty-dropdown--inline .SellProperty-dropdown-btn {
+  height: 100%; min-height: 43px; border: 0; border-left: 1.5px solid var(--sp-line); border-radius: 0 10px 10px 0;
+  background: var(--sp-green-50); box-shadow: none; font-size: 13px; font-weight: 600; color: var(--sp-green-700);
+}
+.SellProperty-dropdown--inline .SellProperty-dropdown-btn:hover { background: var(--sp-green-100); }
+.SellProperty-dropdown--inline .SellProperty-dropdown-list { left: auto; right: -2px; min-width: 270px; }
+
+.SellProperty-psf {
+  display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 14px; border-radius: var(--sp-radius);
+  border: 1.5px dashed var(--sp-line); background: #fff; color: #9aaba1; font-size: 14px; font-weight: 600;
+}
+.SellProperty-psf svg { color: var(--sp-green-600); font-size: 14px; }
+.SellProperty-psf--on { border: 1.5px solid #b8dfc7; background: var(--sp-green-100); color: var(--sp-green-900); }
 
 /* ---------- dropdown ---------- */
 .SellProperty-dropdown, .SellProperty-datepicker { position: relative; }
@@ -448,6 +532,7 @@
 @media (max-width: 1100px) {
   .SellProperty-layout { grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; }
   .SellProperty-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .SellProperty-span2 { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
   .SellProperty-layout { grid-template-columns: 1fr; }
@@ -459,11 +544,21 @@
   .SellProperty-tabs { width: 100%; }
   .SellProperty-tab { flex: 1; justify-content: center; padding: 11px 10px; font-size: 14px; }
   .SellProperty-grid, .SellProperty-grid--2 { grid-template-columns: 1fr; }
+  .SellProperty-span2 { grid-column: auto; }
   .SellProperty-aside { grid-template-columns: 1fr; }
   .SellProperty-card { border-radius: 18px; }
   .SellProperty-amenities { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .SellProperty-amenity { padding: 10px; font-size: 12.5px; }
   .SellProperty-calendar { left: 50%; transform: translateX(-50%); }
+  .SellProperty-dim { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .SellProperty-dim-eq { display: none; }
+  .SellProperty-dim-result { grid-column: 1 / -1; }
+  .SellProperty-rooms { padding: 12px; }
+  .SellProperty-pricebox { flex-wrap: wrap; padding-bottom: 0; }
+  .SellProperty-pricebox > input { flex: 1 1 60%; }
+  .SellProperty-pricebox-pick { width: 100%; border-top: 1.5px solid var(--sp-line); }
+  .SellProperty-dropdown--inline .SellProperty-dropdown-btn { border-left: 0; border-radius: 0 0 10px 10px; }
+  .SellProperty-dropdown--inline .SellProperty-dropdown-list { left: 0; right: 0; min-width: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .SellProperty * { animation: none !important; transition: none !important; }

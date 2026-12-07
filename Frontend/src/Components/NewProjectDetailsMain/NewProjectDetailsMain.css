@@ -1,0 +1,742 @@
+
+/* =====================================
+   NEW PROJECT DETAILS MAIN
+===================================== */
+
+.NewProjectDetailsMain {
+  width: 100%;
+  padding: 55px 0;
+  background: #fffefa;
+  color: #25352e;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+.NewProjectDetailsMain * {
+  box-sizing: border-box;
+}
+
+.NewProjectDetailsMain-container {
+  width: 92%;
+  max-width: 1250px;
+  margin: 0 auto;
+}
+
+/* =====================================
+   ABOUT PROJECT
+===================================== */
+
+.NewProjectDetailsMain-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 45px;
+}
+
+.NewProjectDetailsMain-aboutImage {
+  width: 100%;
+  height: 270px;
+  overflow: hidden;
+  border-radius: 13px;
+  box-shadow: 0 7px 22px rgba(20, 60, 38, 0.12);
+}
+
+.NewProjectDetailsMain-aboutImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.5s ease;
+}
+
+.NewProjectDetailsMain-aboutImage:hover img {
+  transform: scale(1.04);
+}
+
+.NewProjectDetailsMain-aboutContent {
+  width: 100%;
+}
+
+.NewProjectDetailsMain-sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.NewProjectDetailsMain-sectionHeading span {
+  width: 35px;
+  height: 2px;
+  background: linear-gradient(90deg, #d5ad4c, #e9cf83);
+}
+
+.NewProjectDetailsMain-sectionHeading h2 {
+  color: #155432;
+  font-size: 27px;
+  font-weight: 750;
+  margin: 0;
+}
+
+.NewProjectDetailsMain-aboutContent > p {
+  color: #5b6260;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 0 0 18px;
+}
+
+.NewProjectDetailsMain-highlights {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: #f1f6e9;
+  border-radius: 12px;
+  padding: 14px 5px;
+}
+
+.NewProjectDetailsMain-highlight {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 5px 7px;
+  border-right: 1px solid #d2dcc8;
+}
+
+.NewProjectDetailsMain-highlight:last-child {
+  border-right: none;
+}
+
+.NewProjectDetailsMain-highlight svg {
+  color: #155b36;
+  font-size: 23px;
+  margin-bottom: 7px;
+}
+
+.NewProjectDetailsMain-highlight h4 {
+  font-size: 12px;
+  color: #173d2a;
+  margin: 0 0 3px;
+  font-weight: 700;
+}
+
+.NewProjectDetailsMain-highlight span {
+  color: #606b62;
+  font-size: 11px;
+}
+
+/* =====================================
+   COMMON SECTION HEADING
+===================================== */
+
+.NewProjectDetailsMain-section {
+  margin-bottom: 35px;
+}
+
+.NewProjectDetailsMain-centeredHeading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 19px;
+}
+
+.NewProjectDetailsMain-centeredHeading span {
+  width: 65px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #c89c36,
+    #e2c46e
+  );
+}
+
+.NewProjectDetailsMain-centeredHeading h2 {
+  color: #155432;
+  font-size: 24px;
+  font-weight: 750;
+  margin: 0;
+}
+
+/* =====================================
+   AMENITIES
+===================================== */
+
+.NewProjectDetailsMain-amenitiesGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 13px;
+}
+
+.NewProjectDetailsMain-amenityCard {
+  min-height: 85px;
+  padding: 15px 8px;
+  background: #f1f6e9;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  transition: all 0.3s ease;
+  border: 1px solid transparent;
+}
+
+.NewProjectDetailsMain-amenityCard:hover {
+  transform: translateY(-5px);
+  background: #e9f1df;
+  border-color: #d8c37c;
+  box-shadow: 0 7px 18px rgba(23, 76, 47, 0.09);
+}
+
+.NewProjectDetailsMain-amenityIcon {
+  color: #12603a;
+  font-size: 24px;
+  margin-bottom: 9px;
+}
+
+.NewProjectDetailsMain-amenityCard h4 {
+  color: #173d2a;
+  font-size: 12px;
+  font-weight: 650;
+  margin: 0;
+}
+
+/* =====================================
+   FLOOR PLANS
+===================================== */
+
+.NewProjectDetailsMain-floorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 17px;
+}
+
+.NewProjectDetailsMain-floorCard {
+  background: #fff;
+  border: 1px solid #e9e6dc;
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+  transition: all 0.3s ease;
+}
+
+.NewProjectDetailsMain-floorCard:hover {
+  border-color: #c5a650;
+  transform: translateY(-3px);
+  box-shadow: 0 7px 20px rgba(20, 65, 40, 0.09);
+}
+
+.NewProjectDetailsMain-floorImage {
+  width: 43%;
+  height: 105px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.NewProjectDetailsMain-floorImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.NewProjectDetailsMain-floorContent {
+  flex: 1;
+  min-width: 0;
+}
+
+.NewProjectDetailsMain-floorContent h3 {
+  color: #172a20;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 9px;
+}
+
+.NewProjectDetailsMain-floorContent p {
+  color: #777d79;
+  font-size: 12px;
+  margin: 0 0 3px;
+}
+
+.NewProjectDetailsMain-floorContent h4 {
+  color: #38463d;
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.NewProjectDetailsMain-viewPlan {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: 1px solid #2b8155;
+  color: #145631;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.NewProjectDetailsMain-viewPlan:hover {
+  background: #155432;
+  color: #fff;
+}
+
+/* =====================================
+   GALLERY
+===================================== */
+
+.NewProjectDetailsMain-galleryGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.NewProjectDetailsMain-galleryItem {
+  width: 100%;
+  height: 125px;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.07);
+}
+
+.NewProjectDetailsMain-galleryItem img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.NewProjectDetailsMain-galleryItem:hover img {
+  transform: scale(1.07);
+}
+
+/* =====================================
+   LOCATION AND ENQUIRY
+===================================== */
+
+.NewProjectDetailsMain-bottom {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+  margin-top: 10px;
+}
+
+.NewProjectDetailsMain-location {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 15px;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #eeeade;
+  border-radius: 15px;
+  padding: 17px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.NewProjectDetailsMain-locationContent h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #155432;
+  font-size: 21px;
+  margin: 0 0 8px;
+}
+
+.NewProjectDetailsMain-locationContent h2 svg {
+  color: #18734a;
+  flex-shrink: 0;
+}
+
+.NewProjectDetailsMain-locationContent h4 {
+  color: #3d4740;
+  font-size: 13px;
+  margin: 0 0 12px 27px;
+}
+
+.NewProjectDetailsMain-locationContent p {
+  color: #68716b;
+  font-size: 12px;
+  line-height: 1.7;
+  margin: 0 0 15px;
+}
+
+.NewProjectDetailsMain-mapButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  background: #155432;
+  color: #fff;
+  border-radius: 25px;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: 0.3s ease;
+}
+
+.NewProjectDetailsMain-mapButton:hover {
+  background: #c69c3e;
+  color: #fff;
+}
+
+.NewProjectDetailsMain-map {
+  height: 175px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.NewProjectDetailsMain-map iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* =====================================
+   ENQUIRY FORM
+===================================== */
+
+.NewProjectDetailsMain-enquiry {
+  background: linear-gradient(135deg, #11633a, #064326);
+  border-radius: 16px;
+  padding: 21px;
+  color: #fff;
+  box-shadow: 0 7px 20px rgba(8, 74, 41, 0.13);
+}
+
+.NewProjectDetailsMain-enquiry h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 21px;
+  font-weight: 750;
+  margin: 0 0 5px;
+}
+
+.NewProjectDetailsMain-enquiry > p {
+  font-size: 12px;
+  color: #e3eee5;
+  margin: 0 0 14px;
+}
+
+.NewProjectDetailsMain-enquiry form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.NewProjectDetailsMain-inputGroup {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  background: #fff;
+  border-radius: 25px;
+  height: 40px;
+  padding: 0 12px;
+}
+
+.NewProjectDetailsMain-inputGroup svg {
+  color: #21613e;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.NewProjectDetailsMain-inputGroup input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #28372d;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.NewProjectDetailsMain-inputGroup input::placeholder {
+  color: #929a94;
+}
+
+.NewProjectDetailsMain-enquiry form > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  height: 41px;
+  background: linear-gradient(90deg, #e5c46d, #d5a63b);
+  border: none;
+  border-radius: 25px;
+  color: #163c25;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.NewProjectDetailsMain-enquiry form > button:hover {
+  background: #fff;
+  transform: translateY(-2px);
+}
+
+/* =====================================
+   TABLET RESPONSIVE
+===================================== */
+
+@media (max-width: 1024px) {
+  .NewProjectDetailsMain-container {
+    width: 94%;
+  }
+
+  .NewProjectDetailsMain-about {
+    gap: 25px;
+  }
+
+  .NewProjectDetailsMain-aboutImage {
+    height: 240px;
+  }
+
+  .NewProjectDetailsMain-sectionHeading h2 {
+    font-size: 23px;
+  }
+
+  .NewProjectDetailsMain-amenitiesGrid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .NewProjectDetailsMain-floorGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .NewProjectDetailsMain-floorCard {
+    gap: 9px;
+    padding: 9px;
+  }
+
+  .NewProjectDetailsMain-floorImage {
+    height: 90px;
+  }
+
+  .NewProjectDetailsMain-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .NewProjectDetailsMain-enquiry {
+    width: 100%;
+  }
+}
+
+/* =====================================
+   MOBILE RESPONSIVE
+===================================== */
+
+@media (max-width: 767px) {
+  .NewProjectDetailsMain {
+    padding: 35px 0;
+  }
+
+  .NewProjectDetailsMain-container {
+    width: 92%;
+  }
+
+  .NewProjectDetailsMain-about {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin-bottom: 35px;
+  }
+
+  .NewProjectDetailsMain-aboutImage {
+    height: 240px;
+  }
+
+  .NewProjectDetailsMain-sectionHeading h2 {
+    font-size: 22px;
+  }
+
+  .NewProjectDetailsMain-aboutContent > p {
+    font-size: 13px;
+  }
+
+  .NewProjectDetailsMain-highlights {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .NewProjectDetailsMain-highlight {
+    padding: 5px 3px;
+  }
+
+  .NewProjectDetailsMain-highlight svg {
+    font-size: 20px;
+  }
+
+  .NewProjectDetailsMain-highlight h4 {
+    font-size: 10px;
+  }
+
+  .NewProjectDetailsMain-highlight span {
+    font-size: 9px;
+  }
+
+  .NewProjectDetailsMain-section {
+    margin-bottom: 30px;
+  }
+
+  .NewProjectDetailsMain-centeredHeading h2 {
+    font-size: 21px;
+  }
+
+  .NewProjectDetailsMain-centeredHeading span {
+    width: 35px;
+  }
+
+  .NewProjectDetailsMain-amenitiesGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .NewProjectDetailsMain-amenityCard {
+    min-height: 85px;
+  }
+
+  .NewProjectDetailsMain-amenityCard h4 {
+    font-size: 11px;
+  }
+
+  .NewProjectDetailsMain-floorGrid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .NewProjectDetailsMain-floorCard {
+    padding: 12px;
+    gap: 15px;
+  }
+
+  .NewProjectDetailsMain-floorImage {
+    width: 42%;
+    height: 110px;
+  }
+
+  .NewProjectDetailsMain-floorContent h3 {
+    font-size: 15px;
+  }
+
+  .NewProjectDetailsMain-galleryGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .NewProjectDetailsMain-galleryItem {
+    height: 120px;
+  }
+
+  .NewProjectDetailsMain-bottom {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .NewProjectDetailsMain-location {
+    grid-template-columns: 1fr;
+    padding: 15px;
+  }
+
+  .NewProjectDetailsMain-locationContent h2 {
+    font-size: 20px;
+  }
+
+  .NewProjectDetailsMain-map {
+    height: 200px;
+  }
+
+  .NewProjectDetailsMain-enquiry {
+    padding: 20px;
+  }
+}
+
+/* =====================================
+   SMALL MOBILE
+===================================== */
+
+@media (max-width: 420px) {
+  .NewProjectDetailsMain-aboutImage {
+    height: 205px;
+  }
+
+  .NewProjectDetailsMain-centeredHeading h2 {
+    font-size: 19px;
+  }
+
+  .NewProjectDetailsMain-amenitiesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .NewProjectDetailsMain-amenityCard {
+    min-height: 80px;
+  }
+
+  .NewProjectDetailsMain-galleryItem {
+    height: 100px;
+  }
+
+  .NewProjectDetailsMain-floorImage {
+    height: 95px;
+  }
+
+  .NewProjectDetailsMain-floorContent h3 {
+    font-size: 13px;
+  }
+
+  .NewProjectDetailsMain-viewPlan {
+    padding: 6px 9px;
+    font-size: 10px;
+  }
+
+  .NewProjectDetailsMain-highlight h4 {
+    font-size: 9px;
+  }
+
+  .NewProjectDetailsMain-highlight span {
+    font-size: 8px;
+  }
+}
+
+/* =====================================
+   EXTRA SMALL DEVICES
+===================================== */
+
+@media (max-width: 350px) {
+  .NewProjectDetailsMain-highlights {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .NewProjectDetailsMain-highlight {
+    border-right: none;
+    border-bottom: 1px solid #d2dcc8;
+    padding: 10px 3px;
+  }
+
+  .NewProjectDetailsMain-highlight:nth-last-child(-n+2) {
+    border-bottom: none;
+  }
+
+  .NewProjectDetailsMain-floorCard {
+    gap: 9px;
+  }
+
+  .NewProjectDetailsMain-floorImage {
+    width: 38%;
+  }
+}

@@ -18,6 +18,8 @@ import BlogCategory from './Components/BlogCategory/BlogCategory';
 import BlogReviews from './Components/BlogReviews/BlogReviews';
 import ManageGallery from './Components/ManageGallery/ManageGallery';
 import AddGallery from './Components/AddGallery/AddGallery';
+import ManageTestimonial from './Components/TestimonialManagement/ManageTestimonial';
+import AddTestimonial from './Components/TestimonialManagement/AddTestimonial';
 
 // Real Estate & Leads
 import PropertyManagement from './Components/PropertyManagement/PropertyManagement';
@@ -54,6 +56,13 @@ const App = () => {
               <Route index element={<ManageGallery />} />
               <Route path="add" element={<AddGallery />} />
               <Route path="edit/:id" element={<AddGallery />} />
+            </Route>
+
+            {/* Testimonial Management */}
+            <Route path="testimonial">
+              <Route index element={<ManageTestimonial />} />
+              <Route path="add" element={<AddTestimonial />} />
+              <Route path="edit/:id" element={<AddTestimonial />} />
             </Route>
 
             {/* Properties & Listings */}

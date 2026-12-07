@@ -66,6 +66,15 @@ const menuItems = [
     ],
   },
   {
+    type: "dropdown",
+    text: "Testimonial Management",
+    icon: <FiStar size={20} />,
+    children: [
+      { text: "Add Testimonial", path: "/testimonial/add", icon: <FiPlusSquare size={16} /> },
+      { text: "Manage Testimonial", path: "/testimonial", icon: <FiFileText size={16} /> },
+    ],
+  },
+  {
     text: "Enquiry",
     path: "/enquiry",
     icon: <FiMail size={20} />,

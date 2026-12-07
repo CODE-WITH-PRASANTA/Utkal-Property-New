@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { API_ENDPOINTS, getMediaUrl } from '../../config/api';
 import './SellManagement.css';
 
@@ -422,6 +423,7 @@ const SellManagementForm = ({ item, onSave }) => {
 /*  Main component                                                     */
 /* ------------------------------------------------------------------ */
 const SellManagement = () => {
+  const navigate = useNavigate();
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState(EMPTY_FILTERS);
@@ -456,8 +458,12 @@ const SellManagement = () => {
     price: doc.price || 0,
     date: doc.createdAt ? new Date(doc.createdAt).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10),
     status: doc.status || 'New',
+    publishStatus: doc.publishStatus || 'Draft',
     image: Array.isArray(doc.images) && doc.images.length > 0 ? getMediaUrl(doc.images[0]) : null,
     notes: doc.notes || doc.description || '',
+    amenities: Array.isArray(doc.amenities) ? doc.amenities : [],
+    floorPlans: Array.isArray(doc.floorPlans) ? doc.floorPlans : [],
+    nearbyPlaces: Array.isArray(doc.nearbyPlaces) ? doc.nearbyPlaces : [],
   });
 
   const fetchSellListings = useCallback(async () => {
@@ -639,6 +645,32 @@ const SellManagement = () => {
       showToast(`Status changed to ${status}`);
     } catch {
       showToast('Failed to update status', 'danger');
+    }
+  };
+
+  const togglePublish = async (item) => {
+    const nextPublishStatus = item.publishStatus === 'Published' ? 'Draft' : 'Published';
+    try {
+      const res = await fetch(`${API_ENDPOINTS.SELL_RENT}/${item.id}/publish`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publishStatus: nextPublishStatus }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        showToast(json?.message || 'Failed to update publish status', 'danger');
+        return;
+      }
+      setItems((prev) =>
+        prev.map((l) => (l.id === item.id ? { ...l, publishStatus: nextPublishStatus } : l))
+      );
+      showToast(
+        nextPublishStatus === 'Published'
+          ? `"${item.title}" is now Published.`
+          : `"${item.title}" moved to Draft.`
+      );
+    } catch {
+      showToast('Failed to update publish status', 'danger');
     }
   };
 
@@ -882,6 +914,7 @@ const SellManagement = () => {
                 <th>Price</th>
                 <th>Request Date</th>
                 <th>Status</th>
+                <th>Publish</th>
                 <th className="SellManagement-th--actions">Actions</th>
               </tr>
             </thead>
@@ -947,12 +980,32 @@ const SellManagement = () => {
                       {l.status}
                     </span>
                   </td>
+                  <td className="SellManagement-cell" data-label="Publish">
+                    <button
+                      type="button"
+                      className={`SellManagement-pubToggle ${l.publishStatus === 'Published' ? 'is-active' : ''}`}
+                      onClick={() => togglePublish(l)}
+                      title={
+                        l.publishStatus === 'Published'
+                          ? 'Published (Click to Move to Draft)'
+                          : 'Draft (Click to Publish)'
+                      }
+                      aria-label="Toggle Publish Status"
+                    >
+                      <span className="SellManagement-pubToggle-track">
+                        <span className="SellManagement-pubToggle-thumb" />
+                      </span>
+                      <span className="SellManagement-pubToggle-label">
+                        {l.publishStatus === 'Published' ? 'Published' : 'Draft'}
+                      </span>
+                    </button>
+                  </td>
                   <td className="SellManagement-cell SellManagement-cell--actions">
                     <div className="SellManagement-actions">
                       <button type="button" title="View" aria-label="View request" className="SellManagement-actionBtn SellManagement-actionBtn--view" onClick={() => setModal({ type: 'view', item: l })}>
                         <Icon name="eye" size={16} />
                       </button>
-                      <button type="button" title="Edit" aria-label="Edit request" className="SellManagement-actionBtn SellManagement-actionBtn--edit" onClick={() => setModal({ type: 'form', item: l })}>
+                      <button type="button" title="Edit" aria-label="Edit request" className="SellManagement-actionBtn SellManagement-actionBtn--edit" onClick={() => navigate(`/properties/add?sellId=${l.id}`)}>
                         <Icon name="edit" size={16} />
                       </button>
                       <button type="button" title="Delete" aria-label="Delete request" className="SellManagement-actionBtn SellManagement-actionBtn--delete" onClick={() => setModal({ type: 'delete', item: l })}>
@@ -1038,7 +1091,7 @@ const SellManagement = () => {
               <button type="button" className="SellManagement-btn SellManagement-btn--ghost" onClick={closeModal}>
                 Close
               </button>
-              <button type="button" className="SellManagement-btn SellManagement-btn--primary" onClick={() => setModal({ type: 'form', item: modal.item })}>
+              <button type="button" className="SellManagement-btn SellManagement-btn--primary" onClick={() => navigate(`/properties/add?sellId=${modal.item.id}`)}>
                 <Icon name="edit" size={16} /> Edit
               </button>
             </>

@@ -176,27 +176,7 @@ const HomeEight = () => {
         </div>
       </section>
 
-      {/* ================= MARKETS ================= */}
-      <section className={`he-section he-markets ${mktIn ? 'he-visible' : ''}`} ref={mktRef}>
-        <div className="he-head">
-          <h2 className="he-title">Popular Real Estate Markets</h2>
-          <span className="he-line" />
-          <p className="he-sub">Explore the most searched locations and find properties near you.</p>
-        </div>
-
-        <div className="he-pills">
-          {markets.map((m, i) => (
-            <button
-              type="button"
-              className="he-pill he-reveal"
-              key={m}
-              style={{ '--d': `${0.08 + i * 0.07}s` }}
-            >
-              <span>{m}</span>
-            </button>
-          ))}
-        </div>
-      </section>
+     
     </div>
   )
 }
