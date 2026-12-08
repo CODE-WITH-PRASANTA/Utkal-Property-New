@@ -398,6 +398,7 @@ const PropertyManagement = () => {
           image: p.images && p.images.length > 0 ? getMediaUrl(p.images[0]) : null,
           isBestProperty: Boolean(p.isBestProperty),
           isFeatured: Boolean(p.isFeatured),
+          isNewProject: Boolean(p.isNewProject),
         }));
         setRows(liveRows);
       } else {
@@ -431,7 +432,7 @@ const PropertyManagement = () => {
       if (!res.ok || !json.success) {
         throw new Error(json.message || 'Failed to update toggle');
       }
-      const label = field === 'isFeatured' ? 'Featured' : 'Best Property';
+      const label = field === 'isFeatured' ? 'Featured' : field === 'isNewProject' ? 'New' : 'Best Property';
       showToast(`${label} ${nextValue ? 'enabled' : 'disabled'} for listing.`);
     } catch (err) {
       setRows((prev) =>
@@ -758,6 +759,7 @@ const PropertyManagement = () => {
                   <th>Status</th>
                   <th style={{ textAlign: "center", whiteSpace: "nowrap" }}>Best Property</th>
                   <th style={{ textAlign: "center", whiteSpace: "nowrap" }}>Featured</th>
+                  <th style={{ textAlign: "center", whiteSpace: "nowrap" }}>New</th>
                   <th>Posted On</th>
                   <th className="PropertyManagement-colActions">Actions</th>
                 </tr>
@@ -824,6 +826,22 @@ const PropertyManagement = () => {
                           </span>
                         </button>
                       </td>
+                      <td data-label="New" style={{ textAlign: "center" }}>
+                        <button
+                          type="button"
+                          className={`PropertyToggleSwitch ${r.isNewProject ? 'is-active' : ''}`}
+                          onClick={() => toggleFlag(r.id, 'isNewProject', !r.isNewProject)}
+                          title={r.isNewProject ? "New Project Active (Click to turn off)" : "Mark as New Project"}
+                          aria-label="Toggle New"
+                        >
+                          <span className="PropertyToggleSwitch__track">
+                            <span className="PropertyToggleSwitch__thumb" />
+                          </span>
+                          <span className="PropertyToggleSwitch__label">
+                            {r.isNewProject ? 'Yes' : 'No'}
+                          </span>
+                        </button>
+                      </td>
                       <td data-label="Posted On"><span className="PropertyManagement-date"><FiCalendar />{formatDate(r.date)}</span></td>
                       <td className="PropertyManagement-cellActions"><ActionButtons r={r} /></td>
                     </tr>
@@ -880,6 +898,17 @@ const PropertyManagement = () => {
                             <span className="PropertyToggleSwitch__thumb" />
                           </span>
                           <span className="PropertyToggleSwitch__label">Featured</span>
+                        </button>
+                        <button
+                          type="button"
+                          className={`PropertyToggleSwitch PropertyToggleSwitch--sm ${r.isNewProject ? 'is-active' : ''}`}
+                          onClick={() => toggleFlag(r.id, 'isNewProject', !r.isNewProject)}
+                          title={r.isNewProject ? "New Project Active" : "Click to mark as New Project"}
+                        >
+                          <span className="PropertyToggleSwitch__track">
+                            <span className="PropertyToggleSwitch__thumb" />
+                          </span>
+                          <span className="PropertyToggleSwitch__label">New</span>
                         </button>
                       </div>
 

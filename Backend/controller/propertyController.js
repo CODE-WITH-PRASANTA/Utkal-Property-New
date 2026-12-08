@@ -89,15 +89,32 @@ const createProperty = async (req, res) => {
       rera: req.body.rera ? req.body.rera.trim() : "",
       projectArea: req.body.projectArea ? String(req.body.projectArea).trim() : "",
       superArea: req.body.superArea ? String(req.body.superArea).trim() : "",
+      builtArea: req.body.builtArea ? String(req.body.builtArea).trim() : "",
+      carpetArea: req.body.carpetArea ? String(req.body.carpetArea).trim() : "",
+      balcony: req.body.balcony ? String(req.body.balcony).trim() : "",
+      plotLength: req.body.plotLength ? String(req.body.plotLength).trim() : "",
+      plotBreadth: req.body.plotBreadth ? String(req.body.plotBreadth).trim() : "",
+      plotArea: req.body.plotArea ? String(req.body.plotArea).trim() : "",
+      landUse: req.body.landUse ? String(req.body.landUse).trim() : "",
+      officeType: req.body.officeType ? String(req.body.officeType).trim() : "",
+      totalUnits: req.body.totalUnits ? String(req.body.totalUnits).trim() : "",
+      priceBasis: req.body.priceBasis ? String(req.body.priceBasis).trim() : "",
+      furnishing: req.body.furnishing ? String(req.body.furnishing).trim() : "",
       houses: parseNumber(req.body.houses),
       floors: req.body.floors ? String(req.body.floors).trim() : "",
       bedrooms: req.body.bedrooms || "",
       bathrooms: req.body.bathrooms || "",
+      bedroomDims: parseJSON(req.body.bedroomDims, []),
+      bathroomDims: parseJSON(req.body.bathroomDims, []),
+      balconyDims: parseJSON(req.body.balconyDims, []),
       parking: req.body.parking || "",
       facing: req.body.facing || "",
       overlooking: req.body.overlooking || "",
       maintenance: parseNumber(req.body.maintenance),
       rental: parseNumber(req.body.rental),
+      ownerName: req.body.ownerName ? req.body.ownerName.trim() : "",
+      phone: req.body.phone ? req.body.phone.trim() : "",
+      email: req.body.email ? req.body.email.trim().toLowerCase() : "",
       possession: parseDate(req.body.possession),
 
       amenities: parseJSON(req.body.amenities, []),
@@ -109,6 +126,7 @@ const createProperty = async (req, res) => {
       isDraft: Boolean(isDraft),
       isFeatured: req.body.isFeatured === "true" || req.body.isFeatured === true,
       isBestProperty: req.body.isBestProperty === "true" || req.body.isBestProperty === true,
+      isNewProject: req.body.isNewProject === "true" || req.body.isNewProject === true,
       images: req.imageUrls || [],
       youtubeUrl: req.body.youtubeUrl ? req.body.youtubeUrl.trim() : "",
       brochurePdf: req.brochureUrl || "",
@@ -134,7 +152,7 @@ const createProperty = async (req, res) => {
 // @route   GET /api/properties
 const getProperties = async (req, res) => {
   try {
-    const { search, category, propertyType, status, isDraft, isFeatured, isBestProperty, page = 1, limit = 50 } = req.query;
+    const { search, category, propertyType, status, isDraft, isFeatured, isBestProperty, isNewProject, page = 1, limit = 50 } = req.query;
 
     const filter = {};
     if (isDraft !== undefined) {
@@ -145,6 +163,9 @@ const getProperties = async (req, res) => {
     }
     if (isBestProperty !== undefined) {
       filter.isBestProperty = isBestProperty === "true" || isBestProperty === true;
+    }
+    if (isNewProject !== undefined) {
+      filter.isNewProject = isNewProject === "true" || isNewProject === true;
     }
     if (category && category !== "All Category") {
       filter.category = category;
@@ -272,6 +293,9 @@ const updateProperty = async (req, res) => {
 
     if (req.body.amenities !== undefined) updates.amenities = parseJSON(req.body.amenities, property.amenities);
     if (req.body.nearbyPlaces !== undefined) updates.nearbyPlaces = parseJSON(req.body.nearbyPlaces, property.nearbyPlaces);
+    if (req.body.bedroomDims !== undefined) updates.bedroomDims = parseJSON(req.body.bedroomDims, property.bedroomDims);
+    if (req.body.bathroomDims !== undefined) updates.bathroomDims = parseJSON(req.body.bathroomDims, property.bathroomDims);
+    if (req.body.balconyDims !== undefined) updates.balconyDims = parseJSON(req.body.balconyDims, property.balconyDims);
     if (req.body.metaTitle !== undefined) updates.metaTitle = req.body.metaTitle.trim();
     if (req.body.metaDescription !== undefined) updates.metaDescription = req.body.metaDescription.trim();
     if (req.body.isDraft !== undefined) updates.isDraft = req.body.isDraft === "true" || req.body.isDraft === true;
@@ -279,6 +303,7 @@ const updateProperty = async (req, res) => {
 
     if (req.body.isFeatured !== undefined) updates.isFeatured = req.body.isFeatured === "true" || req.body.isFeatured === true;
     if (req.body.isBestProperty !== undefined) updates.isBestProperty = req.body.isBestProperty === "true" || req.body.isBestProperty === true;
+    if (req.body.isNewProject !== undefined) updates.isNewProject = req.body.isNewProject === "true" || req.body.isNewProject === true;
 
     // Handle existing vs removed images
     if (req.body.existingImages !== undefined) {
@@ -370,7 +395,7 @@ const deleteProperty = async (req, res) => {
 const togglePropertyFlag = async (req, res) => {
   try {
     const { field, value } = req.body;
-    if (!["isFeatured", "isBestProperty"].includes(field)) {
+    if (!["isFeatured", "isBestProperty", "isNewProject"].includes(field)) {
       return res.status(400).json({ success: false, message: "Invalid flag field" });
     }
 
@@ -383,9 +408,10 @@ const togglePropertyFlag = async (req, res) => {
     property[field] = nextValue;
     await property.save();
 
+    const label = field === "isFeatured" ? "Featured" : field === "isNewProject" ? "New" : "Best Property";
     res.status(200).json({
       success: true,
-      message: `${field === "isFeatured" ? "Featured" : "Best Property"} status updated successfully`,
+      message: `${label} status updated successfully`,
       data: property,
     });
   } catch (error) {

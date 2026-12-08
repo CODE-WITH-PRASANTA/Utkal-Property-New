@@ -38,6 +38,16 @@ const sellRentListingSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    superArea: { type: String, trim: true, default: "" },
+    builtArea: { type: String, trim: true, default: "" },
+    carpetArea: { type: String, trim: true, default: "" },
+    balcony: { type: String, trim: true, default: "" },
+    plotLength: { type: String, trim: true, default: "" },
+    plotBreadth: { type: String, trim: true, default: "" },
+    plotArea: { type: String, trim: true, default: "" },
+    landUse: { type: String, trim: true, default: "" },
+    officeType: { type: String, trim: true, default: "" },
+    totalUnits: { type: String, trim: true, default: "" },
     bedrooms: {
       type: String,
       trim: true,
@@ -48,6 +58,9 @@ const sellRentListingSchema = new mongoose.Schema(
       trim: true,
       default: "",
     },
+    bedroomDims: [{ type: mongoose.Schema.Types.Mixed }],
+    bathroomDims: [{ type: mongoose.Schema.Types.Mixed }],
+    balconyDims: [{ type: mongoose.Schema.Types.Mixed }],
     facing: {
       type: String,
       trim: true,
@@ -62,6 +75,7 @@ const sellRentListingSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    priceBasis: { type: String, trim: true, default: "" },
     rent: {
       type: Number,
       default: 0,
@@ -82,6 +96,13 @@ const sellRentListingSchema = new mongoose.Schema(
     },
     amenities: [{ type: String }],
     images: [{ type: String }],
+    floorPlans: [{ type: String }],
+    nearbyPlaces: [
+      {
+        name: { type: String, trim: true, default: "" },
+        distance: { type: String, trim: true, default: "" },
+      },
+    ],
     ownerName: {
       type: String,
       required: [true, "Owner name is required"],
@@ -107,6 +128,11 @@ const sellRentListingSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "New",
+    },
+    publishStatus: {
+      type: String,
+      enum: ["Draft", "Published"],
+      default: "Draft",
     },
     notes: {
       type: String,

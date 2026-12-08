@@ -19,6 +19,7 @@ import {
   FiPhoneCall,
   FiX,
   FiStar,
+  FiMessageSquare,
 } from "react-icons/fi";
 
 import logo from "../../assets/logo.webp";
@@ -51,6 +52,7 @@ const menuItems = [
     children: [
       { text: "Post Blog", path: "/blog/new", icon: <FiPlusSquare size={16} /> },
       { text: "Blog Management", path: "/blog", icon: <FiFileText size={16} /> },
+      { text: "Blog Review", path: "/blog/reviews", icon: <FiMessageSquare size={16} /> },
       { text: "Categories", path: "/blog/category", icon: <FiTag size={16} /> },
     ],
   },
@@ -61,6 +63,15 @@ const menuItems = [
     children: [
       { text: "Add Gallery", path: "/gallery/add", icon: <FiPlusSquare size={16} /> },
       { text: "Manage Gallery", path: "/gallery", icon: <FiFileText size={16} /> },
+    ],
+  },
+  {
+    type: "dropdown",
+    text: "Testimonial Management",
+    icon: <FiStar size={20} />,
+    children: [
+      { text: "Add Testimonial", path: "/testimonial/add", icon: <FiPlusSquare size={16} /> },
+      { text: "Manage Testimonial", path: "/testimonial", icon: <FiFileText size={16} /> },
     ],
   },
   {

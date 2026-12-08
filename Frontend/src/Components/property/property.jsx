@@ -225,6 +225,11 @@ function PropertyCard({ item, index }) {
               BEST
             </span>
           )}
+          {item.isNewProject && (
+            <span className="pl-badge" style={{ background: "#059669", color: "#ffffff" }}>
+              NEW
+            </span>
+          )}
         </div>
 
         <button type="button" className={`pl-heart ${liked ? "is-liked" : ""} ${pop ? "is-pop" : ""}`}
@@ -373,6 +378,7 @@ const Property = () => {
         propertyType: p.propertyType || "Apartment",
         featured: Boolean(p.isFeatured),
         best: Boolean(p.isBestProperty),
+        isNewProject: Boolean(p.isNewProject),
         price: p.price || 0,
         formattedPrice: priceFormatted,
         address: p.location ? p.location.trim() : "",

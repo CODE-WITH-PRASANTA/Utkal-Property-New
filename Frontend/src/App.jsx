@@ -113,6 +113,7 @@ const AppContent = () => {
 
         <Route path="/properties" element={<PropertyMain />} />
         <Route path="/properties/:slug" element={<PropertyDetails />} />
+        <Route path="/property/:slug" element={<PropertyDetails />} />
 
         <Route path="/sell-property" element={<SellAndRentProperty/>} />
 

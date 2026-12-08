@@ -58,6 +58,8 @@ app.use("/api/leads", require("./routes/leadRoutes"));
 app.use("/api/sell-rent", require("./routes/sellRentRoutes"));
 app.use("/api/property-reviews", require("./routes/propertyReviewRoutes"));
 app.use("/api/reviews", require("./routes/propertyReviewRoutes"));
+app.use("/api/blog-reviews", require("./routes/blogReviewRoutes"));
+app.use("/api/testimonials", require("./routes/testimonialRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
 
 // Server
