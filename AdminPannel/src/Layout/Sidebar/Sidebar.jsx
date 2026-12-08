@@ -42,7 +42,9 @@ const menuItems = [
     children: [
       { text: "Add Property", path: "/properties/add", icon: <FiPlusSquare size={16} /> },
       { text: "Property Management", path: "/properties", icon: <FiFileText size={16} /> },
+      { text: "Sell Management", path: "/properties/sell", icon: <FiTag size={20} /> },
       { text: "Property Reviews", path: "/properties/reviews", icon: <FiStar size={16} /> },
+      
     ],
   },
   {
@@ -89,11 +91,7 @@ const menuItems = [
     path: "/team",
     icon: <FiUsers size={20} />,
   },
-  {
-    text: "Sell Management",
-    path: "/sell",
-    icon: <FiTag size={20} />,
-  },
+  
   {
     text: "Rent Management",
     path: "/rent",
