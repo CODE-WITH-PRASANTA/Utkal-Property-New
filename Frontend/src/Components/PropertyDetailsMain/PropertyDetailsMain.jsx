@@ -542,20 +542,55 @@ const PropertyDetailsMain = () => {
             ? d.amenities.map((a) => ({ name: a, icon: mapAmenityIcon(a) }))
             : [];
 
+          const fmtSqft = (v) =>
+            String(v).toLowerCase().includes("sq") ? String(v) : `${v} Sq. Ft.`;
+
           const dynamicSpecs = [
-            d.projectArea && { label: "Project Area", value: d.projectArea, icon: "area" },
-            d.floors && { label: "Total Floors", value: d.floors, icon: "floors" },
-            d.houses !== undefined && d.houses !== null && d.houses !== "" && { label: "Number of Units", value: String(d.houses), icon: "flats" },
-            d.facing && { label: "Facing", value: d.facing, icon: "facing" },
-            d.superArea && { label: "Carpet / Super Area (sq.ft.)", value: d.superArea, icon: "carpet" },
+            d.superArea && { label: "Super Built-up Area", value: fmtSqft(d.superArea), icon: "carpet" },
+            d.builtArea && { label: "Built-up Area", value: fmtSqft(d.builtArea), icon: "area" },
+            d.carpetArea && { label: "Carpet Area", value: fmtSqft(d.carpetArea), icon: "carpet" },
+            d.plotArea && { label: d.propertyType === "Plot / Land" ? "Land Area" : "Plot Area", value: fmtSqft(d.plotArea), icon: "area" },
+            d.plotLength && d.plotBreadth && { label: "Plot Dimensions", value: `${d.plotLength} × ${d.plotBreadth} ft`, icon: "area" },
+            d.projectArea && d.projectArea !== d.plotArea && d.projectArea !== d.builtArea && { label: "Project Area", value: d.projectArea, icon: "area" },
+            d.totalUnits && { label: "Configuration / Units", value: String(d.totalUnits), icon: "flats" },
+            d.landUse && { label: "Land Use", value: d.landUse, icon: "key" },
+            d.officeType && { label: "Office Type", value: d.officeType, icon: "key" },
             d.bedrooms && { label: "Bedrooms", value: String(d.bedrooms), icon: "bed" },
             d.bathrooms && { label: "Bathrooms", value: String(d.bathrooms), icon: "bath" },
-            d.parking && { label: "Parking", value: String(d.parking), icon: "car" },
+            d.balcony !== undefined && d.balcony !== null && d.balcony !== "" && { label: "Balconies", value: String(d.balcony), icon: "overlook" },
+            d.facing && { label: "Facing", value: d.facing, icon: "facing" },
+            d.furnishing && { label: "Furnishing", value: d.furnishing, icon: "key" },
             d.category && { label: "Category", value: d.category, icon: "key" },
+            d.floors && { label: "Total Floors", value: d.floors, icon: "floors" },
+            d.houses !== undefined && d.houses !== null && d.houses !== "" && { label: "Number of Units", value: String(d.houses), icon: "flats" },
+            d.parking && { label: "Parking", value: String(d.parking), icon: "car" },
             d.overlooking && { label: "Property Overlooking", value: d.overlooking, icon: "overlook" },
             d.maintenance !== undefined && d.maintenance !== null && d.maintenance !== "" && { label: "Maintenance / Month", value: `₹ ${Number(d.maintenance).toLocaleString("en-IN")}`, icon: "rupee" },
-            d.rental !== undefined && d.rental !== null && d.rental !== "" && { label: "Expected Rental Return", value: `₹ ${Number(d.rental).toLocaleString("en-IN")}`, icon: "rental" },
+            d.rental !== undefined && d.rental !== null && d.rental !== "" && { label: "Monthly Rent", value: `₹ ${Number(d.rental).toLocaleString("en-IN")}`, icon: "rental" },
+            d.ownerName && !d.builderName && { label: "Contact Person", value: d.ownerName, icon: "check" },
           ].filter(Boolean);
+
+          const formatDimGroup = (label, arr) =>
+            Array.isArray(arr)
+              ? arr
+                  .map((item, idx) => {
+                    if (!item || (!item.l && !item.b)) return null;
+                    const l = parseFloat(item.l) || 0;
+                    const b = parseFloat(item.b) || 0;
+                    const sqft = l > 0 && b > 0 ? ` (${parseFloat((l * b).toFixed(2))} sq ft)` : "";
+                    return {
+                      title: `${label} ${idx + 1}`,
+                      size: `${item.l || "—"} × ${item.b || "—"} ft${sqft}`,
+                    };
+                  })
+                  .filter(Boolean)
+              : [];
+
+          const roomDimensions = [
+            ...formatDimGroup("Bedroom", d.bedroomDims),
+            ...formatDimGroup("Bathroom", d.bathroomDims),
+            ...formatDimGroup("Balcony", d.balconyDims),
+          ];
 
           const dynamicNeighbourhood = Array.isArray(d.nearbyPlaces) && d.nearbyPlaces.length > 0
             ? d.nearbyPlaces.filter((np) => np && np.name).map((np) => ({ name: np.name, dist: np.distance || "" }))
@@ -596,8 +631,12 @@ const PropertyDetailsMain = () => {
             builder: d.builderName || d.builder || "",
             priceRange: d.price
               ? `₹ ${Number(d.price).toLocaleString("en-IN")}`
+              : d.rental
+              ? `₹ ${Number(d.rental).toLocaleString("en-IN")} / Month`
               : "Price on Request",
-            pricePerSqft: d.pricePerSqft ? `₹ ${Number(d.pricePerSqft).toLocaleString("en-IN")} / Sqft` : "",
+            pricePerSqft: d.pricePerSqft
+              ? `₹ ${Number(d.pricePerSqft).toLocaleString("en-IN")} / Sqft${d.priceBasis ? ` (${d.priceBasis})` : ""}`
+              : "",
             bookingAmount: d.bookingAmount
               ? `₹ ${Number(d.bookingAmount).toLocaleString("en-IN")}`
               : "",
@@ -609,16 +648,17 @@ const PropertyDetailsMain = () => {
               : "",
             type: d.propertyType || "",
             furnishing: d.furnishing || "",
-            sba: d.superArea
-              ? (String(d.superArea).toLowerCase().includes("sq") ? d.superArea : `${d.superArea} Sqft`)
-              : (d.projectArea || ""),
+            sba: (d.superArea || d.builtArea || d.plotArea || d.projectArea)
+              ? fmtSqft(d.superArea || d.builtArea || d.plotArea || d.projectArea)
+              : "",
             availableFrom: d.possession
               ? new Date(d.possession).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
-              : "",
+              : d.availability || "",
             status: d.status || "Active",
             reraNo: d.rera || "",
             viewsCount: d.viewsCount || 0,
             overview: dynamicSpecs,
+            roomDimensions,
             amenities: dynamicAmenities,
             keyFeatures: Array.isArray(d.amenities) && d.amenities.length > 0 ? d.amenities.slice(0, 10) : [],
             neighbourhood: dynamicNeighbourhood,
@@ -627,7 +667,12 @@ const PropertyDetailsMain = () => {
             locationDetails: d.location || "",
             images: Array.isArray(d.images) && d.images.length > 0 ? d.images.map((img) => getMediaUrl(img)) : [pImg1],
             floorPlans: Array.isArray(d.floorPlans) && d.floorPlans.length > 0
-              ? d.floorPlans.map((fp, i) => ({ label: `Plan ${i + 1}`, title: `Floor Plan ${i + 1}`, img: getMediaUrl(fp) }))
+              ? d.floorPlans.map((fp, i) => ({
+                  label: `Plan ${i + 1}`,
+                  title: `Floor Plan ${i + 1}`,
+                  img: getMediaUrl(fp),
+                  isPdf: String(fp).toLowerCase().endsWith(".pdf"),
+                }))
               : [],
           });
         }
@@ -1007,6 +1052,26 @@ const PropertyDetailsMain = () => {
             </div>
           )}
 
+          {Array.isArray(propData.roomDimensions) && propData.roomDimensions.length > 0 && (
+            <div className="pdm-prose-block">
+              <h3 className="pdm-gold-heading">Room Dimensions</h3>
+              <span className="pdm-gold-bar" />
+              <div className="pdm-overview-grid">
+                {propData.roomDimensions.map((rm, idx) => (
+                  <div key={idx} className="pdm-overview-item">
+                    <div className="pdm-overview-icon">
+                      <SvgIcon name="area" size={22} />
+                    </div>
+                    <div className="pdm-overview-info">
+                      <span className="pdm-ov-label">{rm.title}</span>
+                      <span className="pdm-ov-val">{rm.size}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* =================================================================
               SERIAL 3: DESCRIPTION & LOCATION DETAILS (Matches Image 3)
              ================================================================= */}
@@ -1095,21 +1160,43 @@ const PropertyDetailsMain = () => {
                 </div>
 
                 {/* Floor Plan Display */}
-                <div
-                  className="pdm-floorplan-viewer"
-                  onClick={() => setLightboxImg(propData.floorPlans[activePlanTab]?.img)}
-                  title="Click to view full plan"
-                >
-                  <div className="pdm-fp-meta-tag">
-                    {propData.floorPlans[activePlanTab]?.title}
+                {propData.floorPlans[activePlanTab]?.isPdf ? (
+                  <div className="pdm-floorplan-viewer" style={{ cursor: "default", padding: "16px" }}>
+                    <div className="pdm-fp-meta-tag">
+                      {propData.floorPlans[activePlanTab]?.title} (PDF)
+                    </div>
+                    <iframe
+                      src={propData.floorPlans[activePlanTab]?.img}
+                      title={propData.floorPlans[activePlanTab]?.title}
+                      style={{ width: "100%", height: "420px", border: "none", borderRadius: "10px" }}
+                    />
+                    <a
+                      href={propData.floorPlans[activePlanTab]?.img}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pdm-btn pdm-btn-contact"
+                      style={{ display: "inline-flex", marginTop: "12px", textDecoration: "none" }}
+                    >
+                      Open Floor Plan PDF
+                    </a>
                   </div>
-                  <img
-                    src={propData.floorPlans[activePlanTab]?.img}
-                    alt={propData.floorPlans[activePlanTab]?.title}
-                    className="pdm-fp-img"
-                  />
-                  <span className="pdm-fp-zoom-hint">🔍 Click to zoom blueprint</span>
-                </div>
+                ) : (
+                  <div
+                    className="pdm-floorplan-viewer"
+                    onClick={() => setLightboxImg(propData.floorPlans[activePlanTab]?.img)}
+                    title="Click to view full plan"
+                  >
+                    <div className="pdm-fp-meta-tag">
+                      {propData.floorPlans[activePlanTab]?.title}
+                    </div>
+                    <img
+                      src={propData.floorPlans[activePlanTab]?.img}
+                      alt={propData.floorPlans[activePlanTab]?.title}
+                      className="pdm-fp-img"
+                    />
+                    <span className="pdm-fp-zoom-hint">🔍 Click to zoom blueprint</span>
+                  </div>
+                )}
               </div>
             )}
 
