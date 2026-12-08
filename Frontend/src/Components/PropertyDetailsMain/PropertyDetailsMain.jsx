@@ -660,7 +660,6 @@ const PropertyDetailsMain = () => {
             overview: dynamicSpecs,
             roomDimensions,
             amenities: dynamicAmenities,
-            keyFeatures: Array.isArray(d.amenities) && d.amenities.length > 0 ? d.amenities.slice(0, 10) : [],
             neighbourhood: dynamicNeighbourhood,
             similarProjects: similarMapped,
             description: d.description || "",
@@ -1117,23 +1116,6 @@ const PropertyDetailsMain = () => {
                       </div>
                       <span className="pdm-amenity-name">{am.name}</span>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Serial 5: Key Features */}
-            {propData.keyFeatures.length > 0 && (
-              <div className="pdm-card">
-                <h3 className="pdm-gold-heading">Key Features {propData.title}</h3>
-                <span className="pdm-gold-bar" />
-
-                <div className="pdm-features-wrap">
-                  {propData.keyFeatures.map((kf, i) => (
-                    <span key={i} className="pdm-feature-pill">
-                      <SvgIcon name="star" size={14} />
-                      <span>{kf}</span>
-                    </span>
                   ))}
                 </div>
               </div>

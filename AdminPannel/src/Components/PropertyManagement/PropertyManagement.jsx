@@ -622,7 +622,7 @@ const PropertyManagement = () => {
           </div>
           <div className="PropertyManagement-modalFoot">
             <button type="button" className="PropertyManagement-btn PropertyManagement-btn--ghost" onClick={closeModal}>Close</button>
-            <button type="button" className="PropertyManagement-btn PropertyManagement-btn--primary" onClick={() => setModal({ type: 'form', row: r })}><FiEdit /> Edit property</button>
+            <button type="button" className="PropertyManagement-btn PropertyManagement-btn--primary" onClick={() => navigate(`/properties/add?id=${r.id}`)}><FiEdit /> Edit property</button>
           </div>
         </Modal>
       )

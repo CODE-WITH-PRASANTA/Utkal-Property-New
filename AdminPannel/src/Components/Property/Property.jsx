@@ -225,9 +225,10 @@ const RoomDims = ({ title, dims, onChange }) =>
 
 const Property = () => {
   const navigate = useNavigate();
-  const { id: propertyEditId } = useParams();
+  const { id: routeId } = useParams();
   const [searchParams] = useSearchParams();
   const sellId = searchParams.get("sellId");
+  const propertyEditId = routeId || searchParams.get("id");
 
   const isSellEdit = Boolean(sellId);
   const isPropertyEdit = Boolean(propertyEditId) && !isSellEdit;
