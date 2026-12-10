@@ -129,7 +129,7 @@
 .pdm-thumb-btn.is-active,
 .pdm-thumb-btn:hover {
   opacity: 1;
-  border-color: #245d6f;
+  border-color: #1b8d44;
 }
 
 .pdm-thumb-btn img {
@@ -150,7 +150,7 @@
 .pdm-hero-title {
   font-size: 26px;
   font-weight: 750;
-  color: #17475d;
+  color: #1b8d44;
   margin: 0 0 6px 0;
   line-height: 1.2;
 }
@@ -172,7 +172,7 @@
 }
 
 .pdm-hero-loc-icon {
-  color: #17475d;
+  color: #1b8d44;
   flex-shrink: 0;
 }
 
@@ -192,7 +192,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #2563eb;
+  background: #1b8d44;
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -226,7 +226,7 @@
 .pdm-price-main {
   font-size: 23px;
   font-weight: 800;
-  color: #17475d;
+  color: #1b8d44;
   letter-spacing: -0.3px;
 }
 
@@ -292,12 +292,12 @@
 }
 
 .pdm-btn-contact {
-  background: #235c6e;
+  background: #1b8d44;
   color: #ffffff;
 }
 
 .pdm-btn-contact:hover {
-  background: #194654;
+  background: #157337;
 }
 
 .pdm-btn-brochure {
@@ -415,7 +415,7 @@
 .pdm-share-tg { background: #0088cc; }
 .pdm-share-in { background: #0a66c2; font-size: 12px; }
 .pdm-share-mail { background: #64748b; font-size: 12px; }
-.pdm-share-plus { background: #0066ff; font-size: 18px; line-height: 1; }
+.pdm-share-plus { background: #1b8d44; font-size: 18px; line-height: 1; }
 
 /* Overview Grid */
 .pdm-overview-grid {
@@ -451,7 +451,7 @@
 }
 
 .pdm-overview-icon {
-  color: #1f6477;
+  color: #1b8d44;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -460,7 +460,7 @@
 }
 
 .pdm-overview-item:hover .pdm-overview-icon {
-  color: #0b4554;
+  color: #157337;
   transform: scale(1.1);
 }
 
@@ -529,7 +529,7 @@
 }
 
 .pdm-amenity-card {
-  border: 1.6px dashed #286377;
+  border: 1.6px dashed #1b8d44;
   border-radius: 12px;
   padding: 16px 8px;
   text-align: center;
@@ -543,13 +543,13 @@
 }
 
 .pdm-amenity-card:hover {
-  background: #f0f8fa;
+  background: #f0fdf4;
   transform: translateY(-2px);
-  border-color: #17475d;
+  border-color: #1b8d44;
 }
 
 .pdm-amenity-icon {
-  color: #245d6f;
+  color: #1b8d44;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -570,7 +570,7 @@
 }
 
 .pdm-feature-pill {
-  background: #245d6f;
+  background: #1b8d44;
   color: #ffffff;
   font-size: 13px;
   font-weight: 600;
@@ -607,8 +607,8 @@
 
 .pdm-fp-tab.is-active,
 .pdm-fp-tab:hover {
-  color: #2563eb;
-  border-bottom-color: #2563eb;
+  color: #1b8d44;
+  border-bottom-color: #1b8d44;
 }
 
 .pdm-floorplan-viewer {
@@ -626,7 +626,7 @@
   text-align: left;
   font-size: 12.5px;
   font-weight: 700;
-  color: #2563eb;
+  color: #1b8d44;
   margin-bottom: 12px;
 }
 
@@ -724,7 +724,7 @@
 
 .pdm-widget-form input:focus,
 .pdm-widget-form textarea:focus {
-  border-color: #245d6f;
+  border-color: #1b8d44;
 }
 
 .pdm-captcha-row {
@@ -743,14 +743,14 @@
   font-size: 16px;
   font-weight: 800;
   letter-spacing: 3px;
-  color: #1e3a8a;
+  color: #157337;
   text-align: center;
   user-select: none;
 }
 
 .pdm-btn-captcha-refresh {
   padding: 7px 12px;
-  background: #245d6f;
+  background: #1b8d44;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -762,7 +762,7 @@
 .pdm-btn-teal {
   width: 100%;
   padding: 10px 16px;
-  background: #245d6f;
+  background: #1b8d44;
   color: #ffffff;
   border: none;
   border-radius: 6px;
@@ -774,7 +774,7 @@
 }
 
 .pdm-btn-teal:hover {
-  background: #17475d;
+  background: #1b8d44;
 }
 
 .pdm-form-success {
@@ -812,7 +812,7 @@
   display: block;
   font-size: 16px;
   font-weight: 800;
-  color: #17475d;
+  color: #1b8d44;
   text-decoration: none;
   margin-bottom: 8px;
   padding: 8px;
@@ -867,7 +867,7 @@
 }
 
 .pdm-neighbour-card {
-  background: #286477;
+  background: #1b8d44;
   color: #ffffff;
   border-radius: 10px;
   padding: 16px 14px;
@@ -1010,7 +1010,7 @@
 .pdm-sim-price {
   font-size: 14.5px;
   font-weight: 800;
-  color: #17475d;
+  color: #1b8d44;
   margin: 0 0 10px 0;
 }
 
@@ -1018,7 +1018,7 @@
   display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  color: #245d6f;
+  color: #1b8d44;
   text-decoration: none;
 }
 
@@ -1079,7 +1079,7 @@
 .pdm-view-all-reviews {
   background: none;
   border: none;
-  color: #2563eb;
+  color: #1b8d44;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -1204,9 +1204,9 @@
 }
 
 .pdm-rev-nav-btn:hover {
-  background: #245d6f;
+  background: #1b8d44;
   color: #ffffff;
-  border-color: #245d6f;
+  border-color: #1b8d44;
 }
 
 /* ==========================================================================
@@ -1275,7 +1275,7 @@
 .pdm-modal-head h3 {
   margin: 0;
   font-size: 18px;
-  color: #17475d;
+  color: #1b8d44;
 }
 
 .pdm-modal-head button {

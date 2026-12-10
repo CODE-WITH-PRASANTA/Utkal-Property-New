@@ -70,7 +70,7 @@ const App = () => {
             <Route path="/properties/add" element={<Property/>} />
             <Route path="/properties/edit/:id" element={<Property/>} />
             <Route path="/properties/reviews" element={<PropertyReviews />} />
-            <Route path="sell" element={<SellManagement />} />
+            <Route path="/properties/sell" element={<SellManagement />} />
             <Route path="rent" element={<RentManagement />} />
 
             {/* Leads & CRM */}

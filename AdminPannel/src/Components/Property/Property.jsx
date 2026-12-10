@@ -162,19 +162,87 @@ const InputBox = ({ icon, suffix, error, ...props }) => (
   </div>
 );
 
-const SelectBox = ({ id, icon, value, onChange, options, placeholder, error }) => (
-  <div className={`PropertyForm-inputBox ${error ? "is-error" : ""}`}>
-    {icon && <span className="PropertyForm-inputIcon">{icon}</span>}
-    <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">{placeholder}</option>
-      {options.map((opt) => (
-        <option key={opt} value={opt}>
-          {opt}
-        </option>
-      ))}
-    </select>
-  </div>
-);
+const SelectBox = ({ id, icon, value, onChange, options, placeholder, error }) => {
+  const [open, setOpen] = useState(false);
+  const [hi, setHi] = useState(-1);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const down = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    const key = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+
+  const toggle = () => {
+    setOpen((o) => !o);
+    setHi(Math.max(0, options.indexOf(value)));
+  };
+
+  const pick = (opt) => {
+    onChange(opt);
+    setOpen(false);
+  };
+
+  const onKey = (e) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      open ? setHi((i) => Math.min(options.length - 1, i + 1)) : toggle();
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setHi((i) => Math.max(0, i - 1));
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      open && hi >= 0 ? pick(options[hi]) : toggle();
+    }
+  };
+
+  return (
+    <div className="PropertyForm-dropdown" ref={ref}>
+      <button
+        type="button"
+        id={id}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`PropertyForm-dropdownBtn ${error ? "is-error" : ""} ${open ? "is-open" : ""}`}
+        onClick={toggle}
+        onKeyDown={onKey}
+      >
+        {icon && <span className="PropertyForm-inputIcon">{icon}</span>}
+        <span className={value ? "PropertyForm-dropdownVal" : "PropertyForm-dropdownPlaceholder"}>
+          {value || placeholder}
+        </span>
+        <FaChevronDown className={`PropertyForm-dropdownChevron ${open ? "is-open" : ""}`} />
+      </button>
+
+      {open && (
+        <ul className="PropertyForm-dropdownList" role="listbox">
+          {options.map((opt, idx) => {
+            const isSelected = opt === value;
+            const isActive = idx === hi;
+            return (
+              <li
+                key={opt}
+                role="option"
+                aria-selected={isSelected}
+                className={`PropertyForm-dropdownOpt ${isActive ? "is-active" : ""} ${isSelected ? "is-selected" : ""}`}
+                onMouseEnter={() => setHi(idx)}
+                onClick={() => pick(opt)}
+              >
+                <span>{opt}</span>
+                {isSelected && <FaCheck />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 const Section = ({ icon, title, subtitle, children }) => (
   <section className="PropertyForm-section">
@@ -225,9 +293,10 @@ const RoomDims = ({ title, dims, onChange }) =>
 
 const Property = () => {
   const navigate = useNavigate();
-  const { id: propertyEditId } = useParams();
+  const { id: routeId } = useParams();
   const [searchParams] = useSearchParams();
   const sellId = searchParams.get("sellId");
+  const propertyEditId = routeId || searchParams.get("id");
 
   const isSellEdit = Boolean(sellId);
   const isPropertyEdit = Boolean(propertyEditId) && !isSellEdit;
