@@ -20,6 +20,7 @@ import ManageGallery from './Components/ManageGallery/ManageGallery';
 import AddGallery from './Components/AddGallery/AddGallery';
 import ManageTestimonial from './Components/TestimonialManagement/ManageTestimonial';
 import AddTestimonial from './Components/TestimonialManagement/AddTestimonial';
+import BrandsPosting from './Components/BrandsPosting/BrandsPosting';
 
 // Real Estate & Leads
 import PropertyManagement from './Components/PropertyManagement/PropertyManagement';
@@ -79,6 +80,7 @@ const App = () => {
 
             {/* Organization & Account */}
             <Route path="team" element={<TeamMember />} />
+            <Route path="brands" element={<BrandsPosting />} />
             <Route path="profile" element={<Profile />} />
           </Route>
         </Route>

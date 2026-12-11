@@ -20,6 +20,7 @@ import {
   FiX,
   FiStar,
   FiMessageSquare,
+  FiAward,
 } from "react-icons/fi";
 
 import logo from "../../assets/logo.webp";
@@ -90,6 +91,11 @@ const menuItems = [
     text: "Team Member",
     path: "/team",
     icon: <FiUsers size={20} />,
+  },
+  {
+    text: "Brands Posting",
+    path: "/brands",
+    icon: <FiAward size={20} />,
   },
   
   {

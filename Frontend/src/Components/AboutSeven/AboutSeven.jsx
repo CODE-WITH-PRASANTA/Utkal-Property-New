@@ -1,49 +1,31 @@
 
 import React, { useEffect, useRef, useState } from "react";
+import { API_ENDPOINTS, getMediaUrl } from "../../config/api";
 import "./AboutSeven.css";
-
-const companies = [
-  {
-    id: 1,
-    name: "AMD",
-    logo: "https://cdn.simpleicons.org/amd",
-    className: "about-seven-amd",
-  },
-  {
-    id: 2,
-    name: "Cisco",
-    logo: "https://cdn.simpleicons.org/cisco",
-    className: "about-seven-cisco",
-  },
-  {
-    id: 3,
-    name: "Dropbox",
-    logo: "https://cdn.simpleicons.org/dropbox",
-    className: "about-seven-dropbox",
-  },
-  {
-    id: 4,
-    name: "Logitech",
-    logo: "https://cdn.simpleicons.org/logitech",
-    className: "about-seven-logitech",
-  },
-  {
-    id: 5,
-    name: "Spotify",
-    logo: "https://cdn.simpleicons.org/spotify",
-    className: "about-seven-spotify",
-  },
-  {
-    id: 6,
-    name: "Amazon",
-    logo: "https://cdn.simpleicons.org/amazon",
-    className: "about-seven-amazon",
-  },
-];
 
 const AboutSeven = () => {
   const sectionRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [brands, setBrands] = useState([]);
+
+  useEffect(() => {
+    const fetchBrands = async () => {
+      try {
+        const res = await fetch(`${API_ENDPOINTS.BRANDS}?status=Active`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data)) {
+          setBrands(data.data);
+        } else {
+          setBrands([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch brands:", err);
+        setBrands([]);
+      }
+    };
+
+    fetchBrands();
+  }, []);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -63,7 +45,11 @@ const AboutSeven = () => {
     observer.observe(section);
 
     return () => observer.disconnect();
-  }, []);
+  }, [brands.length]);
+
+  if (brands.length === 0) {
+    return null;
+  }
 
   return (
     <section
@@ -89,25 +75,19 @@ const AboutSeven = () => {
         </div>
 
         <div className="about-seven-logos">
-          {companies.map((company, index) => (
+          {brands.map((brand, index) => (
             <div
-              className={`about-seven-logo-card ${company.className}`}
-              key={company.id}
+              className="about-seven-logo-card"
+              key={brand._id || index}
               style={{ "--logo-delay": `${index * 0.13}s` }}
-              aria-label={company.name}
-              title={company.name}
             >
               <div className="about-seven-logo-image">
                 <img
-                  src={company.logo}
-                  alt={`${company.name} logo`}
+                  src={getMediaUrl(brand.logo)}
+                  alt="Partner brand logo"
                   loading="lazy"
                 />
               </div>
-
-              <span className="about-seven-company-name">
-                {company.name}
-              </span>
             </div>
           ))}
         </div>

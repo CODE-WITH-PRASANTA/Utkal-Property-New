@@ -13,6 +13,7 @@ export const API_ENDPOINTS = {
   PROPERTY_REVIEWS: `${API_BASE_URL}/api/property-reviews`,
   BLOG_REVIEWS: `${API_BASE_URL}/api/blog-reviews`,
   TESTIMONIALS: `${API_BASE_URL}/api/testimonials`,
+  BRANDS: `${API_BASE_URL}/api/brands`,
   AUTH: `${API_BASE_URL}/api/auth`,
 };
 
