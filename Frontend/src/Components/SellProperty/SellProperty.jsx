@@ -9,7 +9,7 @@ import {
   FaWater, FaVideo, FaParking, FaPhoneSquareAlt, FaPaw, FaCamera, FaChargingStation,
   FaUniversity, FaPowerOff, FaMountain, FaArchway, FaSort, FaWheelchair, FaSpa,
   FaCloud, FaCloudRain, FaRecycle, FaSeedling, FaFireExtinguisher,
-  FaMap, FaTrash, FaPlus, FaFilePdf, FaDoorOpen, FaMapMarkedAlt, FaBriefcase,
+  FaMap, FaTrash, FaPlus, FaFilePdf, FaDoorOpen, FaMapMarkedAlt, FaBriefcase, FaYoutube,
 } from 'react-icons/fa';
 import './SellProperty.css';
 import { API_ENDPOINTS } from '../../config/api';
@@ -93,9 +93,9 @@ const initial = {
   title: '', location: '', description: '', type: '', category: '',
   superArea: '', builtArea: '', carpetArea: '', balcony: '',
   plotL: '', plotB: '', plotArea: '', landUse: '', officeType: '',
-  bedrooms: '', bathrooms: '', bedDims: [], bathDims: [], balconyDims: [], totalUnits: '', facing: '', furnishing: '',
+  bedrooms: '', bathrooms: '', bedDims: [], bathDims: [], balconyDims: [], totalUnits: '', unitConfigs: [], facing: '', furnishing: '',
   price: '', priceBasis: '', rent: '', rera: '', availability: '',
-  amenities: [], images: [], floorPlans: [],
+  amenities: [], images: [], floorPlans: [], brochurePdf: null, youtubeUrl: '',
   nearbyPlaces: [{ name: '', distance: '' }],
   name: '', mobile: '', email: '',
 };
@@ -298,6 +298,107 @@ const Dropdown = ({ id, options, value, onChange, placeholder, icon, error, vari
   );
 };
 
+const MultiSelectUnits = ({ id, icon, options, value = [], onChange, placeholder }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useClickOutside(() => setOpen(false));
+
+  const toggleItem = (opt) => {
+    const exists = value.some((item) => item.type === opt);
+    if (exists) {
+      onChange(value.filter((item) => item.type !== opt));
+    } else {
+      onChange([...value, { type: opt, quantity: '' }]);
+    }
+  };
+
+  const updateQty = (opt, qty) => {
+    const cleanQty = String(qty || '').replace(/\D/g, '');
+    onChange(value.map((item) => (item.type === opt ? { ...item, quantity: cleanQty } : item)));
+  };
+
+  const removeItem = (opt) => {
+    onChange(value.filter((item) => item.type !== opt));
+  };
+
+  const summary =
+    value.length > 0
+      ? value.map((u) => (u.quantity ? `${u.type} (${u.quantity})` : u.type)).join(', ')
+      : '';
+
+  return (
+    <div className="SellProperty-dropdown" ref={ref}>
+      <button
+        type="button"
+        id={id}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`SellProperty-dropdown-btn ${open ? 'SellProperty-dropdown-btn--open' : ''}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {icon && <span className="SellProperty-input-icon">{icon}</span>}
+        <span className={summary ? 'SellProperty-dropdown-value' : 'SellProperty-dropdown-placeholder'}>
+          {summary || placeholder}
+        </span>
+        <FaChevronDown className="SellProperty-dropdown-chevron" />
+      </button>
+
+      {open && (
+        <ul className="SellProperty-dropdown-list" role="listbox" aria-multiselectable="true">
+          {options.map((opt) => {
+            const isSelected = value.some((item) => item.type === opt);
+            return (
+              <li
+                key={opt}
+                role="option"
+                aria-selected={isSelected}
+                className={`SellProperty-dropdown-option ${isSelected ? 'SellProperty-dropdown-option--selected' : ''}`}
+                onClick={() => toggleItem(opt)}
+              >
+                <span className="SellProperty-multiLeft">
+                  <span className={`SellProperty-multiCheck ${isSelected ? 'is-on' : ''}`}>
+                    {isSelected && <FaCheck />}
+                  </span>
+                  <span>{opt}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {value.length > 0 && (
+        <div className="SellProperty-unitList">
+          {value.map((u) => (
+            <div className="SellProperty-unitItem" key={u.type}>
+              <span className="SellProperty-unitLabel">{u.type}</span>
+              <div className="SellProperty-unitQtyWrap">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="SellProperty-unitQty"
+                  placeholder="Qty"
+                  aria-label={`${u.type} quantity`}
+                  value={u.quantity}
+                  onChange={(e) => updateQty(u.type, e.target.value)}
+                />
+                <span className="SellProperty-unitSuffix">Units</span>
+              </div>
+              <button
+                type="button"
+                className="SellProperty-unitDel"
+                aria-label={`Remove ${u.type}`}
+                onClick={() => removeItem(u.type)}
+              >
+                <FaTimes />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 /* ---------- premium calendar ---------- */
 const DatePicker = ({ id, value, onChange, placeholder, error }) => {
   const now = new Date();
@@ -373,6 +474,7 @@ const SellProperty = ({ onSubmit }) => {
   const [showAllAmenities, setShowAllAmenities] = useState(false);
   const fileRef = useRef(null);
   const fpRef = useRef(null);
+  const brochureRef = useRef(null);
   const formRef = useRef(null);
 
   const f = forms[mode];
@@ -522,11 +624,23 @@ const SellProperty = ({ onSubmit }) => {
       fd.append('rent', f.rent);
       fd.append('psf', isSell ? String(psf) : '');
       fd.append('rera', f.rera);
-      fd.append('totalUnits', f.totalUnits);
+      const cleanUnits = (f.unitConfigs || []).filter((u) => u && u.type);
+      const totalUnitsSummary =
+        cleanUnits.length > 0
+          ? cleanUnits.map((u) => (u.quantity ? `${u.type} (${u.quantity})` : u.type)).join(', ')
+          : f.totalUnits;
+      const totalHousesSum = cleanUnits.reduce((sum, u) => sum + (parseInt(u.quantity, 10) || 0), 0);
+
+      fd.append('totalUnits', totalUnitsSummary);
+      fd.append('unitConfigs', JSON.stringify(cleanUnits));
+      if (totalHousesSum > 0) {
+        fd.append('houses', String(totalHousesSum));
+      }
       fd.append('balconyDims', JSON.stringify(f.balconyDims));
       fd.append('availability', f.availability);
       fd.append('amenities', JSON.stringify(f.amenities || []));
       fd.append('nearbyPlaces', JSON.stringify(f.nearbyPlaces || []));
+      fd.append('youtubeUrl', (f.youtubeUrl || '').trim());
       fd.append('ownerName', f.name);
       fd.append('phone', f.mobile);
       fd.append('email', f.email);
@@ -536,6 +650,9 @@ const SellProperty = ({ onSubmit }) => {
       f.floorPlans.forEach((x) => {
         if (x.file) fd.append('floorPlans', x.file);
       });
+      if (f.brochurePdf?.file) {
+        fd.append('brochurePdf', f.brochurePdf.file);
+      }
 
       if (onSubmit) {
         await onSubmit({ listingType: mode, ...f, pricePerSqft: psf, images: f.images.map((x) => x.file) });
@@ -601,8 +718,14 @@ const SellProperty = ({ onSubmit }) => {
             </div>
             <div className="SellProperty-grid SellProperty-grid--2">
               <Field id="sp-units" label="Total Units">
-                <Dropdown id="sp-units" icon={<FaBuilding />} options={BHK} value={f.totalUnits}
-                  onChange={(v) => set('totalUnits', v)} placeholder="Select BHK (e.g. 2 BHK)" />
+                <MultiSelectUnits
+                  id="sp-units"
+                  icon={<FaBuilding />}
+                  options={BHK}
+                  value={f.unitConfigs}
+                  onChange={(next) => set('unitConfigs', next)}
+                  placeholder="Select BHK & Quantities (Multiple)"
+                />
               </Field>
               <Field id="sp-rera" label="RERA Number (Optional)">
                 <InputBox id="sp-rera" icon={<FaFileContract />} value={f.rera} onChange={txt('rera')}
@@ -911,6 +1034,60 @@ const SellProperty = ({ onSubmit }) => {
                   <FaPlus /> Add Nearby Place
                 </button>
               </div>
+            </div>
+
+            <div className="SellProperty-subcard" style={{ marginTop: '14px' }}>
+              <h4 className="SellProperty-subcard-title"><FaFilePdf /> Upload Brochure (PDF)</h4>
+              <div
+                className="SellProperty-dropzone"
+                role="button"
+                tabIndex={0}
+                onClick={() => brochureRef.current?.click()}
+                onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), brochureRef.current?.click())}
+              >
+                <FaFilePdf className="SellProperty-dropzone-icon" />
+                <strong>{f.brochurePdf ? f.brochurePdf.name : <>Click to upload <span>Property Brochure PDF</span></>}</strong>
+                <small>PDF only (Max 10 MB) — available for Download Brochure on the property page</small>
+                <input
+                  ref={brochureRef}
+                  type="file"
+                  accept="application/pdf"
+                  hidden
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file && file.type === 'application/pdf') {
+                      set('brochurePdf', { file, name: file.name });
+                    }
+                    e.target.value = '';
+                  }}
+                />
+              </div>
+              {f.brochurePdf && (
+                <div className="SellProperty-previews">
+                  <div className="SellProperty-preview" style={{ width: '200px' }}>
+                    <div className="SellProperty-pdf-preview">
+                      <FaFilePdf />
+                      <span>{f.brochurePdf.name}</span>
+                    </div>
+                    <button type="button" aria-label="Remove brochure" onClick={() => set('brochurePdf', null)}>
+                      <FaTimes />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div style={{ marginTop: '14px' }}>
+              <Field id="sp-youtube" label="YouTube Video Link (Optional)">
+                <InputBox
+                  id="sp-youtube"
+                  icon={<FaYoutube />}
+                  type="url"
+                  value={f.youtubeUrl}
+                  onChange={txt('youtubeUrl')}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                />
+              </Field>
             </div>
           </Section>
 

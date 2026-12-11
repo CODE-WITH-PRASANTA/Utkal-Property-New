@@ -12,6 +12,12 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     const mime = file.mimetype.toLowerCase();
     const imgAllowed = ["image/png", "image/jpeg", "image/jpg", "image/webp"];
+    if (file.fieldname === "brochurePdf") {
+      if (mime !== "application/pdf") {
+        return cb(new Error("Brochure must be a PDF file"));
+      }
+      return cb(null, true);
+    }
     if (file.fieldname === "floorPlans") {
       if (![...imgAllowed, "application/pdf"].includes(mime)) {
         return cb(new Error("Floor plans must be PNG, JPG, JPEG, WEBP, or PDF"));
@@ -26,12 +32,14 @@ const upload = multer({
 }).fields([
   { name: "images", maxCount: 10 },
   { name: "floorPlans", maxCount: 10 },
+  { name: "brochurePdf", maxCount: 1 },
 ]);
 
 const processSellRentImages = async (req, res, next) => {
   try {
     req.imageUrls = [];
     req.floorPlanUrls = [];
+    req.brochureUrl = "";
 
     const imageFiles = req.files?.images || [];
     for (const file of imageFiles) {
@@ -59,6 +67,14 @@ const processSellRentImages = async (req, res, next) => {
           .toFile(path.join(sellRentDir, name));
         req.floorPlanUrls.push(`/uploads/sellrent/${name}`);
       }
+    }
+
+    const brochureFiles = req.files?.brochurePdf || [];
+    if (brochureFiles.length > 0) {
+      const bFile = brochureFiles[0];
+      const bName = `brochure-${Date.now()}-${Math.round(Math.random() * 1e9)}.pdf`;
+      fs.writeFileSync(path.join(sellRentDir, bName), bFile.buffer);
+      req.brochureUrl = `/uploads/sellrent/${bName}`;
     }
 
     next();

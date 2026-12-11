@@ -39,6 +39,12 @@ const propertySchema = new mongoose.Schema(
     landUse: { type: String, default: "" },
     officeType: { type: String, default: "" },
     totalUnits: { type: String, default: "" },
+    unitConfigs: [
+      {
+        type: { type: String, trim: true, default: "" },
+        quantity: { type: String, trim: true, default: "" },
+      },
+    ],
     priceBasis: { type: String, default: "" },
     furnishing: { type: String, default: "" },
     houses: { type: Number },

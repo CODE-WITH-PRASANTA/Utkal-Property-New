@@ -98,6 +98,7 @@ const createProperty = async (req, res) => {
       landUse: req.body.landUse ? String(req.body.landUse).trim() : "",
       officeType: req.body.officeType ? String(req.body.officeType).trim() : "",
       totalUnits: req.body.totalUnits ? String(req.body.totalUnits).trim() : "",
+      unitConfigs: parseJSON(req.body.unitConfigs, []),
       priceBasis: req.body.priceBasis ? String(req.body.priceBasis).trim() : "",
       furnishing: req.body.furnishing ? String(req.body.furnishing).trim() : "",
       houses: parseNumber(req.body.houses),
@@ -292,6 +293,7 @@ const updateProperty = async (req, res) => {
     if (req.body.possession !== undefined) updates.possession = parseDate(req.body.possession);
 
     if (req.body.amenities !== undefined) updates.amenities = parseJSON(req.body.amenities, property.amenities);
+    if (req.body.unitConfigs !== undefined) updates.unitConfigs = parseJSON(req.body.unitConfigs, property.unitConfigs);
     if (req.body.nearbyPlaces !== undefined) updates.nearbyPlaces = parseJSON(req.body.nearbyPlaces, property.nearbyPlaces);
     if (req.body.bedroomDims !== undefined) updates.bedroomDims = parseJSON(req.body.bedroomDims, property.bedroomDims);
     if (req.body.bathroomDims !== undefined) updates.bathroomDims = parseJSON(req.body.bathroomDims, property.bathroomDims);

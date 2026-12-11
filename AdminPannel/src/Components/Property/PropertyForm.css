@@ -335,6 +335,100 @@
   font-weight: 600;
 }
 
+.PropertyForm-multiLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.PropertyForm-multiCheck {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.PropertyForm-multiCheck.is-on {
+  border-color: #ffffff;
+  background: #16a34a;
+}
+
+.PropertyForm-unitList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.PropertyForm-unitItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 10px;
+  border-radius: 9px;
+  border: 1.5px solid #bbf7d0;
+  background: #ecfdf5;
+}
+
+.PropertyForm-unitLabel {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #0b5230;
+  white-space: nowrap;
+}
+
+.PropertyForm-unitQtyWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.PropertyForm-unitQty {
+  width: 48px;
+  border: none;
+  outline: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: transparent;
+  text-align: center;
+}
+
+.PropertyForm-unitSuffix {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+.PropertyForm-unitDel {
+  border: none;
+  background: transparent;
+  color: #dc2626;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.PropertyForm-unitDel:hover {
+  background: #fee2e2;
+}
+
 .PropertyForm-suffix {
   font-size: 0.78rem;
   font-weight: 600;

@@ -9,7 +9,7 @@ import {
   FaParking, FaPhoneSquareAlt, FaPaw, FaCamera, FaChargingStation, FaUniversity, FaPowerOff,
   FaMountain, FaArchway, FaSort, FaWheelchair, FaSpa, FaCloud, FaCloudRain, FaRecycle,
   FaSeedling, FaFireExtinguisher, FaMap, FaTrash, FaPlus, FaFilePdf, FaDoorOpen,
-  FaMapMarkedAlt, FaBriefcase, FaArrowLeft, FaSave, FaPaperPlane,
+  FaMapMarkedAlt, FaBriefcase, FaArrowLeft, FaSave, FaPaperPlane, FaYoutube,
 } from "react-icons/fa";
 import { API_ENDPOINTS, getMediaUrl } from "../../config/api";
 import "./PropertyForm.css";
@@ -99,6 +99,7 @@ const initial = {
   bathDims: [],
   balconyDims: [],
   totalUnits: "",
+  unitConfigs: [],
   facing: "",
   furnishing: "",
   price: "",
@@ -109,6 +110,8 @@ const initial = {
   amenities: [],
   images: [], // { id, url, file?, existingPath? }
   floorPlans: [], // { id, url, file?, isPdf, name, existingPath? }
+  brochurePdf: null, // { file?, name, existingPath? }
+  youtubeUrl: "",
   nearbyPlaces: [{ name: "", distance: "" }],
   name: "",
   mobile: "",
@@ -244,6 +247,118 @@ const SelectBox = ({ id, icon, value, onChange, options, placeholder, error }) =
   );
 };
 
+const MultiSelectUnits = ({ id, icon, options, value = [], onChange, placeholder }) => {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const down = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    const key = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("mousedown", down);
+      document.removeEventListener("keydown", key);
+    };
+  }, []);
+
+  const toggleItem = (opt) => {
+    const exists = value.some((item) => item.type === opt);
+    if (exists) {
+      onChange(value.filter((item) => item.type !== opt));
+    } else {
+      onChange([...value, { type: opt, quantity: "" }]);
+    }
+  };
+
+  const updateQty = (opt, qty) => {
+    const cleanQty = String(qty || "").replace(/\D/g, "");
+    onChange(value.map((item) => (item.type === opt ? { ...item, quantity: cleanQty } : item)));
+  };
+
+  const removeItem = (opt) => {
+    onChange(value.filter((item) => item.type !== opt));
+  };
+
+  const summary =
+    value.length > 0
+      ? value.map((u) => (u.quantity ? `${u.type} (${u.quantity})` : u.type)).join(", ")
+      : "";
+
+  return (
+    <div className="PropertyForm-dropdown" ref={ref}>
+      <button
+        type="button"
+        id={id}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={`PropertyForm-dropdownBtn ${open ? "is-open" : ""}`}
+        onClick={() => setOpen((o) => !o)}
+      >
+        {icon && <span className="PropertyForm-inputIcon">{icon}</span>}
+        <span className={summary ? "PropertyForm-dropdownVal" : "PropertyForm-dropdownPlaceholder"}>
+          {summary || placeholder}
+        </span>
+        <FaChevronDown className={`PropertyForm-dropdownChevron ${open ? "is-open" : ""}`} />
+      </button>
+
+      {open && (
+        <ul className="PropertyForm-dropdownList" role="listbox" aria-multiselectable="true">
+          {options.map((opt) => {
+            const isSelected = value.some((item) => item.type === opt);
+            return (
+              <li
+                key={opt}
+                role="option"
+                aria-selected={isSelected}
+                className={`PropertyForm-dropdownOpt ${isSelected ? "is-selected" : ""}`}
+                onClick={() => toggleItem(opt)}
+              >
+                <span className="PropertyForm-multiLeft">
+                  <span className={`PropertyForm-multiCheck ${isSelected ? "is-on" : ""}`}>
+                    {isSelected && <FaCheck />}
+                  </span>
+                  <span>{opt}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {value.length > 0 && (
+        <div className="PropertyForm-unitList">
+          {value.map((u) => (
+            <div className="PropertyForm-unitItem" key={u.type}>
+              <span className="PropertyForm-unitLabel">{u.type}</span>
+              <div className="PropertyForm-unitQtyWrap">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  className="PropertyForm-unitQty"
+                  placeholder="Qty"
+                  aria-label={`${u.type} quantity`}
+                  value={u.quantity}
+                  onChange={(e) => updateQty(u.type, e.target.value)}
+                />
+                <span className="PropertyForm-unitSuffix">Units</span>
+              </div>
+              <button
+                type="button"
+                className="PropertyForm-unitDel"
+                aria-label={`Remove ${u.type}`}
+                onClick={() => removeItem(u.type)}
+              >
+                <FaTimes />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
 const Section = ({ icon, title, subtitle, children }) => (
   <section className="PropertyForm-section">
     <div className="PropertyForm-sectionHead">
@@ -314,6 +429,7 @@ const Property = () => {
 
   const fileRef = useRef(null);
   const fpRef = useRef(null);
+  const brochureRef = useRef(null);
 
   const notify = (msg, isError = false) => {
     setToast({ msg, isError });
@@ -366,6 +482,12 @@ const Property = () => {
           bathDims: Array.isArray(d.bathroomDims) ? d.bathroomDims : [],
           balconyDims: Array.isArray(d.balconyDims) ? d.balconyDims : [],
           totalUnits: d.totalUnits || "",
+          unitConfigs:
+            Array.isArray(d.unitConfigs) && d.unitConfigs.length > 0
+              ? d.unitConfigs.map((u) => ({ type: u.type || "", quantity: u.quantity || "" }))
+              : d.totalUnits
+              ? [{ type: String(d.totalUnits), quantity: "" }]
+              : [],
           facing: d.facing || "",
           furnishing: d.furnishing || "",
           price: d.price ? String(d.price) : "",
@@ -386,6 +508,13 @@ const Property = () => {
             name: String(p).split("/").pop() || `Plan ${idx + 1}`,
             existingPath: p,
           })),
+          brochurePdf: d.brochurePdf
+            ? {
+                name: String(d.brochurePdf).split("/").pop() || "Brochure.pdf",
+                existingPath: d.brochurePdf,
+              }
+            : null,
+          youtubeUrl: d.youtubeUrl || "",
           nearbyPlaces:
             Array.isArray(d.nearbyPlaces) && d.nearbyPlaces.length > 0
               ? d.nearbyPlaces.map((np) => ({ name: np.name || "", distance: np.distance || "" }))
@@ -547,7 +676,18 @@ const Property = () => {
       fd.append("plotArea", f.plotArea);
       fd.append("landUse", f.landUse);
       fd.append("officeType", f.officeType);
-      fd.append("totalUnits", f.totalUnits);
+      const cleanUnits = (f.unitConfigs || []).filter((u) => u && u.type);
+      const totalUnitsSummary =
+        cleanUnits.length > 0
+          ? cleanUnits.map((u) => (u.quantity ? `${u.type} (${u.quantity})` : u.type)).join(", ")
+          : f.totalUnits;
+      const totalHousesSum = cleanUnits.reduce((sum, u) => sum + (parseInt(u.quantity, 10) || 0), 0);
+
+      fd.append("totalUnits", totalUnitsSummary);
+      fd.append("unitConfigs", JSON.stringify(cleanUnits));
+      if (totalHousesSum > 0) {
+        fd.append("houses", String(totalHousesSum));
+      }
       fd.append("bedrooms", f.bedrooms);
       fd.append("bathrooms", f.bathrooms);
       fd.append("bedroomDims", JSON.stringify(f.bedDims));
@@ -565,6 +705,7 @@ const Property = () => {
       fd.append("availability", f.availability);
       fd.append("amenities", JSON.stringify(f.amenities || []));
       fd.append("nearbyPlaces", JSON.stringify(f.nearbyPlaces || []));
+      fd.append("youtubeUrl", (f.youtubeUrl || "").trim());
       fd.append("ownerName", f.name);
       fd.append("phone", f.mobile);
       fd.append("email", f.email);
@@ -585,6 +726,11 @@ const Property = () => {
       f.floorPlans.forEach((x) => {
         if (x.file) fd.append("floorPlans", x.file);
       });
+      if (f.brochurePdf?.file) {
+        fd.append("brochurePdf", f.brochurePdf.file);
+      } else {
+        fd.append("existingBrochurePdf", f.brochurePdf?.existingPath || "");
+      }
 
       let endpoint = API_ENDPOINTS.PROPERTIES;
       let method = "POST";
@@ -731,7 +877,14 @@ const Property = () => {
 
           <div className="PropertyForm-grid PropertyForm-grid--2">
             <Field id="pf-units" label="Total Units">
-              <SelectBox id="pf-units" icon={<FaBuilding />} options={BHK} value={f.totalUnits} onChange={(v) => set("totalUnits", v)} placeholder="Select BHK (e.g. 2 BHK)" />
+              <MultiSelectUnits
+                id="pf-units"
+                icon={<FaBuilding />}
+                options={BHK}
+                value={f.unitConfigs}
+                onChange={(next) => set("unitConfigs", next)}
+                placeholder="Select BHK & Quantities (Multiple)"
+              />
             </Field>
             <Field id="pf-rera" label="RERA Number (Optional)">
               <InputBox id="pf-rera" icon={<FaFileContract />} value={f.rera} onChange={txt("rera")} placeholder="e.g. CD/2024/000123" />
@@ -1048,6 +1201,54 @@ const Property = () => {
                 <FaPlus /> Add Nearby Place
               </button>
             </div>
+          </div>
+
+          <div className="PropertyForm-subcard" style={{ marginTop: "14px" }}>
+            <h4 className="PropertyForm-subcardTitle"><FaFilePdf /> Upload Brochure (PDF)</h4>
+            <div className="PropertyForm-dropzone" role="button" tabIndex={0} onClick={() => brochureRef.current?.click()}>
+              <FaFilePdf className="PropertyForm-dropzoneIcon" />
+              <strong>{f.brochurePdf ? f.brochurePdf.name : <>Click to upload <span>Property Brochure PDF</span></>}</strong>
+              <small>Supports: PDF only (Max 15 MB) — used for Download Brochure on property page</small>
+              <input
+                ref={brochureRef}
+                type="file"
+                accept="application/pdf"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file && file.type === "application/pdf") {
+                    set("brochurePdf", { file, name: file.name });
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </div>
+            {f.brochurePdf && (
+              <div className="PropertyForm-previews">
+                <div className="PropertyForm-preview" style={{ width: "200px" }}>
+                  <div className="PropertyForm-pdfPreview">
+                    <FaFilePdf />
+                    <span>{f.brochurePdf.name}</span>
+                  </div>
+                  <button type="button" aria-label="Remove brochure" onClick={() => set("brochurePdf", null)}>
+                    <FaTimes />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div style={{ marginTop: "14px" }}>
+            <Field id="pf-youtube" label="YouTube Video Link (Optional)">
+              <InputBox
+                id="pf-youtube"
+                icon={<FaYoutube />}
+                type="url"
+                value={f.youtubeUrl}
+                onChange={txt("youtubeUrl")}
+                placeholder="https://www.youtube.com/watch?v=..."
+              />
+            </Field>
           </div>
         </Section>
 

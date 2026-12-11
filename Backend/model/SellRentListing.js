@@ -48,6 +48,12 @@ const sellRentListingSchema = new mongoose.Schema(
     landUse: { type: String, trim: true, default: "" },
     officeType: { type: String, trim: true, default: "" },
     totalUnits: { type: String, trim: true, default: "" },
+    unitConfigs: [
+      {
+        type: { type: String, trim: true, default: "" },
+        quantity: { type: String, trim: true, default: "" },
+      },
+    ],
     bedrooms: {
       type: String,
       trim: true,
@@ -97,6 +103,8 @@ const sellRentListingSchema = new mongoose.Schema(
     amenities: [{ type: String }],
     images: [{ type: String }],
     floorPlans: [{ type: String }],
+    brochurePdf: { type: String, default: "" },
+    youtubeUrl: { type: String, trim: true, default: "" },
     nearbyPlaces: [
       {
         name: { type: String, trim: true, default: "" },

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useParams, useSearchParams, Link } from "react-router-dom";
+import { FaFacebookF, FaInstagram, FaWhatsapp, FaShareAlt } from "react-icons/fa";
 import { API_ENDPOINTS, getMediaUrl } from "../../config/api";
 import "./PropertyDetailsMain.css";
 
@@ -495,6 +496,7 @@ const PropertyDetailsMain = () => {
 
   /* Reviews Carousel */
   const [reviewSlide, setReviewSlide] = useState(0);
+  const [shareNotice, setShareNotice] = useState("");
 
   /* Generate random captcha */
   const refreshCaptcha = () => {
@@ -545,6 +547,16 @@ const PropertyDetailsMain = () => {
           const fmtSqft = (v) =>
             String(v).toLowerCase().includes("sq") ? String(v) : `${v} Sq. Ft.`;
 
+          const unitConfigsList = Array.isArray(d.unitConfigs)
+            ? d.unitConfigs.filter((u) => u && u.type)
+            : [];
+          const unitSummary =
+            unitConfigsList.length > 0
+              ? unitConfigsList
+                  .map((u) => (u.quantity ? `${u.type} (${u.quantity} Units)` : u.type))
+                  .join(", ")
+              : d.totalUnits || "";
+
           const dynamicSpecs = [
             d.superArea && { label: "Super Built-up Area", value: fmtSqft(d.superArea), icon: "carpet" },
             d.builtArea && { label: "Built-up Area", value: fmtSqft(d.builtArea), icon: "area" },
@@ -552,7 +564,7 @@ const PropertyDetailsMain = () => {
             d.plotArea && { label: d.propertyType === "Plot / Land" ? "Land Area" : "Plot Area", value: fmtSqft(d.plotArea), icon: "area" },
             d.plotLength && d.plotBreadth && { label: "Plot Dimensions", value: `${d.plotLength} × ${d.plotBreadth} ft`, icon: "area" },
             d.projectArea && d.projectArea !== d.plotArea && d.projectArea !== d.builtArea && { label: "Project Area", value: d.projectArea, icon: "area" },
-            d.totalUnits && { label: "Configuration / Units", value: String(d.totalUnits), icon: "flats" },
+            unitSummary && { label: "Configuration / Units", value: unitSummary, icon: "flats" },
             d.landUse && { label: "Land Use", value: d.landUse, icon: "key" },
             d.officeType && { label: "Office Type", value: d.officeType, icon: "key" },
             d.bedrooms && { label: "Bedrooms", value: String(d.bedrooms), icon: "bed" },
@@ -658,6 +670,7 @@ const PropertyDetailsMain = () => {
             reraNo: d.rera || "",
             viewsCount: d.viewsCount || 0,
             overview: dynamicSpecs,
+            unitConfigs: unitConfigsList,
             roomDimensions,
             amenities: dynamicAmenities,
             neighbourhood: dynamicNeighbourhood,
@@ -1025,13 +1038,85 @@ const PropertyDetailsMain = () => {
 
             {/* Social Share Icons */}
             <div className="pdm-social-shares">
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="pdm-share-btn pdm-share-fb" title="Share on Facebook">f</a>
-              <a href="https://twitter.com" target="_blank" rel="noreferrer" className="pdm-share-btn pdm-share-tw" title="Share on Twitter">𝕏</a>
-              <a href="https://whatsapp.com" target="_blank" rel="noreferrer" className="pdm-share-btn pdm-share-wa" title="Share on WhatsApp">W</a>
-              <a href="https://telegram.org" target="_blank" rel="noreferrer" className="pdm-share-btn pdm-share-tg" title="Share on Telegram">✈</a>
-              <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="pdm-share-btn pdm-share-in" title="Share on LinkedIn">in</a>
-              <a href="mailto:info@utkalproperty.com" className="pdm-share-btn pdm-share-mail" title="Share via Email">✉</a>
-              <button type="button" className="pdm-share-btn pdm-share-plus" title="More Options">+</button>
+              {(() => {
+                const shareUrl = typeof window !== "undefined" ? window.location.href : "";
+                const shareText = `${propData.title || "Property"}${propData.location ? ` - ${propData.location}` : ""}`;
+                const showShareMsg = (msg) => {
+                  setShareNotice(msg);
+                  setTimeout(() => setShareNotice(""), 2500);
+                };
+                const handleNativeShare = async () => {
+                  try {
+                    if (navigator.share) {
+                      await navigator.share({ title: propData.title, text: shareText, url: shareUrl });
+                    } else if (navigator.clipboard) {
+                      await navigator.clipboard.writeText(shareUrl);
+                      showShareMsg("Link copied!");
+                    }
+                  } catch {
+                    /* cancelled */
+                  }
+                };
+                const handleInstagramShare = async () => {
+                  try {
+                    if (navigator.clipboard) {
+                      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+                      showShareMsg("Link copied for Instagram!");
+                    }
+                  } catch {
+                    /* ignore */
+                  }
+                  window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
+                };
+
+                return (
+                  <>
+                    <a
+                      href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pdm-share-btn pdm-share-fb"
+                      title="Share on Facebook"
+                      aria-label="Share on Facebook"
+                    >
+                      <FaFacebookF size={14} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleInstagramShare}
+                      className="pdm-share-btn pdm-share-ig"
+                      title="Share on Instagram"
+                      aria-label="Share on Instagram"
+                    >
+                      <FaInstagram size={15} />
+                    </button>
+                    <a
+                      href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${shareText} ${shareUrl}`)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="pdm-share-btn pdm-share-wa"
+                      title="Share on WhatsApp"
+                      aria-label="Share on WhatsApp"
+                    >
+                      <FaWhatsapp size={15} />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleNativeShare}
+                      className="pdm-share-btn pdm-share-plus"
+                      title="Share Property"
+                      aria-label="Share Property"
+                    >
+                      <FaShareAlt size={13} />
+                    </button>
+                    {shareNotice && (
+                      <span style={{ fontSize: "12px", fontWeight: 600, color: "#1b8d44", marginLeft: "4px" }}>
+                        {shareNotice}
+                      </span>
+                    )}
+                  </>
+                );
+              })()}
             </div>
           </div>
 
@@ -1048,6 +1133,28 @@ const PropertyDetailsMain = () => {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+
+          {Array.isArray(propData.unitConfigs) && propData.unitConfigs.length > 0 && (
+            <div className="pdm-prose-block">
+              <h3 className="pdm-gold-heading">Unit Configurations &amp; Quantities</h3>
+              <span className="pdm-gold-bar" />
+              <div className="pdm-overview-grid">
+                {propData.unitConfigs.map((uc, idx) => (
+                  <div key={idx} className="pdm-overview-item">
+                    <div className="pdm-overview-icon">
+                      <SvgIcon name="flats" size={22} />
+                    </div>
+                    <div className="pdm-overview-info">
+                      <span className="pdm-ov-label">{uc.type}</span>
+                      <span className="pdm-ov-val">
+                        {uc.quantity ? `${uc.quantity} Units` : "Available"}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 

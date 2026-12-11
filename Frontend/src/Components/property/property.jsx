@@ -266,6 +266,13 @@ function PropertyCard({ item, index }) {
       </div>
 
       <div className="pl-card__body">
+        <div className="pl-card__eyebrow">
+          <span className="pl-card__typeTag">
+            {item.propertyType}{item.category ? ` • ${item.category}` : ""}
+          </span>
+          {item.facing && <span className="pl-card__facingTag">{item.facing}</span>}
+        </div>
+
         <div className="pl-card__top">
           <h3>
             <Link
@@ -275,14 +282,52 @@ function PropertyCard({ item, index }) {
               {item.title}
             </Link>
           </h3>
-          <span className="pl-card__price">{item.formattedPrice}</span>
+          <div className="pl-card__priceWrap">
+            <span className="pl-card__price">{item.formattedPrice}</span>
+            {item.pricePerSqft && (
+              <span className="pl-card__psf">{item.pricePerSqft}</span>
+            )}
+          </div>
         </div>
-        <p className="pl-card__addr"><IconPin /> {item.address}</p>
+
+        {item.address && (
+          <p className="pl-card__addr"><IconPin /> {item.address}</p>
+        )}
+
         <ul className="pl-card__meta">
-          <li><IconBed /> {item.beds}</li>
-          <li><IconBath /> {item.baths}</li>
-          <li><IconArea /> {item.sqft}</li>
+          {item.beds && <li><IconBed /> {item.beds}</li>}
+          {item.baths && <li><IconBath /> {item.baths}</li>}
+          {item.sqft && item.sqft !== "—" && <li><IconArea /> {item.sqft}</li>}
         </ul>
+
+        {(item.unitSummary || item.furnishing) && (
+          <div className="pl-card__subspecs">
+            {item.unitSummary && <span>Units: {item.unitSummary}</span>}
+            {item.furnishing && <span>{item.furnishing}</span>}
+          </div>
+        )}
+
+        {item.amenities && item.amenities.length > 0 && (
+          <div className="pl-card__amenities">
+            {item.amenities.slice(0, 3).map((am) => (
+              <span key={am} className="pl-card__amenityChip">{am}</span>
+            ))}
+            {item.amenities.length > 3 && (
+              <span className="pl-card__amenityMore">+{item.amenities.length - 3} more</span>
+            )}
+          </div>
+        )}
+
+        <div className="pl-card__footer">
+          {item.rera ? (
+            <span className="pl-card__rera">RERA: {item.rera}</span>
+          ) : (
+            <span className="pl-card__verified">Verified Listing</span>
+          )}
+          <button type="button" className="pl-card__viewBtn" onClick={handleCardClick}>
+            View Details →
+          </button>
+        </div>
       </div>
     </article>
   );
@@ -347,27 +392,40 @@ const Property = () => {
           ? p.images.map((img) => getMediaUrl(img))
           : rotate(IMAGES, i);
 
-      const priceFormatted = formatINR(p.price);
+      const priceFormatted = p.price
+        ? formatINR(p.price)
+        : p.rental
+        ? `${formatINR(p.rental)} / mo`
+        : "Price on Request";
+
+      const pricePerSqft = p.pricePerSqft
+        ? `₹ ${Number(p.pricePerSqft).toLocaleString("en-IN")} / Sqft`
+        : "";
 
       const beds = p.bedrooms
         ? String(p.bedrooms).toLowerCase().includes("bhk")
           ? p.bedrooms
           : `${p.bedrooms} BHK`
-        : "3 BHK";
+        : "";
 
       const baths = p.bathrooms
         ? String(p.bathrooms).toLowerCase().includes("bath")
           ? p.bathrooms
           : `${p.bathrooms} Baths`
-        : "3 Baths";
+        : "";
 
-      const sqft = p.superArea && String(p.superArea).trim()
-        ? String(p.superArea).toLowerCase().includes("sq")
-          ? String(p.superArea).trim()
-          : `${String(p.superArea).trim()} Sqft`
-        : p.projectArea && String(p.projectArea).trim()
-        ? String(p.projectArea).trim()
+      const rawArea = p.superArea || p.builtArea || p.plotArea || p.projectArea || "";
+      const sqft = rawArea && String(rawArea).trim()
+        ? String(rawArea).toLowerCase().includes("sq")
+          ? String(rawArea).trim()
+          : `${String(rawArea).trim()} Sqft`
         : "—";
+
+      const unitConfigsList = Array.isArray(p.unitConfigs) ? p.unitConfigs.filter((u) => u && u.type) : [];
+      const unitSummary =
+        unitConfigsList.length > 0
+          ? unitConfigsList.map((u) => (u.quantity ? `${u.type} (${u.quantity})` : u.type)).join(", ")
+          : p.totalUnits || "";
 
       return {
         id: p._id,
@@ -379,12 +437,17 @@ const Property = () => {
         featured: Boolean(p.isFeatured),
         best: Boolean(p.isBestProperty),
         isNewProject: Boolean(p.isNewProject),
-        price: p.price || 0,
+        price: p.price || p.rental || 0,
         formattedPrice: priceFormatted,
+        pricePerSqft,
         address: p.location ? p.location.trim() : "",
         beds,
         baths,
         sqft,
+        facing: p.facing || "",
+        furnishing: p.furnishing || "",
+        unitSummary,
+        rera: p.rera || "",
         images: imgs,
         amenities: Array.isArray(p.amenities) ? p.amenities : [],
         createdAt: p.createdAt ? new Date(p.createdAt).getTime() : 0,

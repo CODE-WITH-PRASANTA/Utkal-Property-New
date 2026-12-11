@@ -54,6 +54,7 @@ const syncPublishedProperty = async (sellDoc) => {
     landUse: sellDoc.landUse || "",
     officeType: sellDoc.officeType || "",
     totalUnits: sellDoc.totalUnits || "",
+    unitConfigs: Array.isArray(sellDoc.unitConfigs) ? sellDoc.unitConfigs : [],
     bedrooms: sellDoc.bedrooms || "",
     bathrooms: sellDoc.bathrooms || "",
     bedroomDims: Array.isArray(sellDoc.bedroomDims) ? sellDoc.bedroomDims : [],
@@ -64,6 +65,8 @@ const syncPublishedProperty = async (sellDoc) => {
     amenities: Array.isArray(sellDoc.amenities) ? sellDoc.amenities : [],
     images: Array.isArray(sellDoc.images) ? sellDoc.images : [],
     floorPlans: Array.isArray(sellDoc.floorPlans) ? sellDoc.floorPlans : [],
+    brochurePdf: sellDoc.brochurePdf || "",
+    youtubeUrl: sellDoc.youtubeUrl || "",
     nearbyPlaces: Array.isArray(sellDoc.nearbyPlaces) ? sellDoc.nearbyPlaces : [],
     ownerName: sellDoc.ownerName || "",
     phone: sellDoc.phone || "",
@@ -151,6 +154,7 @@ const createListing = async (req, res) => {
       landUse: req.body.landUse || "",
       officeType: req.body.officeType || "",
       totalUnits: req.body.totalUnits || "",
+      unitConfigs: parseJSON(req.body.unitConfigs, []),
       bedrooms: req.body.bedrooms || "",
       bathrooms: req.body.bathrooms || "",
       bedroomDims: parseJSON(req.body.bedroomDims, []),
@@ -167,6 +171,8 @@ const createListing = async (req, res) => {
       amenities: parseJSON(req.body.amenities, []),
       images: req.imageUrls || [],
       floorPlans: req.floorPlanUrls || [],
+      brochurePdf: req.brochureUrl || "",
+      youtubeUrl: (req.body.youtubeUrl || "").trim(),
       nearbyPlaces,
       ownerName,
       phone,
@@ -244,6 +250,7 @@ const updateListing = async (req, res) => {
     if (req.body.psf !== undefined) updates.psf = parseNum(req.body.psf);
 
     if (req.body.amenities !== undefined) updates.amenities = parseJSON(req.body.amenities, existing.amenities);
+    if (req.body.unitConfigs !== undefined) updates.unitConfigs = parseJSON(req.body.unitConfigs, existing.unitConfigs);
     if (req.body.bedroomDims !== undefined) updates.bedroomDims = parseJSON(req.body.bedroomDims, existing.bedroomDims);
     if (req.body.bathroomDims !== undefined) updates.bathroomDims = parseJSON(req.body.bathroomDims, existing.bathroomDims);
     if (req.body.balconyDims !== undefined) updates.balconyDims = parseJSON(req.body.balconyDims, existing.balconyDims);
@@ -274,8 +281,17 @@ const updateListing = async (req, res) => {
       updates.floorPlans = [...(existing.floorPlans || []), ...req.floorPlanUrls];
     }
 
+    if (req.brochureUrl) {
+      if (existing.brochurePdf) deleteFile(existing.brochurePdf);
+      updates.brochurePdf = req.brochureUrl;
+    } else if (req.body.existingBrochurePdf === "") {
+      if (existing.brochurePdf) deleteFile(existing.brochurePdf);
+      updates.brochurePdf = "";
+    }
+
     delete updates.existingImages;
     delete updates.existingFloorPlans;
+    delete updates.existingBrochurePdf;
 
     const doc = await SellRentListing.findByIdAndUpdate(req.params.id, updates, {
       new: true,
@@ -308,6 +324,7 @@ const bulkUpdateListings = async (req, res) => {
       docs.forEach((d) => {
         (d.images || []).forEach(deleteFile);
         (d.floorPlans || []).forEach(deleteFile);
+        if (d.brochurePdf) deleteFile(d.brochurePdf);
       });
       await SellRentListing.deleteMany({ _id: { $in: ids } });
       await Property.deleteMany({ sellRentId: { $in: ids } });
@@ -364,6 +381,7 @@ const deleteListing = async (req, res) => {
     }
     (doc.images || []).forEach(deleteFile);
     (doc.floorPlans || []).forEach(deleteFile);
+    if (doc.brochurePdf) deleteFile(doc.brochurePdf);
     await Property.deleteOne({ sellRentId: doc._id });
     return res.status(200).json({
       success: true,
