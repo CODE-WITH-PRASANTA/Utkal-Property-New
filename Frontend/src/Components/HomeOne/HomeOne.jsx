@@ -1,11 +1,12 @@
-import React, { useMemo, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import "./HomeOne.css";
 import heroimg from "../../assets/homeone.png";
 
 /* ------------------------------------------------------------------
    HOW TO CHANGE THE IMAGE (right side)
    Replace the import above with your own image path.
-   If the image is missing, an animated tower illustration is shown.
+   If the image is missing or fails to load, an animated tower 
+   illustration is shown automatically.
 ------------------------------------------------------------------- */
 
 /* ---------------- Skyline data ----------------
@@ -168,6 +169,7 @@ const HomeOne = ({
   onBook,
 }) => {
   const visualRef = useRef(null);
+  const [imgError, setImgError] = useState(false);
 
   /* soft floating light particles */
   const dots = useMemo(
@@ -295,8 +297,13 @@ const HomeOne = ({
                 <span className="up-edge" />
                 <div className="up-face">
                   <div className="up-media">
-                    {heroimg ? (
-                      <img src={heroimg} alt={heroAlt} className="up-img" />
+                    {heroimg && !imgError ? (
+                      <img
+                        src={heroimg}
+                        alt={heroAlt}
+                        className="up-img"
+                        onError={() => setImgError(true)}
+                      />
                     ) : (
                       <div className="up-towers" role="img" aria-label={heroAlt}>
                         <Tower cols={3} rows={8} seed={1} className="t1" />

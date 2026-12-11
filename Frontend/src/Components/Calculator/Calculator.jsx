@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useRef, useEffect } from "react";
 import {
   Calculator as CalculatorIcon,
   Home,
@@ -14,30 +14,23 @@ import {
   Clock,
   ArrowRight,
   ChevronDown,
+  Check,
 } from "lucide-react";
 import "./Calculator.css";
 
-const PROPERTY_PRICES = [
-  2000000, 3000000, 4000000, 5000000, 6000000, 7500000, 10000000, 15000000,
-  20000000,
-];
-
-const LOAN_TENURES = [5, 10, 15, 20, 25, 30];
-
-const CITIES = [
-  "Bhubaneswar, Odisha",
-  "Cuttack, Odisha",
-  "Puri, Odisha",
-  "Rourkela, Odisha",
-  "Sambalpur, Odisha",
-  "Berhampur, Odisha",
-  "Balasore, Odisha",
+const LOAN_TENURES = [
+  { value: 5, label: "5 Years", sub: "Fast payoff" },
+  { value: 10, label: "10 Years", sub: "Balanced" },
+  { value: 15, label: "15 Years", sub: "Popular" },
+  { value: 20, label: "20 Years", sub: "Standard" },
+  { value: 25, label: "25 Years", sub: "Lower EMI" },
+  { value: 30, label: "30 Years", sub: "Max stretch" },
 ];
 
 const formatINR = (amount) => {
   return new Intl.NumberFormat("en-IN", {
     maximumFractionDigits: 0,
-  }).format(Math.round(amount));
+  }).format(Math.round(Number.isFinite(amount) ? amount : 0));
 };
 
 const calculateMonthlyEMI = (principal, annualRate, years) => {
@@ -50,16 +43,45 @@ const calculateMonthlyEMI = (principal, annualRate, years) => {
 };
 
 const Calculator = ({ onBookConsultation }) => {
-  const [propertyPrice, setPropertyPrice] = useState(5000000);
+  const [propertyPriceInput, setPropertyPriceInput] = useState("5000000");
   const [interestRate, setInterestRate] = useState("8.5");
   const [loanTenure, setLoanTenure] = useState(20);
   const [city, setCity] = useState("Bhubaneswar, Odisha");
   const [isUpdating, setIsUpdating] = useState(false);
+  const [tenureOpen, setTenureOpen] = useState(false);
+
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setTenureOpen(false);
+      }
+    };
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        setTenureOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      document.removeEventListener("mousedown", handleOutsideClick);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, []);
+
+  const selectedTenure = useMemo(
+    () =>
+      LOAN_TENURES.find((item) => item.value === loanTenure) || LOAN_TENURES[3],
+    [loanTenure]
+  );
 
   const estimate = useMemo(() => {
-    const parsedRate = Math.min(Math.max(parseFloat(interestRate) || 0, 1), 25);
+    const parsedPrice = Math.max(0, parseFloat(propertyPriceInput) || 0);
+    const parsedRate = Math.min(Math.max(parseFloat(interestRate) || 0, 0), 30);
     // Standard 80% LTV home loan financing (20% down payment)
-    const loanAmount = Math.round(propertyPrice * 0.8);
+    const loanAmount = Math.round(parsedPrice * 0.8);
     const monthlyEMI = calculateMonthlyEMI(loanAmount, parsedRate, loanTenure);
 
     // Approx. monthly savings compared to a +1.25% standard higher market rate
@@ -79,12 +101,20 @@ const Calculator = ({ onBookConsultation }) => {
       monthlySavings,
       annualInterest,
     };
-  }, [propertyPrice, interestRate, loanTenure]);
+  }, [propertyPriceInput, interestRate, loanTenure]);
 
   const handleCalculateSubmit = (e) => {
     e.preventDefault();
+    setTenureOpen(false);
     setIsUpdating(true);
-    setTimeout(() => setIsUpdating(false), 350);
+    setTimeout(() => setIsUpdating(false), 320);
+  };
+
+  const handlePriceChange = (e) => {
+    const val = e.target.value;
+    if (val === "" || /^\d*\.?\d{0,2}$/.test(val)) {
+      setPropertyPriceInput(val);
+    }
   };
 
   const handleRateChange = (e) => {
@@ -93,6 +123,8 @@ const Calculator = ({ onBookConsultation }) => {
       setInterestRate(val);
     }
   };
+
+  const displayCity = city.trim() || "your city";
 
   return (
     <section
@@ -104,7 +136,7 @@ const Calculator = ({ onBookConsultation }) => {
         <div className="Calculator-hero">
           <div className="Calculator-badge">
             <span className="Calculator-badge__icon" aria-hidden="true">
-              <CalculatorIcon size={15} strokeWidth={2.2} />
+              <CalculatorIcon size={14} strokeWidth={2.2} />
             </span>
             <span className="Calculator-badge__text">EMI Calculator</span>
           </div>
@@ -115,14 +147,14 @@ const Calculator = ({ onBookConsultation }) => {
           </h2>
 
           <p className="Calculator-subtitle">
-            Find out your monthly EMI, total interest, and how much you can
-            borrow with Utkal Property.
+            Enter your property budget, interest rate, and tenure for an instant
+            EMI estimate with Utkal Property.
           </p>
 
           <div className="Calculator-features">
             <div className="Calculator-feature">
               <div className="Calculator-feature__icon" aria-hidden="true">
-                <ClipboardCheck size={22} strokeWidth={1.9} />
+                <ClipboardCheck size={20} strokeWidth={1.9} />
               </div>
               <span className="Calculator-feature__label">
                 Quick
@@ -133,7 +165,7 @@ const Calculator = ({ onBookConsultation }) => {
 
             <div className="Calculator-feature">
               <div className="Calculator-feature__icon" aria-hidden="true">
-                <BadgeIndianRupee size={22} strokeWidth={1.9} />
+                <BadgeIndianRupee size={20} strokeWidth={1.9} />
               </div>
               <span className="Calculator-feature__label">
                 Lower Interest
@@ -144,7 +176,7 @@ const Calculator = ({ onBookConsultation }) => {
 
             <div className="Calculator-feature">
               <div className="Calculator-feature__icon" aria-hidden="true">
-                <CreditCard size={22} strokeWidth={1.9} />
+                <CreditCard size={20} strokeWidth={1.9} />
               </div>
               <span className="Calculator-feature__label">
                 Easy EMI
@@ -160,9 +192,9 @@ const Calculator = ({ onBookConsultation }) => {
           {/* Card Header */}
           <div className="Calculator-card__header">
             <div className="Calculator-card__logo" aria-hidden="true">
-              <CalculatorIcon size={24} strokeWidth={2} />
+              <CalculatorIcon size={21} strokeWidth={2} />
               <span className="Calculator-card__logo-home">
-                <Home size={13} strokeWidth={2.4} />
+                <Home size={11} strokeWidth={2.4} />
               </span>
             </div>
             <div className="Calculator-card__header-text">
@@ -170,7 +202,7 @@ const Calculator = ({ onBookConsultation }) => {
                 Home Loan EMI Calculator
               </h3>
               <p className="Calculator-card__desc">
-                Get an instant estimate for your home loan.
+                Customize your property price, rate, tenure, and location.
               </p>
             </div>
           </div>
@@ -183,30 +215,30 @@ const Calculator = ({ onBookConsultation }) => {
               onSubmit={handleCalculateSubmit}
               noValidate
             >
-              {/* Property Price */}
+              {/* Manual Property Price Input */}
               <div className="Calculator-field">
                 <label
                   htmlFor="Calculator-price"
                   className="Calculator-field__label"
                 >
-                  <Home size={15} className="Calculator-field__label-icon" />
+                  <Home size={14} className="Calculator-field__label-icon" />
                   <span>Property Price (₹)</span>
                 </label>
                 <div className="Calculator-control">
-                  <Home size={17} className="Calculator-control__prefix" />
-                  <select
+                  <BadgeIndianRupee
+                    size={16}
+                    className="Calculator-control__prefix"
+                  />
+                  <input
                     id="Calculator-price"
-                    className="Calculator-select"
-                    value={propertyPrice}
-                    onChange={(e) => setPropertyPrice(Number(e.target.value))}
-                  >
-                    {PROPERTY_PRICES.map((price) => (
-                      <option key={price} value={price}>
-                        {formatINR(price)}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={17} className="Calculator-control__suffix" />
+                    type="text"
+                    inputMode="numeric"
+                    className="Calculator-input"
+                    value={propertyPriceInput}
+                    onChange={handlePriceChange}
+                    placeholder="e.g. 5000000"
+                    aria-label="Property Price in Rupees"
+                  />
                 </div>
               </div>
 
@@ -216,11 +248,11 @@ const Calculator = ({ onBookConsultation }) => {
                   htmlFor="Calculator-rate"
                   className="Calculator-field__label"
                 >
-                  <Percent size={15} className="Calculator-field__label-icon" />
+                  <Percent size={14} className="Calculator-field__label-icon" />
                   <span>Interest Rate (%)</span>
                 </label>
                 <div className="Calculator-control">
-                  <Percent size={16} className="Calculator-control__prefix" />
+                  <Percent size={15} className="Calculator-control__prefix" />
                   <input
                     id="Calculator-rate"
                     type="text"
@@ -234,62 +266,109 @@ const Calculator = ({ onBookConsultation }) => {
                 </div>
               </div>
 
-              {/* Loan Tenure */}
-              <div className="Calculator-field">
-                <label
-                  htmlFor="Calculator-tenure"
-                  className="Calculator-field__label"
-                >
-                  <Calendar size={15} className="Calculator-field__label-icon" />
+              {/* Premium Custom Loan Tenure Dropdown */}
+              <div className="Calculator-field" ref={dropdownRef}>
+                <span className="Calculator-field__label">
+                  <Calendar size={14} className="Calculator-field__label-icon" />
                   <span>Loan Tenure (Years)</span>
-                </label>
-                <div className="Calculator-control">
-                  <Calendar size={17} className="Calculator-control__prefix" />
-                  <select
-                    id="Calculator-tenure"
-                    className="Calculator-select"
-                    value={loanTenure}
-                    onChange={(e) => setLoanTenure(Number(e.target.value))}
+                </span>
+
+                <div className="Calculator-dd">
+                  <button
+                    type="button"
+                    className={`Calculator-dd__trigger ${
+                      tenureOpen ? "is-open" : ""
+                    }`}
+                    aria-haspopup="listbox"
+                    aria-expanded={tenureOpen}
+                    aria-label={`Loan Tenure: ${selectedTenure.label}`}
+                    onClick={() => setTenureOpen((prev) => !prev)}
                   >
-                    {LOAN_TENURES.map((yr) => (
-                      <option key={yr} value={yr}>
-                        {yr} Years
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={17} className="Calculator-control__suffix" />
+                    <Calendar
+                      size={16}
+                      className="Calculator-control__prefix"
+                    />
+                    <span className="Calculator-dd__value">
+                      {selectedTenure.label}
+                    </span>
+                    <span className="Calculator-dd__pill">
+                      {selectedTenure.sub}
+                    </span>
+                    <ChevronDown
+                      size={16}
+                      className={`Calculator-dd__chevron ${
+                        tenureOpen ? "is-rotated" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {tenureOpen && (
+                    <ul
+                      className="Calculator-dd__menu"
+                      role="listbox"
+                      aria-label="Select loan tenure"
+                    >
+                      {LOAN_TENURES.map((item) => {
+                        const isSelected = item.value === loanTenure;
+                        return (
+                          <li key={item.value} role="none">
+                            <button
+                              type="button"
+                              role="option"
+                              aria-selected={isSelected}
+                              className={`Calculator-dd__option ${
+                                isSelected ? "is-selected" : ""
+                              }`}
+                              onClick={() => {
+                                setLoanTenure(item.value);
+                                setTenureOpen(false);
+                              }}
+                            >
+                              <span className="Calculator-dd__option-main">
+                                <span className="Calculator-dd__option-title">
+                                  {item.label}
+                                </span>
+                                <span className="Calculator-dd__option-sub">
+                                  {item.sub}
+                                </span>
+                              </span>
+                              <span className="Calculator-dd__check" aria-hidden="true">
+                                {isSelected && <Check size={14} strokeWidth={2.6} />}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
                 </div>
               </div>
 
-              {/* Location */}
+              {/* Manual Location Input */}
               <div className="Calculator-field">
                 <label
                   htmlFor="Calculator-city"
                   className="Calculator-field__label"
                 >
-                  <MapPin size={15} className="Calculator-field__label-icon" />
+                  <MapPin size={14} className="Calculator-field__label-icon" />
                   <span>Your Location (City)</span>
                 </label>
                 <div className="Calculator-control">
-                  <MapPin size={17} className="Calculator-control__prefix" />
-                  <select
+                  <MapPin size={16} className="Calculator-control__prefix" />
+                  <input
                     id="Calculator-city"
-                    className="Calculator-select"
+                    type="text"
+                    className="Calculator-input"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                  >
-                    {CITIES.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={17} className="Calculator-control__suffix" />
+                    placeholder="Enter city or area"
+                    aria-label="Your Location City"
+                  />
                 </div>
               </div>
 
               <button type="submit" className="Calculator-submit">
-                <CalculatorIcon size={18} strokeWidth={2.2} />
+                <CalculatorIcon size={17} strokeWidth={2.2} />
                 <span>Calculate EMI</span>
               </button>
             </form>
@@ -307,12 +386,10 @@ const Calculator = ({ onBookConsultation }) => {
                 {/* Estimated Monthly EMI */}
                 <div className="Calculator-metric Calculator-metric--primary">
                   <div className="Calculator-metric__icon" aria-hidden="true">
-                    <CalculatorIcon size={18} strokeWidth={2} />
+                    <CalculatorIcon size={16} strokeWidth={2} />
                   </div>
                   <div className="Calculator-metric__content">
-                    <span className="Calculator-metric__label">
-                      Estimated Monthly EMI
-                    </span>
+                    <span className="Calculator-metric__label">Monthly EMI</span>
                     <strong className="Calculator-metric__value Calculator-metric__value--highlight">
                       ₹{formatINR(estimate.monthlyEMI)}
                     </strong>
@@ -322,11 +399,11 @@ const Calculator = ({ onBookConsultation }) => {
                 {/* Estimated Loan Amount */}
                 <div className="Calculator-metric">
                   <div className="Calculator-metric__icon" aria-hidden="true">
-                    <Wallet size={18} strokeWidth={2} />
+                    <Wallet size={16} strokeWidth={2} />
                   </div>
                   <div className="Calculator-metric__content">
                     <span className="Calculator-metric__label">
-                      Estimated Loan Amount (80%)
+                      Loan Amount (80%)
                     </span>
                     <strong className="Calculator-metric__value">
                       ₹{formatINR(estimate.loanAmount)}
@@ -337,11 +414,11 @@ const Calculator = ({ onBookConsultation }) => {
                 {/* Monthly Savings */}
                 <div className="Calculator-metric">
                   <div className="Calculator-metric__icon" aria-hidden="true">
-                    <TrendingUp size={18} strokeWidth={2} />
+                    <TrendingUp size={16} strokeWidth={2} />
                   </div>
                   <div className="Calculator-metric__content">
                     <span className="Calculator-metric__label">
-                      Monthly Savings (Approx.)
+                      Monthly Savings
                     </span>
                     <strong className="Calculator-metric__value">
                       ₹{formatINR(estimate.monthlySavings)}
@@ -352,11 +429,11 @@ const Calculator = ({ onBookConsultation }) => {
                 {/* Annual Interest Payable */}
                 <div className="Calculator-metric">
                   <div className="Calculator-metric__icon" aria-hidden="true">
-                    <Leaf size={18} strokeWidth={2} />
+                    <Leaf size={16} strokeWidth={2} />
                   </div>
                   <div className="Calculator-metric__content">
                     <span className="Calculator-metric__label">
-                      Annual Interest Payable{" "}
+                      1st-Yr Interest{" "}
                       <span className="Calculator-metric__dot" aria-hidden="true">
                         •
                       </span>
@@ -369,10 +446,9 @@ const Calculator = ({ onBookConsultation }) => {
               </div>
 
               <div className="Calculator-note">
-                <Clock size={16} className="Calculator-note__icon" />
+                <Clock size={15} className="Calculator-note__icon" />
                 <span className="Calculator-note__text">
-                  Affordable home loan options available in{" "}
-                  {city.split(",")[0]}.
+                  Tailored financing guidance available in {displayCity}.
                 </span>
               </div>
             </div>
@@ -381,15 +457,14 @@ const Calculator = ({ onBookConsultation }) => {
           {/* Card Footer */}
           <div className="Calculator-card__footer">
             <p className="Calculator-disclaimer">
-              Estimates by Utkal Property are approximate. Final pricing and
-              subsidy eligibility are confirmed after a free site survey.{" "}
+              Estimates are indicative based on 80% LTV financing.{" "}
               <button
                 type="button"
                 className="Calculator-cta-link"
                 onClick={onBookConsultation}
               >
                 <span>Book a free consultation</span>
-                <ArrowRight size={14} strokeWidth={2.4} />
+                <ArrowRight size={13} strokeWidth={2.4} />
               </button>
             </p>
           </div>
