@@ -27,6 +27,7 @@ const SERVICES = [
   "Plot / Land",
   "Villa / House",
   "Commercial Space",
+  "Newsletter Subscription",
 ];
 const SERVICE_CLASS = {
   "Residential Properties": "service-home",
@@ -41,6 +42,7 @@ const SERVICE_CLASS = {
   "Plot / Land": "service-bedbug",
   "Villa / House": "service-cockroach",
   "Commercial Space": "service-termite",
+  "Newsletter Subscription": "service-rodent",
 };
 const SERVICE_ICON = {
   "Residential Properties": "home",
@@ -55,6 +57,7 @@ const SERVICE_ICON = {
   "Plot / Land": "mapPin",
   "Villa / House": "home",
   "Commercial Space": "building",
+  "Newsletter Subscription": "mail",
 };
 
 const AVATAR_COLORS = ["#f59a3d", "#f0558f", "#2fb344", "#2f9cf0", "#8b5cf6", "#14b8a6", "#e5484d"];
@@ -995,28 +998,66 @@ const Enquiry = () => {
   const fetchEnquiries = useCallback(async () => {
     try {
       setLoading(true);
-      const res = await fetch(API_ENDPOINTS.ENQUIRY);
-      const json = await res.json();
-      if (json && json.success && Array.isArray(json.data)) {
-        const mapped = json.data.map((item, index) => {
-          const createdAt = item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString();
-          return {
-            id: item._id,
-            _id: item._id,
-            num: json.data.length - index,
-            name: item.name || "Client",
-            service: item.service || item.interest || "Residential Properties",
-            phone: item.phone || "",
-            email: item.email || "",
-            location: item.location || "",
-            at: createdAt.slice(0, 16),
-            status: item.status || "New",
-            message: item.message || "",
-            source: item.source || "Website Popup",
-          };
-        });
-        setEnquiries(mapped);
-      }
+      const [enquiryRes, newsletterRes] = await Promise.all([
+        fetch(API_ENDPOINTS.ENQUIRY),
+        fetch(API_ENDPOINTS.NEWSLETTER).catch(() => null),
+      ]);
+
+      const enquiryJson = await enquiryRes.json();
+      const newsletterJson = newsletterRes ? await newsletterRes.json().catch(() => null) : null;
+
+      const enquiryItems =
+        enquiryJson && enquiryJson.success && Array.isArray(enquiryJson.data)
+          ? enquiryJson.data.map((item) => {
+              const createdAt = item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString();
+              return {
+                id: item._id,
+                _id: item._id,
+                isNewsletter: false,
+                createdAtRaw: new Date(createdAt).getTime(),
+                name: item.name || "Client",
+                service: item.service || item.interest || "Residential Properties",
+                phone: item.phone || "",
+                email: item.email || "",
+                location: item.location || "",
+                at: createdAt.slice(0, 16),
+                status: item.status || "New",
+                message: item.message || "",
+                source: item.source || "Website Popup",
+              };
+            })
+          : [];
+
+      const newsletterItems =
+        newsletterJson && newsletterJson.success && Array.isArray(newsletterJson.data)
+          ? newsletterJson.data.map((item) => {
+              const createdAt = item.createdAt ? new Date(item.createdAt).toISOString() : new Date().toISOString();
+              return {
+                id: item._id,
+                _id: item._id,
+                isNewsletter: true,
+                createdAtRaw: new Date(createdAt).getTime(),
+                name: "Newsletter Subscriber",
+                service: "Newsletter Subscription",
+                phone: "",
+                email: item.email || "",
+                location: "",
+                at: createdAt.slice(0, 16),
+                status: item.status || "New",
+                message: "Subscribed via Footer Newsletter",
+                source: item.source || "Footer Newsletter",
+              };
+            })
+          : [];
+
+      const combined = [...enquiryItems, ...newsletterItems]
+        .sort((a, b) => b.createdAtRaw - a.createdAtRaw)
+        .map((item, index, arr) => ({
+          ...item,
+          num: arr.length - index,
+        }));
+
+      setEnquiries(combined);
     } catch (err) {
       console.error("Failed to load enquiries:", err);
     } finally {
@@ -1106,18 +1147,24 @@ const Enquiry = () => {
 
   const handleEdit = async (data) => {
     const id = modal.enquiry._id || modal.enquiry.id;
+    const isNewsletter = Boolean(modal.enquiry.isNewsletter);
+    const endpoint = isNewsletter ? API_ENDPOINTS.NEWSLETTER : API_ENDPOINTS.ENQUIRY;
     try {
-      const res = await fetch(`${API_ENDPOINTS.ENQUIRY}/${id}`, {
+      const res = await fetch(`${endpoint}/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: data.name,
-          service: data.service,
-          phone: data.phone,
-          email: data.email,
-          status: data.status,
-          message: data.message,
-        }),
+        body: JSON.stringify(
+          isNewsletter
+            ? { email: data.email, status: data.status }
+            : {
+                name: data.name,
+                service: data.service,
+                phone: data.phone,
+                email: data.email,
+                status: data.status,
+                message: data.message,
+              }
+        ),
       });
       const json = await res.json();
       if (json && json.success) {
@@ -1125,7 +1172,7 @@ const Enquiry = () => {
           list.map((e) => ((e._id || e.id) === id ? { ...e, ...data } : e))
         );
         closeModal();
-        showToast(`${data.name}'s property enquiry was updated.`);
+        showToast(`${data.name}'s ${isNewsletter ? "newsletter subscription" : "property enquiry"} was updated.`);
       } else {
         showToast(json.message || "Failed to update enquiry.");
       }
@@ -1136,10 +1183,11 @@ const Enquiry = () => {
   };
 
   const handleDelete = async () => {
-    const { id, _id, name } = modal.enquiry;
+    const { id, _id, name, isNewsletter } = modal.enquiry;
     const targetId = _id || id;
+    const endpoint = isNewsletter ? API_ENDPOINTS.NEWSLETTER : API_ENDPOINTS.ENQUIRY;
     try {
-      const res = await fetch(`${API_ENDPOINTS.ENQUIRY}/${targetId}`, {
+      const res = await fetch(`${endpoint}/${targetId}`, {
         method: "DELETE",
       });
       const json = await res.json();
@@ -1151,7 +1199,7 @@ const Enquiry = () => {
           return next;
         });
         closeModal();
-        showToast(`Enquiry from ${name} was deleted.`);
+        showToast(`${isNewsletter ? "Newsletter subscription" : "Enquiry"} from ${name} was deleted.`);
       } else {
         showToast(json.message || "Failed to delete enquiry.");
       }
@@ -1164,11 +1212,14 @@ const Enquiry = () => {
   const handleBulkDelete = async () => {
     const count = selected.size;
     const ids = Array.from(selected);
+    const byId = new Map(enquiries.map((e) => [e._id || e.id, e]));
     try {
       await Promise.all(
-        ids.map((id) =>
-          fetch(`${API_ENDPOINTS.ENQUIRY}/${id}`, { method: "DELETE" }).catch(() => {})
-        )
+        ids.map((id) => {
+          const item = byId.get(id);
+          const endpoint = item?.isNewsletter ? API_ENDPOINTS.NEWSLETTER : API_ENDPOINTS.ENQUIRY;
+          return fetch(`${endpoint}/${id}`, { method: "DELETE" }).catch(() => {});
+        })
       );
       setEnquiries((list) => list.filter((e) => !selected.has(e._id) && !selected.has(e.id)));
       setSelected(new Set());

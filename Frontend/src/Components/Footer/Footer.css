@@ -525,6 +525,27 @@
   cursor: pointer;
 }
 
+.uf-news-msg {
+  margin-top: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 500;
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.uf-news-msg.is-success {
+  background: rgba(233, 176, 74, 0.16);
+  color: #f6d58b;
+  border: 1px solid rgba(233, 176, 74, 0.4);
+}
+
+.uf-news-msg.is-error {
+  background: rgba(220, 38, 38, 0.16);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
 /* ---------- Bottom bar ---------- */
 .uf-bottom {
   position: relative;

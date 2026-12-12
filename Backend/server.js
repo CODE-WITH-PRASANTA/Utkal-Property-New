@@ -61,6 +61,7 @@ app.use("/api/reviews", require("./routes/propertyReviewRoutes"));
 app.use("/api/blog-reviews", require("./routes/blogReviewRoutes"));
 app.use("/api/testimonials", require("./routes/testimonialRoutes"));
 app.use("/api/brands", require("./routes/brandRoutes"));
+app.use("/api/newsletter", require("./routes/newsletterRoutes"));
 app.use("/api/auth", require("./routes/authRoutes"));
 
 // Server
