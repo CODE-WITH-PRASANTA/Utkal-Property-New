@@ -1,7 +1,7 @@
 import React from "react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import BlogDetails from "../../Components/BlogDetails/BlogDetails";
-import blogDetailsImage from "../../assets/page-title-about.jpg";
+import blogDetailsImage from "../../assets/page-title-about.webp";
 
 const BlogDetailsMain = () => {
   return (

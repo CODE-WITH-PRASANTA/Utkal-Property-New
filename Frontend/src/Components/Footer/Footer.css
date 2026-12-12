@@ -37,7 +37,13 @@
   left: 0;
   right: 0;
   height: 4px;
-  background: linear-gradient(90deg, #c88a24, var(--gold-soft) 35%, var(--gold) 65%, #c88a24);
+  background: linear-gradient(
+    90deg,
+    #c88a24,
+    var(--gold-soft) 35%,
+    var(--gold) 65%,
+    #c88a24
+  );
 }
 
 .uf *,
@@ -69,13 +75,13 @@
   width: 100%;
   max-width: 1520px;
   margin: 0 auto;
-  padding: 0 clamp(16px, 5vw, 80px);
+  padding: 0 clamp(20px, 4.5vw, 80px);
 }
 
 /* ---------- Grid ---------- */
 .uf-grid {
   display: grid;
-  grid-template-columns: 1.55fr 0.9fr 1.3fr 1.3fr;
+  grid-template-columns: 1.5fr 0.9fr 1.25fr 1.35fr;
   align-items: start;
 }
 
@@ -99,7 +105,7 @@
 .uf-title {
   position: relative;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(20px, 1.55vw, 24px);
+  font-size: clamp(20px, 1.5vw, 24px);
   font-weight: 700;
   color: #fff;
   line-height: 1.25;
@@ -127,8 +133,8 @@
 }
 
 .uf-logo {
-  width: clamp(64px, 5.2vw, 80px);
-  height: clamp(64px, 5.2vw, 80px);
+  width: clamp(64px, 5vw, 80px);
+  height: clamp(64px, 5vw, 80px);
   border-radius: 50%;
   background: #fff;
   display: flex;
@@ -153,7 +159,7 @@
 
 .uf-name {
   font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(19px, 1.55vw, 25px);
+  font-size: clamp(19px, 1.5vw, 25px);
   font-weight: 700;
   letter-spacing: 0.4px;
   color: #fff;
@@ -239,7 +245,7 @@
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  font-size: clamp(15px, 1.05vw, 16px);
+  font-size: clamp(15px, 1vw, 16px);
   color: var(--text);
   transition: color 0.2s ease, gap 0.2s ease;
 }
@@ -414,7 +420,7 @@
 }
 
 .uf-line-text b {
-  font-size: clamp(15px, 1.05vw, 16.5px);
+  font-size: clamp(15px, 1vw, 16.5px);
   font-weight: 700;
   color: #fff;
   transition: color 0.2s ease;
@@ -530,7 +536,7 @@
   position: relative;
   z-index: 2;
   margin-top: clamp(36px, 4vw, 52px);
-  padding: 0 clamp(16px, 5vw, 80px);
+  padding: 0 clamp(20px, 4.5vw, 80px);
 }
 
 .uf-bottom-inner {
@@ -590,10 +596,10 @@
   }
 }
 
-/* 2. Laptops & Medium Desktops (<= 1240px) */
-@media (max-width: 1240px) {
+/* 2. Laptops & Medium Desktops (<= 1340px) */
+@media (max-width: 1340px) {
   .uf-grid {
-    grid-template-columns: 1.4fr 0.85fr 1.25fr 1.3fr;
+    grid-template-columns: 1.4fr 0.85fr 1.25fr 1.35fr;
   }
   .uf-news-form {
     flex-direction: column;
@@ -603,14 +609,14 @@
   }
 }
 
-/* 3. Tablets Landscape & Small Laptops (<= 1024px) */
-@media (max-width: 1024px) {
+/* 3. Tablets (including iPad Pro 13 at 1032px) & Small Laptops (<= 1180px) */
+@media (max-width: 1180px) {
   .uf-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 44px 0;
+    gap: 0;
   }
   .uf-col {
-    padding: 0 28px;
+    padding: 0 32px;
   }
   .uf-col:nth-child(odd) {
     padding-left: 0;
@@ -618,6 +624,12 @@
   }
   .uf-col:nth-child(even) {
     padding-right: 0;
+  }
+  /* Horizontal separator between top row and bottom row of 2x2 grid */
+  .uf-col:nth-child(n + 3) {
+    margin-top: 38px;
+    padding-top: 38px;
+    border-top: 1px solid var(--gold-line);
   }
   .uf-desc,
   .uf-agent,
@@ -630,8 +642,9 @@
   .uf-news-btn {
     width: auto;
   }
+  /* Leave safe clearance for floating Enquiry & WhatsApp pills */
   .uf-bottom-inner {
-    padding-bottom: 36px;
+    padding: 24px 0 84px;
   }
 }
 
@@ -639,7 +652,6 @@
 @media (max-width: 768px) {
   .uf-grid {
     grid-template-columns: 1fr;
-    gap: 36px;
   }
   .uf-col,
   .uf-col:nth-child(odd),
@@ -647,7 +659,9 @@
     padding: 0;
     border-left: none;
   }
-  .uf-col + .uf-col {
+  .uf-col + .uf-col,
+  .uf-col:nth-child(n + 3) {
+    margin-top: 32px;
     padding-top: 32px;
     border-top: 1px solid var(--gold-line);
   }
@@ -658,7 +672,7 @@
   .uf-bottom-inner {
     flex-direction: column;
     align-items: flex-start;
-    padding: 22px 0 84px;
+    padding: 22px 0 88px;
   }
 }
 

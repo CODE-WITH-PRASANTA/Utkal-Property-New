@@ -4,7 +4,7 @@ import React from "react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import Faq from "../../Components/Faq/Faq";
 
-import faqImage from "../../assets/page-title-about.jpg";
+import faqImage from "../../assets/page-title-about.webp";
 
 const FaqMain = () => {
   return (

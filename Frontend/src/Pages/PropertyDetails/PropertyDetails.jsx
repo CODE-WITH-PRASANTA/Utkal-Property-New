@@ -4,7 +4,7 @@ import React from "react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import PropertyDetailsMain from "../../Components/PropertyDetailsMain/PropertyDetailsMain";
 
-import propertyImage from "../../assets/page-title-about.jpg";
+import propertyImage from "../../assets/page-title-about.webp";
 
 const PropertyDetails = () => {
   return (

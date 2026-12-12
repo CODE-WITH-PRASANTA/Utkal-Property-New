@@ -1,19 +1,8 @@
 import React, { useMemo, useRef, useState } from "react";
 import "./HomeOne.css";
-import heroimg from "../../assets/homeone.png";
+import heroimg from "../../assets/hero.webp";
 
-/* ------------------------------------------------------------------
-   HOW TO CHANGE THE IMAGE (right side)
-   Replace the import above with your own image path.
-   If the image is missing or fails to load, an animated tower 
-   illustration is shown automatically.
-------------------------------------------------------------------- */
-
-/* ---------------- Skyline data ----------------
-   w  = width (% of skyline)      h = height (% of skyline height)
-   layer: back | mid | front      roof: flat | step | spire | crown
-   hide = hidden on small screens
-------------------------------------------------------------------- */
+/* ---------------- Skyline data ---------------- */
 const SKYLINE = [
   /* back layer (far, soft) */
   { layer: "back", w: 5, h: 52, roof: "flat" },
@@ -112,7 +101,17 @@ const Tower = ({ cols, rows, className, seed }) => (
 
 /* ---------------- Icons ---------------- */
 const CalendarIcon = () => (
-  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="20"
+    height="20"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <rect x="3" y="4.5" width="18" height="16" rx="3" />
     <path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4" />
     <path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01" />
@@ -120,37 +119,77 @@ const CalendarIcon = () => (
 );
 
 const PinIcon = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="18"
+    height="18"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.9"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z" />
     <circle cx="12" cy="9.5" r="2.6" />
   </svg>
 );
 
 const HomeIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="17"
+    height="17"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <path d="M3 11.5 12 4l9 7.5" />
     <path d="M5.5 10v9.5h13V10M10 19.5v-5h4v5" />
   </svg>
 );
 
 const OfficeIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="17"
+    height="17"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <rect x="5" y="3.5" width="14" height="17" rx="1.5" />
     <path d="M9 8h.01M12 8h.01M15 8h.01M9 12h.01M12 12h.01M15 12h.01M10.5 20.5v-4h3v4" />
   </svg>
 );
 
 const KeyIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    viewBox="0 0 24 24"
+    width="17"
+    height="17"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.8"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     <circle cx="8" cy="15" r="4" />
     <path d="m11 12 8-8M16 7l2.5 2.5M14 9l2 2" />
   </svg>
 );
 
 const FEATURES = [
-  { icon: <HomeIcon />, label: "Premium Residences" },
+  { icon: <HomeIcon />, label: "Flats in Bhubaneswar" },
   { icon: <OfficeIcon />, label: "Commercial Spaces" },
-  { icon: <KeyIcon />, label: "Ready to Move" },
+  { icon: <KeyIcon />, label: "Apartments in Odisha" },
 ];
 
 const SPARKS = [
@@ -163,7 +202,7 @@ const SPARKS = [
 
 /* ---------------- Page ---------------- */
 const HomeOne = ({
-  heroAlt = "Utkal Property featured project",
+  heroAlt = "Flats for sale in Bhubaneswar and residential apartments in Odisha by Utkal Property",
   onExplore,
   onSchedule,
   onBook,
@@ -171,16 +210,16 @@ const HomeOne = ({
   const visualRef = useRef(null);
   const [imgError, setImgError] = useState(false);
 
-  /* soft floating light particles */
+  /* deterministic ambient light particles */
   const dots = useMemo(
     () =>
-      Array.from({ length: 28 }).map((_, i) => ({
+      Array.from({ length: 26 }).map((_, i) => ({
         id: i,
-        left: Math.random() * 100,
-        top: Math.random() * 70,
-        size: 2 + Math.random() * 3,
-        delay: Math.random() * 8,
-        dur: 6 + Math.random() * 8,
+        left: (i * 37 + 11) % 100,
+        top: (i * 29 + 7) % 68,
+        size: 2 + (i % 3),
+        delay: (i * 0.65) % 8,
+        dur: 6 + (i % 7),
         color: ["#e8c777", "#9fc3ff", "#fff3d4"][i % 3],
       })),
     []
@@ -209,7 +248,11 @@ const HomeOne = ({
   };
 
   return (
-    <section className="up-hero" id="home">
+    <section
+      className="up-hero"
+      id="home"
+      aria-label="Utkal Property - Flats for sale in Bhubaneswar and residential apartments in Odisha"
+    >
       {/* Background layers */}
       <div className="up-bg-grid" aria-hidden="true" />
       <div className="up-bg-aurora" aria-hidden="true" />
@@ -237,27 +280,39 @@ const HomeOne = ({
           <div className="up-tag">
             <span className="up-tag-gem" />
             <span>Utkal Property</span>
-            <b>Diamond City</b>
+            <b>Trusted Real Estate Partner in Odisha</b>
           </div>
 
           <h1 className="up-title">
-            <span className="up-line l1">Live Luxury.</span>
-            <span className="up-line l2">Invest Smart.</span>
+            <span className="up-line l1">Find Your Dream</span>
+            <span className="up-line l2">Home in Odisha</span>
           </h1>
 
           <p className="up-sub">
-            Discover premium residences and commercial spaces in the heart of
-            the city &ndash; thoughtfully designed, sustainably built, and
-            crafted for a life of comfort and long-term value.
+            Discover thoughtfully designed residential apartments, premium flats,
+            and commercial properties with Utkal Property. Explore modern living
+            spaces in promising locations across Bhubaneswar and Odisha. Whether
+            you are looking for your dream home or a valuable property
+            investment, we help you take the next step with confidence.
           </p>
 
           <div className="up-cta">
-            <button type="button" className="up-btn up-btn-gold" onClick={onExplore}>
-              <span>Explore Projects</span>
+            <button
+              type="button"
+              className="up-btn up-btn-gold"
+              onClick={onExplore}
+            >
+              <span>Explore Properties</span>
             </button>
-            <button type="button" className="up-btn up-btn-ghost" onClick={onSchedule}>
-              <span>Schedule Visit</span>
-            </button>
+            {onSchedule && (
+              <button
+                type="button"
+                className="up-btn up-btn-ghost"
+                onClick={onSchedule}
+              >
+                <span>Schedule Visit</span>
+              </button>
+            )}
           </div>
 
           <ul className="up-feats">
@@ -287,7 +342,13 @@ const HomeOne = ({
             <i
               key={i}
               className="up-star"
-              style={{ left: s.l, top: s.t, width: s.s, height: s.s, animationDelay: `${s.d}s` }}
+              style={{
+                left: s.l,
+                top: s.t,
+                width: s.s,
+                height: s.s,
+                animationDelay: `${s.d}s`,
+              }}
             />
           ))}
 
@@ -305,7 +366,11 @@ const HomeOne = ({
                         onError={() => setImgError(true)}
                       />
                     ) : (
-                      <div className="up-towers" role="img" aria-label={heroAlt}>
+                      <div
+                        className="up-towers"
+                        role="img"
+                        aria-label={heroAlt}
+                      >
                         <Tower cols={3} rows={8} seed={1} className="t1" />
                         <Tower cols={4} rows={10} seed={4} className="t2" />
                         <Tower cols={3} rows={9} seed={2} className="t3" />
@@ -315,17 +380,19 @@ const HomeOne = ({
                   </div>
                   <span className="up-glare" />
                   <span className="up-shine" />
-                  <span className="up-cap">Explore Diamond City</span>
+                  <span className="up-cap">Explore Properties</span>
                 </div>
               </div>
             </div>
           </div>
 
           <div className="up-loc">
-            <span className="up-loc-ic"><PinIcon /></span>
+            <span className="up-loc-ic">
+              <PinIcon />
+            </span>
             <div>
               <small>Prime Location</small>
-              <strong>Heart of the City</strong>
+              <strong>Bhubaneswar &amp; Odisha</strong>
             </div>
           </div>
 

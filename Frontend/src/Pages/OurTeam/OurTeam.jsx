@@ -4,7 +4,7 @@ import React from "react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import OurTeamFirst from "../../Components/OurTeamFirst/OurTeamFirst";
 
-import teamImage from "../../assets/page-title-about.jpg";
+import teamImage from "../../assets/page-title-about.webp";
 
 const OurTeam = () => {
   return (

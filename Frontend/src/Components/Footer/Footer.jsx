@@ -36,8 +36,8 @@ const Footer = () => {
                 <img
                   src={logo}
                   alt="Utkal Property Logo"
-                  width="48"
-                  height="48"
+                  width="56"
+                  height="56"
                   loading="lazy"
                   decoding="async"
                 />
@@ -54,20 +54,40 @@ const Footer = () => {
             </div>
 
             <p className="uf-desc">
-              Helping families find, buy and sell homes with trust across Bhubaneswar.
+              Helping families find, buy and sale homes with trust across Bhubaneswar.
             </p>
 
             <div className="uf-social" aria-label="Social Media Links">
-              <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Facebook">
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Facebook"
+              >
                 <FaFacebookF size={15} aria-hidden="true" />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Twitter">
+              <a
+                href="https://twitter.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Twitter"
+              >
                 <FaTwitter size={15} aria-hidden="true" />
               </a>
-              <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Visit Instagram">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit Instagram"
+              >
                 <FaInstagram size={15} aria-hidden="true" />
               </a>
-              <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" aria-label="Visit LinkedIn">
+              <a
+                href="https://linkedin.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Visit LinkedIn"
+              >
                 <FaLinkedinIn size={15} aria-hidden="true" />
               </a>
             </div>
@@ -105,12 +125,36 @@ const Footer = () => {
           <div className="uf-col">
             <h4 className="uf-title">Our Company</h4>
             <ul className="uf-links">
-              <li><Link to="/properties"><FaChevronRight aria-hidden="true" /> Property For Sale</Link></li>
-              <li><Link to="/sell-property"><FaChevronRight aria-hidden="true" /> Sell Property</Link></li>
-              <li><Link to="/about"><FaChevronRight aria-hidden="true" /> About Us</Link></li>
-              <li><Link to="/our-team"><FaChevronRight aria-hidden="true" /> Our Agents</Link></li>
-              <li><Link to="/faq"><FaChevronRight aria-hidden="true" /> FAQ</Link></li>
-              <li><Link to="/contact"><FaChevronRight aria-hidden="true" /> Contact Us</Link></li>
+              <li>
+                <Link to="/properties">
+                  <FaChevronRight aria-hidden="true" /> Property For Sale
+                </Link>
+              </li>
+              <li>
+                <Link to="/sell-property">
+                  <FaChevronRight aria-hidden="true" /> Sale Property
+                </Link>
+              </li>
+              <li>
+                <Link to="/about">
+                  <FaChevronRight aria-hidden="true" /> About Us
+                </Link>
+              </li>
+              <li>
+                <Link to="/our-team">
+                  <FaChevronRight aria-hidden="true" /> Our Agents
+                </Link>
+              </li>
+              <li>
+                <Link to="/faq">
+                  <FaChevronRight aria-hidden="true" /> FAQ
+                </Link>
+              </li>
+              <li>
+                <Link to="/contact">
+                  <FaChevronRight aria-hidden="true" /> Contact Us
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -126,7 +170,7 @@ const Footer = () => {
               aria-label="Open Head Office location on Google Maps"
               title="Open Head Office on Google Maps"
             >
-              <FiMapPin className="uf-addr-icon" size={24} aria-hidden="true" />
+              <FiMapPin className="uf-addr-icon" size={22} aria-hidden="true" />
               <div>
                 <span className="uf-badge">Head Office</span>
                 <p className="uf-addr-text">
@@ -145,7 +189,7 @@ const Footer = () => {
               aria-label="Open Branch Office location on Google Maps"
               title="Open Branch Office on Google Maps"
             >
-              <FiMapPin className="uf-addr-icon" size={24} aria-hidden="true" />
+              <FiMapPin className="uf-addr-icon" size={22} aria-hidden="true" />
               <div>
                 <span className="uf-badge">Branch</span>
                 <p className="uf-addr-text">
@@ -170,8 +214,8 @@ const Footer = () => {
                 <img
                   src={footerImage}
                   alt="Krushna Chandra Panda - Property Advisor"
-                  width="40"
-                  height="40"
+                  width="54"
+                  height="54"
                   loading="lazy"
                   decoding="async"
                 />
@@ -185,9 +229,13 @@ const Footer = () => {
               </span>
             </a>
 
-            <a href="tel:+917077600666" className="uf-line" aria-label="Call Office Hotline">
+            <a
+              href="tel:+917077600666"
+              className="uf-line"
+              aria-label="Call Office Hotline"
+            >
               <span className="uf-line-icon" aria-hidden="true">
-                <FiPhoneCall size={20} />
+                <FiPhoneCall size={19} />
               </span>
               <span className="uf-line-text">
                 <small>Office Hotline</small>
@@ -201,7 +249,7 @@ const Footer = () => {
               aria-label="Email Utkal Property Support"
             >
               <span className="uf-line-icon" aria-hidden="true">
-                <FiMail size={20} />
+                <FiMail size={19} />
               </span>
               <span className="uf-line-text">
                 <small>Email</small>
@@ -212,7 +260,7 @@ const Footer = () => {
             {/* Newsletter */}
             <div className="uf-news">
               <h5 className="uf-news-title">
-                <FiMail size={20} aria-hidden="true" /> Subscribe to our newsletter
+                <FiMail size={19} aria-hidden="true" /> Subscribe to our newsletter
               </h5>
               <form
                 className="uf-news-form"
@@ -226,13 +274,19 @@ const Footer = () => {
                   aria-label="Email address for newsletter"
                   required
                 />
-                <button type="submit" className="uf-news-btn" aria-label="Subscribe to newsletter">
+                <button
+                  type="submit"
+                  className="uf-news-btn"
+                  aria-label="Subscribe to newsletter"
+                >
                   Sign Up <FaArrowRight aria-hidden="true" />
                 </button>
               </form>
               <div className="uf-news-terms">
-                <input type="checkbox" id="terms-checkbox" required />
-                <label htmlFor="terms-checkbox">I agree to the terms &amp; conditions</label>
+                <input type="checkbox" id="uf-terms-checkbox" required />
+                <label htmlFor="uf-terms-checkbox">
+                  I agree to the terms &amp; conditions
+                </label>
               </div>
             </div>
           </div>

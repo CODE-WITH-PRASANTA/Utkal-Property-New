@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import bannerImage from "../../assets/page-title-about.jpg";
+import bannerImage from "../../assets/page-title-about.webp";
 import "./AboutBreadcrumb.css";
 
 /* ==========================================

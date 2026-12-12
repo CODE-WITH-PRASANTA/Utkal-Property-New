@@ -11,7 +11,7 @@ import AboutFive from "../../Components/AboutFive/AboutFive";
 import AboutSix from "../../Components/AboutSix/AboutSix";
 import AboutSeven from "../../Components/AboutSeven/AboutSeven";
 
-import aboutImage from "../../assets/page-title-about.jpg";
+import aboutImage from "../../assets/page-title-about.webp";
 
 const About = () => {
   return (
