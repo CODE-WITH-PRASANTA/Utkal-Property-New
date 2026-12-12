@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { API_ENDPOINTS } from "../../config/api";
+import { API_ENDPOINTS, getMediaUrl } from "../../config/api";
 import "./Contact.css";
 
 /* ==========================================
@@ -69,16 +69,6 @@ const ABOUT_POINTS = [
   "Buy and sell residential & commercial property",
   "Rent homes and spaces that fit your budget",
   "Friendly guidance from our property team",
-];
-
-/* Text logos. For image logos use { name, src } with an imported image. */
-const LOGOS = [
-  { name: "AMD" },
-  { name: "CISCO" },
-  { name: "dropcam" },
-  { name: "logitech" },
-  { name: "Spotify" },
-  { name: "amazon" },
 ];
 
 const EMPTY_FORM = { name: "", phone: "", email: "", message: "" };
@@ -210,6 +200,26 @@ const Contact = () => {
   const [cardsRef, cardsShown] = useReveal();
   const [splitRef, splitShown] = useReveal();
   const [ctaRef, ctaShown] = useReveal();
+  const [brands, setBrands] = useState([]);
+
+  useEffect(() => {
+    const fetchBrands = async () => {
+      try {
+        const res = await fetch(`${API_ENDPOINTS.BRANDS}?status=Active`);
+        const data = await res.json();
+        if (data.success && Array.isArray(data.data)) {
+          setBrands(data.data);
+        } else {
+          setBrands([]);
+        }
+      } catch (err) {
+        console.error("Failed to fetch brands:", err);
+        setBrands([]);
+      }
+    };
+
+    fetchBrands();
+  }, []);
 
   const handleChange = (e) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -551,27 +561,26 @@ const Contact = () => {
       </div>
 
       {/* ---------- TRUSTED LOGOS ---------- */}
-      <div className="Contact-trust">
-        <p>Thousands of world’s leading companies trust Space</p>
+      {brands.length > 0 && (
+        <div className="Contact-trust">
+          <div className="Contact-trustHead">
+            <span className="Contact-trustEyebrow">Trusted Partnerships</span>
+            <p>Trusted by leading brands &amp; partners</p>
+          </div>
 
-        <div className="Contact-marquee">
-          <div className="Contact-marqueeTrack">
-            {[...LOGOS, ...LOGOS].map((logo, i) => (
-              <div
-                className="Contact-logo"
-                key={`${logo.name}-${i}`}
-                aria-hidden={i >= LOGOS.length}
-              >
-                {logo.src ? (
-                  <img src={logo.src} alt={logo.name} />
-                ) : (
-                  <span>{logo.name}</span>
-                )}
+          <div className="Contact-brandsGrid">
+            {brands.map((brand, i) => (
+              <div className="Contact-logo" key={brand._id || i}>
+                <img
+                  src={getMediaUrl(brand.logo)}
+                  alt="Partner brand logo"
+                  loading="lazy"
+                />
               </div>
             ))}
           </div>
         </div>
-      </div>
+      )}
 
       {/* ---------- BECOME AN AGENT ---------- */}
       <div className={`Contact-cta ${ctaShown ? "is-in" : ""}`} ref={ctaRef}>
