@@ -4,7 +4,7 @@ import React from "react";
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 import Blog from "../../Components/Blog/Blog";
 
-import blogImage from "../../assets/page-title-about.jpg";
+import blogImage from "../../assets/page-title-about.webp";
 
 const BlogMain = () => {
   return (

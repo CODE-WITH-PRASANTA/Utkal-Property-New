@@ -688,7 +688,7 @@ const SellProperty = ({ onSubmit }) => {
       <div className="SellProperty-tabs" role="tablist" aria-label="Listing type">
         <button type="button" role="tab" aria-selected={isSell}
           className={`SellProperty-tab ${isSell ? 'SellProperty-tab--active' : ''}`} onClick={() => switchMode('sell')}>
-          <FaHome /> Sell Property
+          <FaHome /> Sale Property
         </button>
         <button type="button" role="tab" aria-selected={!isSell}
           className={`SellProperty-tab ${!isSell ? 'SellProperty-tab--active' : ''}`} onClick={() => switchMode('rent')}>

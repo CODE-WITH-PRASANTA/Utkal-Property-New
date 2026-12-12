@@ -140,7 +140,7 @@ const Navbar = () => {
 
       <span className="navbar-sell-btn-divider" aria-hidden="true" />
 
-      <span>Sell &amp; Rent Property</span>
+      <span>Sale &amp; Rent Property</span>
     </Link>
   );
 

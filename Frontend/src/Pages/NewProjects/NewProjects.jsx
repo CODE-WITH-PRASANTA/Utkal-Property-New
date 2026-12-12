@@ -3,7 +3,7 @@ import React from "react";
 
 import Breadcrumb from "../../Components/Breadcrumb/Breadcrumb";
 
-import projectImage from "../../assets/page-title-about.jpg";
+import projectImage from "../../assets/page-title-about.webp";
 import NewProjectsMain from "../../Components/NewProjectsMain/NewProjectsMain";
 
 const NewProjects = () => {
