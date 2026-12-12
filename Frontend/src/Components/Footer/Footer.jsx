@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { API_ENDPOINTS } from '../../config/api';
 import './Footer.css';
 
 // Assets from src/assets/
@@ -25,6 +26,58 @@ const BRANCH_OFFICE_MAP = `https://www.google.com/maps/search/?api=1&query=${enc
 )}`;
 
 const Footer = () => {
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [agreedToTerms, setAgreedToTerms] = useState(true);
+  const [subscribing, setSubscribing] = useState(false);
+  const [newsletterFeedback, setNewsletterFeedback] = useState(null);
+
+  const handleNewsletterSubmit = async (e) => {
+    e.preventDefault();
+    if (subscribing) return;
+
+    const trimmedEmail = newsletterEmail.trim();
+    if (!trimmedEmail) {
+      setNewsletterFeedback({ type: 'error', text: 'Please enter your email address.' });
+      return;
+    }
+    if (!agreedToTerms) {
+      setNewsletterFeedback({ type: 'error', text: 'Please agree to the terms & conditions.' });
+      return;
+    }
+
+    try {
+      setSubscribing(true);
+      setNewsletterFeedback(null);
+
+      const res = await fetch(API_ENDPOINTS.NEWSLETTER, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: trimmedEmail,
+          agreedToTerms,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Failed to subscribe. Please try again.');
+      }
+
+      setNewsletterFeedback({
+        type: 'success',
+        text: data.message || 'Thank you for subscribing to our newsletter!',
+      });
+      setNewsletterEmail('');
+    } catch (err) {
+      setNewsletterFeedback({
+        type: 'error',
+        text: err.message || 'Unable to subscribe right now.',
+      });
+    } finally {
+      setSubscribing(false);
+    }
+  };
+
   return (
     <footer className="uf" aria-label="Site Footer">
       <div className="uf-wrap">
@@ -264,7 +317,7 @@ const Footer = () => {
               </h5>
               <form
                 className="uf-news-form"
-                onSubmit={(e) => e.preventDefault()}
+                onSubmit={handleNewsletterSubmit}
                 aria-label="Newsletter Subscription Form"
               >
                 <input
@@ -272,22 +325,41 @@ const Footer = () => {
                   placeholder="Your email address"
                   className="uf-news-input"
                   aria-label="Email address for newsletter"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  disabled={subscribing}
                   required
                 />
                 <button
                   type="submit"
                   className="uf-news-btn"
                   aria-label="Subscribe to newsletter"
+                  disabled={subscribing}
                 >
-                  Sign Up <FaArrowRight aria-hidden="true" />
+                  {subscribing ? 'Saving...' : 'Sign Up'} <FaArrowRight aria-hidden="true" />
                 </button>
               </form>
               <div className="uf-news-terms">
-                <input type="checkbox" id="uf-terms-checkbox" required />
+                <input
+                  type="checkbox"
+                  id="uf-terms-checkbox"
+                  checked={agreedToTerms}
+                  onChange={(e) => setAgreedToTerms(e.target.checked)}
+                />
                 <label htmlFor="uf-terms-checkbox">
                   I agree to the terms &amp; conditions
                 </label>
               </div>
+              {newsletterFeedback && (
+                <p
+                  className={`uf-news-msg ${
+                    newsletterFeedback.type === 'success' ? 'is-success' : 'is-error'
+                  }`}
+                  role="status"
+                >
+                  {newsletterFeedback.text}
+                </p>
+              )}
             </div>
           </div>
         </div>
