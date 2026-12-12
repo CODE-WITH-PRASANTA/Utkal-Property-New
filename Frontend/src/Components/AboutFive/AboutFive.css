@@ -1,24 +1,26 @@
-
 /* ============================================
-   ABOUT FIVE - LUXURY BLACK & GOLD DESIGN
-   Premium Real Estate Features Section
+   ABOUT FIVE - WHY CHOOSE UTKAL PROPERTY
+   Forest Green + Gold + Ivory
+   (smooth hover + smooth entrance version)
 ============================================ */
 
 .about-five {
-  --deep-black: #111111;
-  --soft-black: #1C1C1C;
+  --deep-green: #0A3321;
   --forest-green: #0F4A2F;
   --premium-gold: #C8A24A;
-  --soft-mint: #F4F7F5;
+  --gold-dark: #B8932B;
   --white: #FFFFFF;
-  --muted-grey: #666666;
+  --muted-grey: #56665D;
   --warm-cream: #F8F2E4;
-  --border-color: #EAE7DF;
+  --border-color: #E6ECE8;
+  --ease: cubic-bezier(0.22, 0.8, 0.3, 1);
 
   width: 100%;
   position: relative;
-  padding: 100px 30px 85px;
-  background: var(--white);
+  padding: 100px 30px 90px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(200, 162, 74, 0.09), transparent 45%),
+    var(--white);
   overflow: hidden;
   isolation: isolate;
   box-sizing: border-box;
@@ -40,31 +42,22 @@
   border-radius: 50%;
   pointer-events: none;
   z-index: -1;
-  filter: blur(2px);
 }
 
 .about-five__ambient--one {
-  width: 350px;
-  height: 350px;
+  width: 380px;
+  height: 380px;
   top: -190px;
   left: -150px;
-  background: radial-gradient(
-    circle,
-    rgba(200, 162, 74, 0.09),
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(200, 162, 74, 0.12), transparent 70%);
 }
 
 .about-five__ambient--two {
-  width: 400px;
-  height: 400px;
+  width: 420px;
+  height: 420px;
   right: -200px;
   bottom: -200px;
-  background: radial-gradient(
-    circle,
-    rgba(15, 74, 47, 0.045),
-    transparent 70%
-  );
+  background: radial-gradient(circle, rgba(15, 74, 47, 0.08), transparent 70%);
 }
 
 /* ============================================
@@ -73,7 +66,7 @@
 
 .about-five__container {
   width: 100%;
-  max-width: 1190px;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
@@ -82,24 +75,15 @@
 ============================================ */
 
 .about-five__heading {
-  max-width: 730px;
-  margin: 0 auto 65px;
+  max-width: 800px;
+  margin: 0 auto 66px;
   text-align: center;
-
   opacity: 0;
-  transform: translateY(30px);
-
-  transition:
-    opacity 0.8s ease,
-    transform 0.8s ease;
 }
 
 .about-five--visible .about-five__heading {
-  opacity: 1;
-  transform: translateY(0);
+  animation: aboutFiveRise 0.9s var(--ease) both;
 }
-
-/* EYEBROW */
 
 .about-five__eyebrow {
   display: flex;
@@ -108,67 +92,59 @@
   gap: 13px;
   margin-bottom: 18px;
 
-  color: var(--premium-gold);
-  font-size: 11px;
+  color: var(--gold-dark);
+  font-size: 12px;
   font-weight: 750;
-  letter-spacing: 3px;
+  letter-spacing: 3.2px;
 }
 
 .about-five__eyebrow-line {
-  width: 28px;
+  width: 30px;
   height: 1px;
   background: var(--premium-gold);
 }
 
-/* MAIN TITLE */
-
 .about-five__heading h2 {
   margin: 0;
-  color: var(--deep-black);
+  color: var(--deep-green);
 
-  font-size: clamp(32px, 4vw, 48px);
+  font-size: clamp(30px, 3.6vw, 46px);
   font-weight: 750;
   line-height: 1.2;
-  letter-spacing: -1.5px;
+  letter-spacing: -1.3px;
 }
 
 .about-five__heading h2 span {
-  position: relative;
-  color: var(--deep-black);
-  white-space: nowrap;
+  color: var(--premium-gold);
 }
-
-/* DESCRIPTION */
 
 .about-five__heading p {
-  max-width: 570px;
-  margin: 19px auto 0;
+  max-width: 650px;
+  margin: 20px auto 0;
 
   color: var(--muted-grey);
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 400;
-  line-height: 1.9;
+  line-height: 1.85;
 }
-
-/* HEADING DECORATION */
 
 .about-five__heading-decoration {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 24px;
+  margin-top: 26px;
 }
 
 .about-five__heading-decoration span {
-  width: 38px;
+  width: 42px;
   height: 1px;
   background: var(--premium-gold);
 }
 
 .about-five__heading-decoration i {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
   background: var(--premium-gold);
   transform: rotate(45deg);
 }
@@ -180,54 +156,71 @@
 .about-five__grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 25px;
+  gap: 28px;
   align-items: stretch;
 }
 
 /* ============================================
-   FEATURE CARDS
+   ITEM WRAPPER
+   (handles entrance only - keeps hover area still)
+============================================ */
+
+.about-five__item {
+  min-width: 0;
+  display: flex;
+  opacity: 0;
+}
+
+.about-five--visible .about-five__item {
+  animation: aboutFiveCardIn 0.95s var(--ease) both;
+  animation-delay: calc(var(--card-index) * 140ms + 200ms);
+}
+
+/* ============================================
+   FEATURE CARD
 ============================================ */
 
 .about-five__card {
   position: relative;
   isolation: isolate;
 
-  min-width: 0;
-  min-height: 345px;
+  width: 100%;
+  min-height: 395px;
 
-  padding: 27px 27px 25px;
+  display: flex;
+  flex-direction: column;
+
+  padding: 28px 30px;
   overflow: hidden;
   text-align: center;
 
   background: var(--white);
   border: 1px solid var(--border-color);
-  border-radius: 15px;
+  border-radius: 20px;
 
   box-shadow:
-    0 8px 28px rgba(0, 0, 0, 0.045),
-    0 2px 6px rgba(0, 0, 0, 0.025);
+    0 10px 30px rgba(10, 51, 33, 0.06),
+    0 2px 6px rgba(10, 51, 33, 0.03);
 
-  opacity: 0;
-  transform: translateY(45px);
-
+  will-change: transform;
   transition:
-    opacity 0.8s ease,
-    transform 0.8s cubic-bezier(0.2, 0.75, 0.3, 1),
-    border-color 0.35s ease,
-    box-shadow 0.35s ease;
-
-  transition-delay: calc(var(--card-index) * 150ms);
+    transform 0.55s var(--ease),
+    border-color 0.45s var(--ease),
+    box-shadow 0.55s var(--ease);
 }
 
-/* SCROLL ENTRANCE */
-
-.about-five--visible .about-five__card {
-  opacity: 1;
-  transform: translateY(0);
+/* soft cream hover layer (fades smoothly) */
+.about-five__card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FBF7EA 100%);
+  opacity: 0;
+  transition: opacity 0.55s var(--ease);
 }
 
-/* TOP GOLD LINE */
-
+/* top gold line */
 .about-five__card::before {
   content: "";
   position: absolute;
@@ -235,29 +228,14 @@
   left: 50%;
 
   width: 0;
-  height: 3px;
+  height: 4px;
 
-  background: var(--premium-gold);
+  background: linear-gradient(90deg, #C8A24A, #E2C477, #C8A24A);
+  border-radius: 0 0 4px 4px;
   transform: translateX(-50%);
 
-  transition: width 0.45s ease;
+  transition: width 0.6s var(--ease);
   z-index: 2;
-}
-
-.about-five__card:hover::before {
-  width: 75%;
-}
-
-/* CARD HOVER */
-
-.about-five__card:hover {
-  transform: translateY(-10px);
-
-  border-color: var(--premium-gold);
-
-  box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.09),
-    0 5px 15px rgba(200, 162, 74, 0.08);
 }
 
 /* ============================================
@@ -274,28 +252,21 @@
 }
 
 .about-five__number {
-  color: var(--premium-gold);
-  font-size: 12px;
+  color: var(--gold-dark);
+  font-size: 13px;
   font-weight: 800;
   letter-spacing: 2px;
 }
 
-/* TOP CORNER DETAIL */
-
 .about-five__corner {
-  width: 27px;
-  height: 27px;
+  width: 28px;
+  height: 28px;
 
-  border-top: 1px solid rgba(200, 162, 74, 0.75);
-  border-right: 1px solid rgba(200, 162, 74, 0.75);
+  border-top: 1.5px solid rgba(200, 162, 74, 0.8);
+  border-right: 1.5px solid rgba(200, 162, 74, 0.8);
+  border-radius: 0 8px 0 0;
 
-  border-radius: 0 7px 0 0;
-
-  transition: transform 0.35s ease;
-}
-
-.about-five__card:hover .about-five__corner {
-  transform: translate(3px, -3px);
+  transition: transform 0.5s var(--ease);
 }
 
 /* ============================================
@@ -309,77 +280,71 @@
   justify-content: center;
   align-items: center;
 
-  width: 94px;
-  height: 94px;
+  width: 106px;
+  height: 106px;
 
-  margin: 20px auto;
+  margin: 22px auto 24px;
 }
-
-/* GOLD ICON BACKGROUND */
 
 .about-five__icon-circle {
   position: absolute;
 
-  width: 70px;
-  height: 70px;
+  width: 78px;
+  height: 78px;
 
-  left: 6px;
-  bottom: 4px;
+  left: 7px;
+  bottom: 5px;
 
   border-radius: 50%;
   background: var(--warm-cream);
 
   transition:
-    transform 0.5s ease,
-    background 0.5s ease;
+    transform 0.6s var(--ease),
+    background-color 0.5s var(--ease);
 }
-
-/* ICON BOX */
 
 .about-five__icon {
   position: relative;
   z-index: 1;
+  isolation: isolate;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 68px;
-  height: 68px;
+  width: 76px;
+  height: 76px;
 
   color: var(--forest-green);
   background: var(--white);
 
   border: 1.5px solid var(--forest-green);
-  border-radius: 18px;
+  border-radius: 20px;
 
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 8px 20px rgba(10, 51, 33, 0.1);
 
   transition:
-    color 0.4s ease,
-    background 0.4s ease,
-    border-radius 0.4s ease,
-    transform 0.4s ease;
+    color 0.5s var(--ease),
+    transform 0.55s var(--ease),
+    border-color 0.5s var(--ease),
+    box-shadow 0.55s var(--ease);
+}
+
+/* green fill layer (fades smoothly) */
+.about-five__icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: linear-gradient(135deg, #14573A 0%, #0A3321 100%);
+  opacity: 0;
+  transition: opacity 0.5s var(--ease);
 }
 
 .about-five__icon svg {
-  width: 36px;
-  height: 36px;
-}
-
-/* ICON HOVER */
-
-.about-five__card:hover .about-five__icon-circle {
-  background: rgba(200, 162, 74, 0.3);
-  transform: scale(1.2);
-}
-
-.about-five__card:hover .about-five__icon {
-  color: var(--white);
-  background: var(--forest-green);
-
-  border-radius: 50%;
-  transform: translateY(-4px) rotate(-5deg);
+  width: 40px;
+  height: 40px;
 }
 
 /* ============================================
@@ -390,31 +355,27 @@
   position: relative;
   z-index: 1;
 
-  margin: 10px 0 13px;
+  margin: 4px 0 14px;
 
-  color: var(--deep-black);
-  font-size: 19px;
+  color: var(--deep-green);
+  font-size: 22px;
   font-weight: 750;
-  line-height: 1.4;
-
-  transition: color 0.3s ease;
-}
-
-.about-five__card:hover h3 {
-  color: var(--deep-black);
+  line-height: 1.35;
+  letter-spacing: -0.3px;
 }
 
 .about-five__card > p {
   position: relative;
   z-index: 1;
 
-  max-width: 310px;
+  flex: 1;
+  max-width: 330px;
   margin: 0 auto;
 
   color: var(--muted-grey);
-  font-size: 13.5px;
+  font-size: 15.5px;
   font-weight: 400;
-  line-height: 1.9;
+  line-height: 1.8;
 }
 
 /* ============================================
@@ -430,26 +391,26 @@
   position: relative;
   z-index: 1;
 
-  margin-top: 25px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px dashed rgba(200, 162, 74, 0.55);
 }
 
 .about-five__gold-line {
-  width: 22px;
+  flex-shrink: 0;
+  width: 16px;
   height: 1px;
   background: var(--premium-gold);
 
-  transition: width 0.3s ease;
-}
-
-.about-five__card:hover .about-five__gold-line {
-  width: 36px;
+  transition: width 0.5s var(--ease);
 }
 
 .about-five__card-label {
-  color: var(--premium-gold);
-  font-size: 9px;
+  color: var(--gold-dark);
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1.8px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
 }
 
 /* ============================================
@@ -459,26 +420,76 @@
 .about-five__watermark {
   position: absolute;
 
-  right: 8px;
-  bottom: -24px;
+  right: 10px;
+  bottom: -26px;
   z-index: -1;
 
-  color: rgba(17, 17, 17, 0.035);
+  color: rgba(10, 51, 33, 0.04);
 
-  font-size: 115px;
+  font-size: 125px;
   font-weight: 800;
   line-height: 1;
 
   pointer-events: none;
 
   transition:
-    color 0.4s ease,
-    transform 0.4s ease;
+    color 0.55s var(--ease),
+    transform 0.55s var(--ease);
 }
 
-.about-five__card:hover .about-five__watermark {
-  color: rgba(200, 162, 74, 0.10);
-  transform: translateY(-5px);
+/* ============================================
+   HOVER EFFECTS
+   (only on devices with a real mouse)
+============================================ */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .about-five__item:hover .about-five__card {
+    transform: translateY(-8px);
+
+    border-color: var(--premium-gold);
+
+    box-shadow:
+      0 24px 50px rgba(10, 51, 33, 0.13),
+      0 6px 16px rgba(200, 162, 74, 0.14);
+  }
+
+  .about-five__item:hover .about-five__card::after {
+    opacity: 1;
+  }
+
+  .about-five__item:hover .about-five__card::before {
+    width: 80%;
+  }
+
+  .about-five__item:hover .about-five__corner {
+    transform: translate(3px, -3px);
+  }
+
+  .about-five__item:hover .about-five__icon-circle {
+    background-color: rgba(200, 162, 74, 0.35);
+    transform: scale(1.15);
+  }
+
+  .about-five__item:hover .about-five__icon {
+    color: #E2C477;
+    border-color: #C8A24A;
+    transform: translateY(-4px) scale(1.05);
+    box-shadow: 0 14px 28px rgba(10, 51, 33, 0.28);
+  }
+
+  .about-five__item:hover .about-five__icon::before {
+    opacity: 1;
+  }
+
+  .about-five__item:hover .about-five__gold-line {
+    width: 28px;
+  }
+
+  .about-five__item:hover .about-five__watermark {
+    color: rgba(200, 162, 74, 0.14);
+    transform: translateY(-5px);
+  }
 }
 
 /* ============================================
@@ -491,130 +502,199 @@
   align-items: center;
   gap: 16px;
 
-  margin-top: 45px;
+  margin-top: 52px;
 
-  color: #777777;
-  font-size: 10px;
+  color: #6A7A71;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 2.5px;
+  letter-spacing: 2.6px;
   text-align: center;
 
   opacity: 0;
-  transform: translateY(15px);
-
-  transition: all 0.8s ease 0.5s;
 }
 
 .about-five--visible .about-five__footer {
-  opacity: 1;
-  transform: translateY(0);
+  animation: aboutFiveRise 0.9s var(--ease) 0.9s both;
 }
 
 .about-five__footer-line {
-  width: 55px;
+  width: 60px;
   height: 1px;
-  background: rgba(200, 162, 74, 0.65);
+  background: rgba(200, 162, 74, 0.7);
 }
 
 /* ============================================
-   TABLET RESPONSIVE
+   ANIMATIONS
 ============================================ */
 
-@media (max-width: 950px) {
+@keyframes aboutFiveRise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes aboutFiveCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(50px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================
+   LARGE TABLET / iPAD
+============================================ */
+
+@media (max-width: 1100px) {
 
   .about-five {
-    padding: 80px 25px 70px;
+    padding: 85px 28px 80px;
   }
 
   .about-five__grid {
-    gap: 18px;
+    gap: 20px;
   }
 
   .about-five__card {
-    min-height: 365px;
-    padding: 23px 17px;
+    min-height: 385px;
+    padding: 26px 20px;
   }
 
   .about-five__card h3 {
-    font-size: 17px;
+    font-size: 19.5px;
   }
 
   .about-five__card > p {
-    font-size: 13px;
+    font-size: 14.5px;
+  }
+
+  .about-five__card-label {
+    font-size: 9px;
+    letter-spacing: 1px;
   }
 }
 
 /* ============================================
-   MOBILE RESPONSIVE
+   TABLET - STACKED
 ============================================ */
 
-@media (max-width: 680px) {
+@media (max-width: 860px) {
 
   .about-five {
-    padding: 65px 18px 55px;
+    padding: 70px 24px;
   }
 
   .about-five__heading {
-    margin-bottom: 40px;
-  }
-
-  .about-five__heading h2 {
-    font-size: 32px;
-    letter-spacing: -0.8px;
-  }
-
-  .about-five__heading p {
-    font-size: 13px;
-    line-height: 1.8;
-    padding: 0 5px;
-  }
-
-  .about-five__eyebrow {
-    font-size: 9px;
-    letter-spacing: 2px;
-    gap: 8px;
-  }
-
-  .about-five__eyebrow-line {
-    width: 19px;
+    margin-bottom: 48px;
   }
 
   .about-five__grid {
     grid-template-columns: 1fr;
-    gap: 20px;
+    gap: 22px;
 
-    max-width: 430px;
+    max-width: 540px;
     margin: 0 auto;
   }
 
   .about-five__card {
-    min-height: auto;
-    padding: 25px 23px 27px;
-  }
-
-  .about-five__icon-wrap {
-    margin: 13px auto 18px;
-  }
-
-  .about-five__card h3 {
-    font-size: 19px;
+    min-height: 0;
+    padding: 26px 28px 28px;
   }
 
   .about-five__card > p {
-    max-width: 320px;
-    font-size: 13.5px;
+    flex: none;
+    max-width: 380px;
+    font-size: 15.5px;
+  }
+}
+
+/* ============================================
+   MOBILE
+============================================ */
+
+@media (max-width: 560px) {
+
+  .about-five {
+    padding: 58px 16px 56px;
+  }
+
+  .about-five__heading {
+    margin-bottom: 38px;
+  }
+
+  .about-five__heading h2 {
+    font-size: 28px;
+    letter-spacing: -0.7px;
+  }
+
+  .about-five__heading p {
+    font-size: 14.5px;
+    line-height: 1.75;
+    padding: 0 4px;
+  }
+
+  .about-five__eyebrow {
+    font-size: 10px;
+    letter-spacing: 2.2px;
+    gap: 8px;
+  }
+
+  .about-five__eyebrow-line {
+    width: 20px;
+  }
+
+  .about-five__card {
+    padding: 23px 22px 25px;
+    border-radius: 17px;
+  }
+
+  .about-five__icon-wrap {
+    width: 94px;
+    height: 94px;
+    margin: 14px auto 20px;
+  }
+
+  .about-five__icon-circle {
+    width: 70px;
+    height: 70px;
+  }
+
+  .about-five__icon {
+    width: 68px;
+    height: 68px;
+  }
+
+  .about-five__icon svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .about-five__card h3 {
+    font-size: 20px;
+  }
+
+  .about-five__card > p {
+    font-size: 14.5px;
   }
 
   .about-five__footer {
-    margin-top: 35px;
+    margin-top: 36px;
 
-    font-size: 8px;
-    letter-spacing: 1.5px;
-    gap: 9px;
+    font-size: 9px;
+    letter-spacing: 1.6px;
+    gap: 10px;
   }
 
   .about-five__footer-line {
-    width: 23px;
+    width: 24px;
   }
 }
 
@@ -625,20 +705,20 @@
 @media (max-width: 380px) {
 
   .about-five {
-    padding-left: 13px;
-    padding-right: 13px;
+    padding-left: 12px;
+    padding-right: 12px;
   }
 
   .about-five__heading h2 {
-    font-size: 28px;
+    font-size: 25px;
   }
 
   .about-five__card {
-    padding: 22px 17px;
+    padding: 21px 17px 23px;
   }
 
   .about-five__card h3 {
-    font-size: 17px;
+    font-size: 18px;
   }
 }
 
@@ -651,15 +731,14 @@
   .about-five *,
   .about-five *::before,
   .about-five *::after {
-    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
-    transition-delay: 0ms !important;
   }
 
   .about-five__heading,
-  .about-five__card,
+  .about-five__item,
   .about-five__footer {
     opacity: 1;
-    transform: none;
   }
 }

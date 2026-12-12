@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "./HomeOne.css";
 import heroimg from "../../assets/hero.webp";
 
@@ -207,8 +208,17 @@ const HomeOne = ({
   onSchedule,
   onBook,
 }) => {
+  const navigate = useNavigate();
   const visualRef = useRef(null);
   const [imgError, setImgError] = useState(false);
+
+  const handleExploreClick = () => {
+    if (onExplore) {
+      onExplore();
+    } else {
+      navigate("/properties");
+    }
+  };
 
   /* deterministic ambient light particles */
   const dots = useMemo(
@@ -300,7 +310,7 @@ const HomeOne = ({
             <button
               type="button"
               className="up-btn up-btn-gold"
-              onClick={onExplore}
+              onClick={handleExploreClick}
             >
               <span>Explore Properties</span>
             </button>

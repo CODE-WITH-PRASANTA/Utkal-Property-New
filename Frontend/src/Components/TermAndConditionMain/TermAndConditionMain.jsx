@@ -23,7 +23,7 @@ const TermAndConditionMain = () => {
             </div>
             <div className="TermAndConditionMain-headerText">
               <h1 className="TermAndConditionMain-title">Terms &amp; Conditions</h1>
-              <p className="TermAndConditionMain-date">Last Updated: April 26, 2024</p>
+              <p className="TermAndConditionMain-date">Last Updated: 1st Dec, 2026</p>
             </div>
           </div>
           <p className="TermAndConditionMain-intro">

@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './HomeFive.css';
 
-import perfectHome1 from '../../assets/perfect-home-1.jpg';
-import perfectHome2 from '../../assets/perfect-home-2.jpg';
-import perfectHome3 from '../../assets/perfect-home-3.jpg';
+import perfectHome1 from '../../assets/home-1.webp';
+import perfectHome2 from '../../assets/home-2.webp';
+import perfectHome3 from '../../assets/home-5.webp';
 
 /* ---------- Smooth count-up hook ---------- */
 const useCountUp = (end, start, duration = 2400) => {
@@ -141,6 +141,22 @@ const HomeFive = () => {
             <img src={perfectHome3} alt="Luxury modern property" />
           </div>
 
+          {/* FLOATING VERIFIED CHIP */}
+          <div className="home-five-chip">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M12 2L4 6V12C4 16.5 7.4 20.7 12 22C16.6 20.7 20 16.5 20 12V6L12 2Z" />
+              <path d="M8.5 12L11 14.5L15.5 9.5" />
+            </svg>
+            <span>Legally Verified Homes</span>
+          </div>
+
           {/* FLOATING STATISTICS CARD */}
           <div className="home-five-stat-card">
             <div className="home-five-stat-icon">
@@ -174,11 +190,11 @@ const HomeFive = () => {
         <div className="home-five-content">
 
           <div className="home-five-heading">
-            <h2>
-              How It Works
-              <br />
-              Find your next home
-            </h2>
+            <span className="home-five-eyebrow">How It Works</span>
+
+            <h2>Find your next home</h2>
+
+            <span className="home-five-divider" aria-hidden="true"></span>
 
             <p>Guided by Trust and Transparency</p>
           </div>
@@ -209,9 +225,29 @@ const HomeFive = () => {
                     </ol>
                   )}
                 </div>
+
+                <span className="home-five-feature-number">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
               </div>
             ))}
           </div>
+
+          {/* CTA */}
+          <a href="/properties" className="home-five-cta">
+            <span>Explore Properties</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M5 12H19" />
+              <path d="M13 6L19 12L13 18" />
+            </svg>
+          </a>
         </div>
 
       </div>
