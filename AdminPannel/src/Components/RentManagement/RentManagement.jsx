@@ -429,6 +429,7 @@ const RentManagement = () => {
     rent: doc.rent || 0,
     date: doc.availability || (doc.createdAt ? new Date(doc.createdAt).toISOString().slice(0, 10) : toISO(new Date())),
     status: doc.status || 'Request',
+    publishStatus: doc.publishStatus || 'Draft',
     location: doc.location || 'Bhubaneswar',
     tenant: doc.tenant || '',
     image: Array.isArray(doc.images) && doc.images.length > 0 ? getMediaUrl(doc.images[0]) : null,
@@ -528,6 +529,31 @@ const RentManagement = () => {
       setModal(null)
     } catch (err) {
       showToast(err.message || 'Failed to save rent property.', 'error')
+    }
+  }
+
+  const togglePublish = async (row) => {
+    const nextPublishStatus = row.publishStatus === 'Published' ? 'Draft' : 'Published'
+    try {
+      const res = await fetch(`${API_ENDPOINTS.SELL_RENT}/${row.id}/publish`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ publishStatus: nextPublishStatus }),
+      })
+      const json = await res.json()
+      if (!res.ok || !json?.success) {
+        throw new Error(json?.message || 'Failed to update publish status')
+      }
+      setRows((prev) =>
+        prev.map((r) => (r.id === row.id ? { ...r, publishStatus: nextPublishStatus } : r))
+      )
+      showToast(
+        nextPublishStatus === 'Published'
+          ? `"${row.title}" is now Published.`
+          : `"${row.title}" moved to Draft.`
+      )
+    } catch (err) {
+      showToast(err?.message || 'Unable to update publish status.', 'error')
     }
   }
 
@@ -766,13 +792,14 @@ const RentManagement = () => {
                 <th>Rent Amount</th>
                 <th>Available From</th>
                 <th>Status</th>
+                <th>Publish</th>
                 <th className="RentManagement-colActions">Actions</th>
               </tr>
             </thead>
             <tbody>
               {pageRows.length === 0 && (
                 <tr className="RentManagement-emptyRow">
-                  <td colSpan={9}>
+                  <td colSpan={10}>
                     <div className="RentManagement-empty">
                       <span><FiInbox /></span>
                       <h4>No rent properties found</h4>
@@ -812,6 +839,25 @@ const RentManagement = () => {
                   </td>
                   <td data-label="Status">
                     <span className={`RentManagement-status RentManagement-status--${STATUS_CLASS[r.status]}`}><i />{r.status}</span>
+                  </td>
+                  <td data-label="Publish">
+                    <button
+                      type="button"
+                      className={`RentManagement-pubToggle ${r.publishStatus === 'Published' ? 'is-active' : ''}`}
+                      onClick={() => togglePublish(r)}
+                      title={
+                        r.publishStatus === 'Published'
+                          ? 'Published (Click to Move to Draft)'
+                          : 'Draft (Click to Publish)'
+                      }
+                    >
+                      <span className="RentManagement-pubToggle-track">
+                        <span className="RentManagement-pubToggle-thumb" />
+                      </span>
+                      <span className="RentManagement-pubToggle-label">
+                        {r.publishStatus === 'Published' ? 'Published' : 'Draft'}
+                      </span>
+                    </button>
                   </td>
                   <td className="RentManagement-cellActions">
                     <div className="RentManagement-actions">

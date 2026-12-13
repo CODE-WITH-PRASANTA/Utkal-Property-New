@@ -36,6 +36,7 @@ const syncPublishedProperty = async (sellDoc) => {
     description: sellDoc.description || "",
     category: sellDoc.category || "Residential",
     propertyType: sellDoc.propertyType || "Apartment",
+    listingType: sellDoc.listingType === "rent" ? "rent" : "sale",
     status: "Active",
     isDraft: false,
     price: sellDoc.price || 0,
