@@ -18,6 +18,11 @@ const propertySchema = new mongoose.Schema(
       default: "Apartment",
       trim: true,
     },
+    listingType: {
+      type: String,
+      enum: ["sale", "rent"],
+      default: "sale",
+    },
     status: {
       type: String,
       enum: ["Active", "Inactive", "Pending", "Draft", "Under Construction", "Sold", "Ready to Move", "Upcoming"],

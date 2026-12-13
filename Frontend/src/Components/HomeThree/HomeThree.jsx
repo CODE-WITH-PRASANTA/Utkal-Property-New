@@ -51,13 +51,11 @@ const CountUp = ({ end, duration = 2000, delay = 0, start, resetKey }) => {
 // ================= FILTERS =================
 const filters = [
   { label: "All Properties", type: null },
-  { label: "For Buy", type: "buy" },
   { label: "For Sale", type: "sale" },
   { label: "For Rent", type: "rent" },
 ];
 
 const STATUS_LABEL = {
-  buy: "FOR BUY",
   sale: "FOR SALE",
   rent: "FOR RENT",
 };
@@ -65,15 +63,20 @@ const STATUS_LABEL = {
 // Fallback image helper
 const fallbackImages = [featured1, featured2, featured3, featured4, featured5, featured6];
 
-// Helper to categorize real properties into buy/sale/rent
-const detectPropertyType = (p, index) => {
+// Helper to categorize real properties into sale/rent from actual DB fields
+const detectPropertyType = (p) => {
+  const lt = String(p.listingType || "").toLowerCase();
   const s = String(p.status || "").toLowerCase();
   const c = String(p.category || "").toLowerCase();
-  if (s.includes("rent") || c.includes("rent")) return "rent";
-  if (s.includes("buy") || c.includes("buy")) return "buy";
-  if (s.includes("sale") || c.includes("sale")) return "sale";
-  // Alternating distribution for real properties without explicit rent flag
-  return index % 3 === 0 ? "rent" : index % 3 === 1 ? "sale" : "buy";
+  if (
+    lt === "rent" ||
+    s.includes("rent") ||
+    c.includes("rent") ||
+    (Number(p.rental) > 0 && !Number(p.price))
+  ) {
+    return "rent";
+  }
+  return "sale";
 };
 
 // ================= MAIN COMPONENT =================
@@ -121,14 +124,20 @@ const HomeThree = () => {
                   ? p.superArea
                   : parseInt(p.superArea, 10) || (2200 + idx * 300);
 
+              const propType = detectType(p);
+              const displayPrice =
+                propType === "rent"
+                  ? Number(p.rental) || Number(p.price) || 0
+                  : Number(p.price) || 0;
+
               return {
                 id: p._id,
                 slug: p.slug || p._id,
                 title: p.title,
-                type: detectType(p, idx),
+                type: propType,
                 featured: true,
                 image: imageSrc,
-                price: Number(p.price) || 8500000,
+                price: displayPrice,
                 location: p.location || "Bhubaneswar, Odisha",
                 beds,
                 baths,
@@ -152,8 +161,8 @@ const HomeThree = () => {
     };
   }, []);
 
-  function detectType(p, idx) {
-    return detectPropertyType(p, idx);
+  function detectType(p) {
+    return detectPropertyType(p);
   }
 
   // after the first load (any filter click) everything runs faster
@@ -311,6 +320,7 @@ const HomeThree = () => {
                         start={inView}
                         resetKey={animationKey}
                       />
+                      {property.type === "rent" && <small style={{ fontSize: "0.72em", fontWeight: 500 }}>/mo</small>}
                     </span>
 
                     <div className="ht3-features">
