@@ -9,9 +9,11 @@ import "./Contact.css";
 const SITE_NAME = "Utkal Property";
 const SITE_TAGLINE = "A unit of Legwork Services Pvt Ltd";
 
+const ADDRESS_TITLE = "Utkal Property";
 const ADDRESS_LINES = [
-  "Utkal Property, Plot No 55, Lane - 2, Road - 2",
-  "Baramunda, Jagannath Vihar, Bhubaneswar - 751003",
+  "Plot No 55, Lane - 2, Road - 2",
+  "Baramunda, Jagannath Vihar",
+  "Bhubaneswar - 751003",
 ];
 
 const MAP_QUERY =
@@ -26,6 +28,7 @@ const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
 const PHONE_DISPLAY = "+91 7077600666";
 const PHONE_TEL = "+917077600666";
 const ADVISOR_NAME = "Krushna Chandra Panda";
+const ADVISOR_ROLE = "Property Advisor";
 const ADVISOR_PHONE_DISPLAY = "+91 8338905897";
 const ADVISOR_PHONE_TEL = "+918338905897";
 const EMAIL = "project@utkalproperty.com";
@@ -35,27 +38,19 @@ const INFO = [
   {
     key: "address",
     title: "Our Address",
-    lines: ADDRESS_LINES,
     action: "See on Map",
     href: MAP_LINK,
     external: true,
-    clickableText: true,
   },
   {
     key: "phone",
     title: "Contact Info",
-    lines: [
-      PHONE_DISPLAY,
-      `Property Advisor: ${ADVISOR_NAME}`,
-      ADVISOR_PHONE_DISPLAY,
-    ],
     action: "Give us a call",
     href: `tel:${PHONE_TEL}`,
   },
   {
     key: "email",
     title: "Email Support",
-    lines: [EMAIL],
     action: "Send an email",
     href: `mailto:${EMAIL}`,
   },
@@ -121,6 +116,12 @@ const Icon = ({ name, size = 20 }) => {
     ),
     arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
     check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+    directions: (
+      <>
+        <path d="M12 3 21 12 12 21 3 12Z" />
+        <path d="M8 12h7M12 8l4 4-4 4" />
+      </>
+    ),
   };
 
   return (
@@ -182,6 +183,54 @@ function Field({ label, icon, as: Tag = "input", ...props }) {
       <Tag {...props} placeholder=" " />
       <span className="Contact-fieldLabel">{label}</span>
     </label>
+  );
+}
+
+/* Body content of each info card */
+function CardBody({ type }) {
+  if (type === "address") {
+    return (
+      <div className="Contact-cardBody">
+        <p className="Contact-cardName">{ADDRESS_TITLE}</p>
+        <span className="Contact-cardDivider" />
+        {ADDRESS_LINES.map((line) => (
+          <p className="Contact-cardLine" key={line}>
+            {line}
+          </p>
+        ))}
+      </div>
+    );
+  }
+
+  if (type === "phone") {
+    return (
+      <div className="Contact-cardBody">
+        <a className="Contact-cardNumber" href={`tel:${PHONE_TEL}`}>
+          {PHONE_DISPLAY}
+        </a>
+        <span className="Contact-cardDivider" />
+        <span className="Contact-cardRole">{ADVISOR_ROLE}</span>
+        <p className="Contact-cardName Contact-cardName--small">
+          {ADVISOR_NAME}
+        </p>
+        <a className="Contact-cardNumber" href={`tel:${ADVISOR_PHONE_TEL}`}>
+          {ADVISOR_PHONE_DISPLAY}
+        </a>
+      </div>
+    );
+  }
+
+  return (
+    <div className="Contact-cardBody">
+      <span className="Contact-cardRole">Write to us</span>
+      <a className="Contact-cardEmail" href={`mailto:${EMAIL}`}>
+        {EMAIL}
+      </a>
+      <span className="Contact-cardDivider" />
+      <p className="Contact-cardLine">
+        We reply to every enquiry as soon as possible.
+      </p>
+    </div>
   );
 }
 
@@ -324,45 +373,34 @@ const Contact = () => {
       {/* ---------- INFO CARDS ---------- */}
       <div className="Contact-cards" ref={cardsRef}>
         {INFO.map((item, i) => (
-          <article
+          <div
             key={item.key}
-            className={`Contact-card ${cardsShown ? "is-in" : ""}`}
+            className={`Contact-cardWrap ${cardsShown ? "is-in" : ""}`}
             style={{ "--i": i }}
           >
-            <div className="Contact-cardIcon">
-              <Icon name={item.key} size={40} />
-            </div>
+            <article className="Contact-card">
+              <div className="Contact-cardIcon">
+                <Icon name={item.key} size={38} />
+              </div>
 
-            <h3>{item.title}</h3>
+              <h3>{item.title}</h3>
 
-            <div className="Contact-cardText">
-              {item.clickableText ? (
+              <CardBody type={item.key} />
+
+              <div className="Contact-cardFoot">
                 <a
+                  className="Contact-cardLink"
                   href={item.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ color: "inherit", textDecoration: "none" }}
-                  title="Open Legwork Services Pvt.Ltd in Google Maps"
+                  {...(item.external
+                    ? { target: "_blank", rel: "noreferrer" }
+                    : {})}
                 >
-                  {item.lines.map((line) => (
-                    <p key={line}>{line}</p>
-                  ))}
+                  <span>{item.action}</span>
+                  <Icon name="arrow" size={17} />
                 </a>
-              ) : (
-                item.lines.map((line) => <p key={line}>{line}</p>)
-              )}
-            </div>
-
-            <a
-              className="Contact-cardLink"
-              href={item.href}
-              {...(item.external
-                ? { target: "_blank", rel: "noreferrer" }
-                : {})}
-            >
-              {item.action}
-            </a>
-          </article>
+              </div>
+            </article>
+          </div>
         ))}
       </div>
 
@@ -399,34 +437,70 @@ const Contact = () => {
           </ul>
 
           <div className="Contact-reach">
-            <a href={MAP_LINK} target="_blank" rel="noreferrer">
+            <a
+              className="Contact-reachItem"
+              href={MAP_LINK}
+              target="_blank"
+              rel="noreferrer"
+            >
               <span className="Contact-reachIcon">
-                <Icon name="address" size={17} />
+                <Icon name="address" size={18} />
               </span>
-              <span>
-                Plot No 55, Lane - 2, Road - 2, Baramunda, Jagannath Vihar,
-                Bhubaneswar - 751003
+              <span className="Contact-reachBody">
+                <small>Visit Us</small>
+                <strong>Plot No 55, Lane - 2, Road - 2</strong>
+                <span>Baramunda, Jagannath Vihar, Bhubaneswar - 751003</span>
               </span>
             </a>
-            <a href={`tel:${PHONE_TEL}`}>
+
+            <a className="Contact-reachItem" href={`tel:${PHONE_TEL}`}>
               <span className="Contact-reachIcon">
-                <Icon name="phone" size={17} />
+                <Icon name="phone" size={18} />
               </span>
-              <span>{PHONE_DISPLAY}</span>
-            </a>
-            <a href={`tel:${ADVISOR_PHONE_TEL}`}>
-              <span className="Contact-reachIcon">
-                <Icon name="user" size={17} />
-              </span>
-              <span>
-                {ADVISOR_NAME} (Property Advisor) — {ADVISOR_PHONE_DISPLAY}
+              <span className="Contact-reachBody">
+                <small>Call Us</small>
+                <strong className="is-nowrap">{PHONE_DISPLAY}</strong>
               </span>
             </a>
-            <a href={`mailto:${EMAIL}`}>
+
+            <a className="Contact-reachItem" href={`tel:${ADVISOR_PHONE_TEL}`}>
               <span className="Contact-reachIcon">
-                <Icon name="email" size={17} />
+                <Icon name="user" size={18} />
               </span>
-              <span>{EMAIL}</span>
+              <span className="Contact-reachBody">
+                <small>{ADVISOR_ROLE}</small>
+                <strong className="is-nowrap">{ADVISOR_NAME}</strong>
+                <span className="is-nowrap">{ADVISOR_PHONE_DISPLAY}</span>
+              </span>
+            </a>
+
+            <a className="Contact-reachItem" href={`mailto:${EMAIL}`}>
+              <span className="Contact-reachIcon">
+                <Icon name="email" size={18} />
+              </span>
+              <span className="Contact-reachBody">
+                <small>Email Us</small>
+                <strong className="is-nowrap">{EMAIL}</strong>
+              </span>
+            </a>
+          </div>
+
+          <div className="Contact-actions">
+            <a
+              className="Contact-action Contact-action--gold"
+              href={`tel:${PHONE_TEL}`}
+            >
+              <Icon name="phone" size={18} />
+              <span>Call {PHONE_DISPLAY}</span>
+            </a>
+            <a
+              className="Contact-action Contact-action--ghost"
+              href={MAP_LINK}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Icon name="directions" size={18} />
+              <span>Get Directions</span>
             </a>
           </div>
         </aside>

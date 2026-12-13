@@ -259,7 +259,7 @@ const Footer = () => {
             <h4 className="uf-title">Contact Seller</h4>
 
             <a
-              href="tel:+918338908897"
+              href="tel:+918338905897"
               className="uf-agent"
               aria-label="Call Krushna Chandra Panda"
             >
@@ -277,7 +277,7 @@ const Footer = () => {
                 <small>Property Advisor</small>
                 <strong>Krushna Chandra Panda</strong>
                 <em>
-                  <FiPhone size={14} aria-hidden="true" /> +91 83389 08897
+                  <FiPhone size={14} aria-hidden="true" /> +91 83389 05897
                 </em>
               </span>
             </a>

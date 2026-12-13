@@ -1,42 +1,49 @@
-
 import React, { useEffect, useRef } from "react";
 import "./AboutFive.css";
 
 const features = [
   {
     number: "01",
-    title: "Wide Range of Properties",
+    title: "Prime Property Locations",
     description:
-      "Discover exceptional properties tailored to your lifestyle. From elegant apartments to premium family homes, find a place that feels like yours.",
+      "Explore residential opportunities in selected locations across Bhubaneswar.",
+    tag: "Residential Projects in Bhubaneswar",
     icon: (
       <>
-        <path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" />
-        <path d="M9 11h.01M15 11h.01" />
-        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M12 21C12 21 19 14.8 19 9.5C19 5.6 15.9 3 12 3C8.1 3 5 5.6 5 9.5C5 14.8 12 21 12 21Z" />
+        <circle cx="12" cy="9.5" r="2.7" />
       </>
     ),
   },
   {
     number: "02",
-    title: "Buy or Rent Homes",
+    title: "Modern Living Spaces",
     description:
-      "Make your next move with confidence. Our dedicated property experts help you explore, buy or rent the perfect home with complete peace of mind.",
+      "Discover apartments designed around comfort, convenience, and contemporary lifestyles.",
+    tag: "Luxury Apartments in Bhubaneswar",
     icon: (
       <>
-        <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" />
-        <path d="M8 21v-7h8v7" />
+        <rect x="5" y="3" width="10" height="18" rx="1" />
+        <path d="M15 9H19V21H15" />
+        <path d="M8.5 7H11.5" />
+        <path d="M8.5 11H11.5" />
+        <path d="M8.5 15H11.5" />
+        <path d="M3 21H21" />
       </>
     ),
   },
   {
     number: "03",
-    title: "Trusted by Thousands",
+    title: "Property Options for Every Need",
     description:
-      "Your trust is our greatest achievement. Experience transparent guidance, personalized support and reliable service at every step.",
+      "Explore different apartment configurations and commercial property options.",
+    tag: "2 BHK · 3 BHK · Commercial",
     icon: (
       <>
-        <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
-        <path d="m9 12 2 2 4-4" />
+        <rect x="3" y="3" width="7.5" height="7.5" rx="1.5" />
+        <rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" />
+        <rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" />
+        <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />
       </>
     ),
   },
@@ -65,7 +72,11 @@ const AboutFive = () => {
   }, []);
 
   return (
-    <section className="about-five" ref={sectionRef}>
+    <section
+      className="about-five"
+      ref={sectionRef}
+      aria-label="Why choose Utkal Property for your property search"
+    >
       <div className="about-five__ambient about-five__ambient--one"></div>
       <div className="about-five__ambient about-five__ambient--two"></div>
 
@@ -75,18 +86,18 @@ const AboutFive = () => {
         <div className="about-five__heading">
           <span className="about-five__eyebrow">
             <span className="about-five__eyebrow-line"></span>
-            THE DIFFERENCE WE MAKE
+            WHY UTKAL PROPERTY
             <span className="about-five__eyebrow-line"></span>
           </span>
 
           <h2>
-            Why You Should
-            <span> Work With Us</span>
+            Why Choose <span>Utkal Property</span> for Your Property Search?
           </h2>
 
           <p>
-            More than properties, we deliver trust, exceptional experiences
-            and the confidence to make your next move.
+            Choosing the right real estate partner matters. At Utkal Property,
+            we focus on understanding your needs and helping you explore
+            suitable properties with confidence.
           </p>
 
           <div className="about-five__heading-decoration">
@@ -99,53 +110,55 @@ const AboutFive = () => {
         {/* Feature Cards */}
         <div className="about-five__grid">
           {features.map((feature, index) => (
-            <article
-              className="about-five__card"
+            <div
+              className="about-five__item"
               key={feature.number}
               style={{ "--card-index": index }}
             >
-              <div className="about-five__card-top">
-                <span className="about-five__number">
+              <article className="about-five__card">
+                <div className="about-five__card-top">
+                  <span className="about-five__number">
+                    {feature.number}
+                  </span>
+
+                  <span className="about-five__corner"></span>
+                </div>
+
+                <div className="about-five__icon-wrap">
+                  <span className="about-five__icon-circle"></span>
+
+                  <div className="about-five__icon">
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.65"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      {feature.icon}
+                    </svg>
+                  </div>
+                </div>
+
+                <h3>{feature.title}</h3>
+
+                <p>{feature.description}</p>
+
+                <div className="about-five__card-bottom">
+                  <span className="about-five__gold-line"></span>
+                  <span className="about-five__card-label">
+                    {feature.tag}
+                  </span>
+                  <span className="about-five__gold-line"></span>
+                </div>
+
+                <span className="about-five__watermark">
                   {feature.number}
                 </span>
-
-                <span className="about-five__corner"></span>
-              </div>
-
-              <div className="about-five__icon-wrap">
-                <span className="about-five__icon-circle"></span>
-
-                <div className="about-five__icon">
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.65"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    {feature.icon}
-                  </svg>
-                </div>
-              </div>
-
-              <h3>{feature.title}</h3>
-
-              <p>{feature.description}</p>
-
-              <div className="about-five__card-bottom">
-                <span className="about-five__gold-line"></span>
-                <span className="about-five__card-label">
-                  WHY CHOOSE US
-                </span>
-                <span className="about-five__gold-line"></span>
-              </div>
-
-              <span className="about-five__watermark">
-                {feature.number}
-              </span>
-            </article>
+              </article>
+            </div>
           ))}
         </div>
 
