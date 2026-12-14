@@ -218,6 +218,15 @@ function PropertyCard({ item, index }) {
         </div>
 
         <div className="pl-card__badges">
+          <span
+            className="pl-badge"
+            style={{
+              background: item.listingType === "rent" ? "#0f766e" : "#1b8d44",
+              color: "#ffffff",
+            }}
+          >
+            {item.listingType === "rent" ? "FOR RENT" : "FOR SALE"}
+          </span>
           {item.status && <span className="pl-badge pl-badge--dark">{item.status}</span>}
           {item.featured && <span className="pl-badge pl-badge--gold">FEATURED</span>}
           {item.best && (
@@ -339,6 +348,7 @@ const Property = () => {
   const [loading, setLoading] = useState(true);
 
   const [query, setQuery] = useState("");
+  const [listingTypeFilter, setListingTypeFilter] = useState("all");
   const [filters, setFilters] = useState({});
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
@@ -427,18 +437,33 @@ const Property = () => {
           ? unitConfigsList.map((u) => (u.quantity ? `${u.type} (${u.quantity})` : u.type)).join(", ")
           : p.totalUnits || "";
 
+      const isRent =
+        p.listingType === "rent" ||
+        String(p.status || "").toLowerCase().includes("rent") ||
+        (Number(p.rental) > 0 && !Number(p.price));
+      const numericPrice = isRent
+        ? Number(p.rental) || Number(p.price) || 0
+        : Number(p.price) || 0;
+      const basePriceFormatted =
+        numericPrice > 0
+          ? `₹ ${Number(numericPrice).toLocaleString("en-IN")}`
+          : "Price on Request";
+      const rentOrSalePrice =
+        isRent && numericPrice > 0 ? `${basePriceFormatted}/mo` : basePriceFormatted;
+
       return {
         id: p._id,
         slug: p.slug || p._id,
         title: p.title,
+        listingType: isRent ? "rent" : "sale",
         status: p.status || "Active",
         category: p.category || "Residential",
         propertyType: p.propertyType || "Apartment",
         featured: Boolean(p.isFeatured),
         best: Boolean(p.isBestProperty),
         isNewProject: Boolean(p.isNewProject),
-        price: p.price || p.rental || 0,
-        formattedPrice: priceFormatted,
+        price: numericPrice,
+        formattedPrice: rentOrSalePrice,
         pricePerSqft,
         address: p.location ? p.location.trim() : "",
         beds,
@@ -533,6 +558,10 @@ const Property = () => {
   const filteredProperties = useMemo(() => {
     return formattedProperties
       .filter((p) => {
+        if (listingTypeFilter !== "all" && p.listingType !== listingTypeFilter) {
+          return false;
+        }
+
         if (query.trim()) {
           const q = query.toLowerCase();
           const matchTitle = p.title.toLowerCase().includes(q);
@@ -594,7 +623,7 @@ const Property = () => {
         if (sort === "Price: High to Low") return b.price - a.price;
         return b.createdAt - a.createdAt;
       });
-  }, [formattedProperties, query, filters, minPrice, maxPrice, minSqft, maxSqft, selectedAmenities, sort]);
+  }, [formattedProperties, query, listingTypeFilter, filters, minPrice, maxPrice, minSqft, maxSqft, selectedAmenities, sort]);
 
   return (
     <section className="pl">
@@ -602,6 +631,23 @@ const Property = () => {
         {/* ---------- sidebar ---------- */}
         <aside className="pl-side">
           <form className="pl-form" onSubmit={(e) => e.preventDefault()}>
+            <div className="pl-listingTypeFilter" role="group" aria-label="Listing type">
+              {[
+                { key: "all", label: "All" },
+                { key: "sale", label: "For Sale" },
+                { key: "rent", label: "For Rent" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  className={`pl-listingTypeBtn ${listingTypeFilter === tab.key ? "is-active" : ""}`}
+                  onClick={() => setListingTypeFilter(tab.key)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
             <label className="pl-search">
               <input
                 type="text"
@@ -720,6 +766,7 @@ const Property = () => {
               className="pl-submit"
               onClick={() => {
                 setQuery("");
+                setListingTypeFilter("all");
                 setFilters({});
                 setMinPrice("");
                 setMaxPrice("");
@@ -795,6 +842,7 @@ const Property = () => {
                   }}
                   onClick={() => {
                     setQuery("");
+                    setListingTypeFilter("all");
                     setFilters({});
                     setMinPrice("");
                     setMaxPrice("");

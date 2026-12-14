@@ -811,19 +811,37 @@
 
 .RentForm-confirmCheck {
   display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1.5px solid #d5e6db;
+  background: #f6fbf8;
   font-size: 14px;
-  color: #1e293b;
+  font-weight: 500;
+  color: #163022;
   cursor: pointer;
   line-height: 1.45;
+  transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.RentForm-confirmCheck:hover {
+  border-color: #1b8d44;
+  background: #effaf3;
+}
+
+.RentForm-confirmCheck:has(input:checked) {
+  border-color: #1b8d44;
+  background: #eaf7ef;
+  box-shadow: 0 4px 12px rgba(27, 141, 68, 0.08);
 }
 
 .RentForm-confirmCheck input {
-  width: 17px;
-  height: 17px;
-  margin-top: 2px;
+  width: 18px;
+  height: 18px;
+  margin: 0;
   accent-color: #1b8d44;
+  cursor: pointer;
   flex-shrink: 0;
 }
 
@@ -842,4 +860,121 @@
   .RentForm-nearbyRow {
     grid-template-columns: 1fr;
   }
+}
+
+/* ---------- Custom Theme-Colored Rent Dropdown ---------- */
+.RentDd {
+  position: relative;
+  width: 100%;
+}
+
+.RentDd-trigger {
+  width: 100%;
+  height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1.5px solid #dbe4de;
+  background: #ffffff;
+  color: #6b7280;
+  font-family: inherit;
+  font-size: 14.5px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.RentDd-trigger.has-val {
+  color: #111827;
+  font-weight: 500;
+}
+
+.RentDd.is-open .RentDd-trigger,
+.RentDd-trigger:focus-visible {
+  outline: none;
+  border-color: #1b8d44;
+  box-shadow: 0 0 0 3px rgba(27, 141, 68, 0.14);
+}
+
+.RentDd.is-error .RentDd-trigger {
+  border-color: #ef4444;
+}
+
+.RentDd-icon {
+  color: #1b8d44;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.RentDd-val {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.RentDd-chevron {
+  color: #1b8d44;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.RentDd.is-open .RentDd-chevron {
+  transform: rotate(180deg);
+}
+
+.RentDd-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #cce7d5;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(10, 51, 33, 0.14);
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.RentDd-opt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1f2937;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.RentDd-opt:hover {
+  background: #eaf6ee;
+  color: #14532d;
+}
+
+.RentDd-opt.is-active {
+  background: #1b8d44;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.RentDd-check {
+  font-size: 12px;
+  flex-shrink: 0;
 }

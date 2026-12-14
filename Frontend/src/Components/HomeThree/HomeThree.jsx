@@ -98,11 +98,11 @@ const HomeThree = () => {
     const fetchFeaturedProperties = async () => {
       try {
         setLoading(true);
-        const res = await fetch(`${API_ENDPOINTS.PROPERTIES}?isFeatured=true&limit=12`);
+        const res = await fetch(`${API_ENDPOINTS.PROPERTIES}?isDraft=false&limit=50`);
         const json = await res.json();
         if (isMounted && json && json.success && Array.isArray(json.data) && json.data.length > 0) {
           const featuredList = json.data
-            .filter((p) => p.isFeatured === true)
+            .filter((p) => p.isFeatured === true || detectType(p) === "rent")
             .map((p, idx) => {
               const imageSrc =
                 Array.isArray(p.images) && p.images.length > 0
@@ -135,7 +135,7 @@ const HomeThree = () => {
                 slug: p.slug || p._id,
                 title: p.title,
                 type: propType,
-                featured: true,
+                featured: Boolean(p.isFeatured),
                 image: imageSrc,
                 price: displayPrice,
                 location: p.location || "Bhubaneswar, Odisha",
@@ -172,9 +172,12 @@ const HomeThree = () => {
   // ---------- FILTERED LIST ----------
   const activeType = filters.find((f) => f.label === activeFilter)?.type;
 
-  const displayedProperties = activeType
-    ? properties.filter((property) => property.type === activeType)
-    : properties;
+  const displayedProperties =
+    activeType === "rent"
+      ? properties.filter((property) => property.type === "rent")
+      : activeType === "sale"
+        ? properties.filter((property) => property.featured && property.type === "sale")
+        : properties.filter((property) => property.featured || property.type === "rent");
 
   // ---------- SCROLL TRIGGER ----------
   useEffect(() => {

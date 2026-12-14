@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   FaHome,
   FaMapMarkerAlt,
@@ -19,6 +19,25 @@ import {
   FaRulerCombined,
   FaUsers,
   FaCheck,
+  FaChevronDown,
+  FaTint,
+  FaBolt,
+  FaSort,
+  FaParking,
+  FaSwimmingPool,
+  FaDumbbell,
+  FaShieldAlt,
+  FaChild,
+  FaTree,
+  FaSnowflake,
+  FaUtensils,
+  FaDoorClosed,
+  FaFire,
+  FaWifi,
+  FaPhoneSquareAlt,
+  FaArchway,
+  FaCar,
+  FaFireExtinguisher,
 } from 'react-icons/fa';
 import { API_ENDPOINTS } from '../../config/api';
 
@@ -62,26 +81,26 @@ const TENANT_TYPES = [
 const PET_POLICIES = ['Pets Allowed', 'Not Allowed', 'Discuss'];
 
 const RENT_AMENITIES = [
-  '24/7 Water Supply',
-  'Power Backup',
-  'Lift',
-  'Reserved Parking',
-  'Swimming Pool',
-  'Gymnasium',
-  'Security / CCTV',
-  'Gated Community',
-  "Children's Play Area",
-  'Garden',
-  'Clubhouse',
-  'Air Conditioning',
-  'Modular Kitchen',
-  'Wardrobe',
-  'Geyser',
-  'Wi-Fi',
-  'Intercom',
-  'Balcony',
-  'Visitor Parking',
-  'Fire Safety',
+  { k: '24/7 Water Supply', i: <FaTint /> },
+  { k: 'Power Backup', i: <FaBolt /> },
+  { k: 'Lift', i: <FaSort /> },
+  { k: 'Reserved Parking', i: <FaParking /> },
+  { k: 'Swimming Pool', i: <FaSwimmingPool /> },
+  { k: 'Gymnasium', i: <FaDumbbell /> },
+  { k: 'Security / CCTV', i: <FaShieldAlt /> },
+  { k: 'Gated Community', i: <FaBuilding /> },
+  { k: "Children's Play Area", i: <FaChild /> },
+  { k: 'Garden', i: <FaTree /> },
+  { k: 'Clubhouse', i: <FaCheckCircle /> },
+  { k: 'Air Conditioning', i: <FaSnowflake /> },
+  { k: 'Modular Kitchen', i: <FaUtensils /> },
+  { k: 'Wardrobe', i: <FaDoorClosed /> },
+  { k: 'Geyser', i: <FaFire /> },
+  { k: 'Wi-Fi', i: <FaWifi /> },
+  { k: 'Intercom', i: <FaPhoneSquareAlt /> },
+  { k: 'Balcony', i: <FaArchway /> },
+  { k: 'Visitor Parking', i: <FaCar /> },
+  { k: 'Fire Safety', i: <FaFireExtinguisher /> },
 ];
 
 const INITIAL_RENT_FORM = {
@@ -119,6 +138,70 @@ const INITIAL_RENT_FORM = {
   email: '',
   ownerRole: 'Owner',
   confirmedAccuracy: false,
+};
+
+const RentDropdown = ({ id, icon, options, value, onChange, placeholder, error }) => {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    const handleKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
+  }, []);
+
+  return (
+    <div className={`RentDd ${open ? 'is-open' : ''} ${error ? 'is-error' : ''}`} ref={wrapRef}>
+      <button
+        id={id}
+        type="button"
+        className={`RentDd-trigger ${value ? 'has-val' : ''}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+      >
+        {icon && <span className="RentDd-icon">{icon}</span>}
+        <span className="RentDd-val">{value || placeholder}</span>
+        <FaChevronDown className="RentDd-chevron" />
+      </button>
+
+      {open && (
+        <ul className="RentDd-menu" role="listbox">
+          {options.map((opt) => {
+            const active = value === opt;
+            return (
+              <li key={opt}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  className={`RentDd-opt ${active ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onChange(opt);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{opt}</span>
+                  {active && <FaCheck className="RentDd-check" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 };
 
 const RentPropertyForm = () => {
@@ -318,7 +401,7 @@ const RentPropertyForm = () => {
       {submitted && (
         <div className="SellProperty-success" role="status">
           <FaCheckCircle />
-          <span>Your rental property listing has been submitted. Our team will review and publish it shortly.</span>
+          <span>Your rental property listing has been submitted.</span>
         </div>
       )}
       {submitError && (
@@ -376,20 +459,15 @@ const RentPropertyForm = () => {
             <label className="SellProperty-label" htmlFor="rp-type">
               Property Type <span className="SellProperty-req">*</span>
             </label>
-            <div className={`SellProperty-input ${errors.propertyType ? 'SellProperty-input--error' : ''}`}>
-              <span className="SellProperty-input-icon"><FaBuilding /></span>
-              <select
-                id="rp-type"
-                className="RentForm-select"
-                value={form.propertyType}
-                onChange={(e) => setField('propertyType', e.target.value)}
-              >
-                <option value="">Select type</option>
-                {RENT_PROPERTY_TYPES.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-type"
+              icon={<FaBuilding />}
+              options={RENT_PROPERTY_TYPES}
+              value={form.propertyType}
+              onChange={(val) => setField('propertyType', val)}
+              placeholder="Select type"
+              error={errors.propertyType}
+            />
             {errors.propertyType && <span className="SellProperty-error">{errors.propertyType}</span>}
           </div>
 
@@ -436,53 +514,35 @@ const RentPropertyForm = () => {
         <div className="SellProperty-grid SellProperty-grid--2">
           <div className="SellProperty-field">
             <label className="SellProperty-label" htmlFor="rp-bhk">BHK Configuration</label>
-            <div className="SellProperty-input">
-              <select
-                id="rp-bhk"
-                className="RentForm-select"
-                value={form.bhkConfig}
-                onChange={(e) => setField('bhkConfig', e.target.value)}
-              >
-                <option value="">Select BHK</option>
-                {BHK_OPTIONS.map((b) => (
-                  <option key={b} value={b}>{b}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-bhk"
+              options={BHK_OPTIONS}
+              value={form.bhkConfig}
+              onChange={(val) => setField('bhkConfig', val)}
+              placeholder="Select BHK"
+            />
           </div>
 
           <div className="SellProperty-field">
             <label className="SellProperty-label" htmlFor="rp-bath">Bathrooms</label>
-            <div className="SellProperty-input">
-              <select
-                id="rp-bath"
-                className="RentForm-select"
-                value={form.bathrooms}
-                onChange={(e) => setField('bathrooms', e.target.value)}
-              >
-                <option value="">Select</option>
-                {COUNT_OPTIONS.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-bath"
+              options={COUNT_OPTIONS}
+              value={form.bathrooms}
+              onChange={(val) => setField('bathrooms', val)}
+              placeholder="Select"
+            />
           </div>
 
           <div className="SellProperty-field">
             <label className="SellProperty-label" htmlFor="rp-balcony">Balconies</label>
-            <div className="SellProperty-input">
-              <select
-                id="rp-balcony"
-                className="RentForm-select"
-                value={form.balconies}
-                onChange={(e) => setField('balconies', e.target.value)}
-              >
-                <option value="">Select</option>
-                {BALCONY_OPTIONS.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-balcony"
+              options={BALCONY_OPTIONS}
+              value={form.balconies}
+              onChange={(val) => setField('balconies', val)}
+              placeholder="Select"
+            />
           </div>
 
           <div className="SellProperty-field">
@@ -539,19 +599,13 @@ const RentPropertyForm = () => {
 
           <div className="SellProperty-field">
             <label className="SellProperty-label" htmlFor="rp-furnishing">Furnishing Status</label>
-            <div className="SellProperty-input">
-              <select
-                id="rp-furnishing"
-                className="RentForm-select"
-                value={form.furnishingStatus}
-                onChange={(e) => setField('furnishingStatus', e.target.value)}
-              >
-                <option value="">Select</option>
-                {FURNISHING_OPTIONS.map((fOpt) => (
-                  <option key={fOpt} value={fOpt}>{fOpt}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-furnishing"
+              options={FURNISHING_OPTIONS}
+              value={form.furnishingStatus}
+              onChange={(val) => setField('furnishingStatus', val)}
+              placeholder="Select"
+            />
           </div>
         </div>
       </section>
@@ -614,54 +668,36 @@ const RentPropertyForm = () => {
 
           <div className="SellProperty-field">
             <label className="SellProperty-label" htmlFor="rp-maintType">Maintenance Type</label>
-            <div className="SellProperty-input">
-              <select
-                id="rp-maintType"
-                className="RentForm-select"
-                value={form.maintenanceType}
-                onChange={(e) => setField('maintenanceType', e.target.value)}
-              >
-                <option value="">Select</option>
-                {MAINTENANCE_TYPES.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-maintType"
+              options={MAINTENANCE_TYPES}
+              value={form.maintenanceType}
+              onChange={(val) => setField('maintenanceType', val)}
+              placeholder="Select"
+            />
           </div>
 
           <div className="SellProperty-field">
             <label className="SellProperty-label" htmlFor="rp-lease">Preferred Lease Duration</label>
-            <div className="SellProperty-input">
-              <select
-                id="rp-lease"
-                className="RentForm-select"
-                value={form.preferredLeaseDuration}
-                onChange={(e) => setField('preferredLeaseDuration', e.target.value)}
-              >
-                <option value="">Select</option>
-                {LEASE_DURATIONS.map((d) => (
-                  <option key={d} value={d}>{d}</option>
-                ))}
-              </select>
-            </div>
+            <RentDropdown
+              id="rp-lease"
+              options={LEASE_DURATIONS}
+              value={form.preferredLeaseDuration}
+              onChange={(val) => setField('preferredLeaseDuration', val)}
+              placeholder="Select"
+            />
           </div>
         </div>
 
         <div className="SellProperty-field">
           <label className="SellProperty-label" htmlFor="rp-notice">Notice Period</label>
-          <div className="SellProperty-input">
-            <select
-              id="rp-notice"
-              className="RentForm-select"
-              value={form.noticePeriod}
-              onChange={(e) => setField('noticePeriod', e.target.value)}
-            >
-              <option value="">Select notice period</option>
-              {NOTICE_PERIODS.map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
-          </div>
+          <RentDropdown
+            id="rp-notice"
+            options={NOTICE_PERIODS}
+            value={form.noticePeriod}
+            onChange={(val) => setField('noticePeriod', val)}
+            placeholder="Select notice period"
+          />
         </div>
       </section>
 
@@ -728,21 +764,23 @@ const RentPropertyForm = () => {
           </div>
         </div>
 
-        <div className="RentForm-amenitiesGrid">
-          {RENT_AMENITIES.map((amenity) => {
-            const active = form.amenities.includes(amenity);
+        <div className="SellProperty-amenities">
+          {RENT_AMENITIES.map(({ k, i }) => {
+            const active = form.amenities.includes(k);
             return (
-              <button
-                key={amenity}
-                type="button"
-                className={`RentForm-amenityBtn ${active ? 'is-active' : ''}`}
-                onClick={() => toggleAmenity(amenity)}
+              <label
+                key={k}
+                className={`SellProperty-amenity ${active ? 'SellProperty-amenity--on' : ''}`}
               >
-                <span className="RentForm-amenityCheck">
-                  {active && <FaCheck size={10} />}
-                </span>
-                <span>{amenity}</span>
-              </button>
+                <input
+                  type="checkbox"
+                  checked={active}
+                  onChange={() => toggleAmenity(k)}
+                />
+                <span className="SellProperty-amenity-box">{active && <FaCheck />}</span>
+                <span className="SellProperty-amenity-icon">{i}</span>
+                <span>{k}</span>
+              </label>
             );
           })}
         </div>

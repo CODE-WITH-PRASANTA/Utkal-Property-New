@@ -43,7 +43,7 @@ const menuItems = [
     children: [
       { text: "Add Property", path: "/properties/add", icon: <FiPlusSquare size={16} /> },
       { text: "Property Management", path: "/properties", icon: <FiFileText size={16} /> },
-      { text: "Sell Management", path: "/properties/sell", icon: <FiTag size={20} /> },
+      { text: "Sell Management", path: "/properties/sell", icon: <FiTag size={16} /> },
       { text: "Property Reviews", path: "/properties/reviews", icon: <FiStar size={16} /> },
       
     ],
@@ -78,6 +78,15 @@ const menuItems = [
     ],
   },
   {
+    type: "dropdown",
+    text: "Rent Management",
+    icon: <FiKey size={20} />,
+    children: [
+      { text: "Add Rent", path: "/rent/add", icon: <FiPlusSquare size={16} /> },
+      { text: "Manage Rent", path: "/rent", icon: <FiFileText size={16} /> },
+    ],
+  },
+  {
     text: "Enquiry",
     path: "/enquiry",
     icon: <FiMail size={20} />,
@@ -96,12 +105,6 @@ const menuItems = [
     text: "Brands Posting",
     path: "/brands",
     icon: <FiAward size={20} />,
-  },
-  
-  {
-    text: "Rent Management",
-    path: "/rent",
-    icon: <FiKey size={20} />,
   },
   {
     text: "Profile",

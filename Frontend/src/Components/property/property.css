@@ -1126,3 +1126,37 @@
   background: #1b8d44;
   color: #ffffff;
 }
+
+/* Left Sidebar For Sale / For Rent Filter */
+.pl-listingTypeFilter {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #f1f6f3;
+  border: 1px solid #dbe8df;
+}
+
+.pl-listingTypeBtn {
+  border: none;
+  border-radius: 9px;
+  padding: 9px 6px;
+  background: transparent;
+  color: #365242;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.pl-listingTypeBtn:hover {
+  color: #1b8d44;
+  background: rgba(27, 141, 68, 0.08);
+}
+
+.pl-listingTypeBtn.is-active {
+  background: #1b8d44;
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(27, 141, 68, 0.22);
+}

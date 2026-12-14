@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   FiHome, FiUsers, FiFileText, FiKey, FiCheckCircle, FiUserCheck, FiPlus,
   FiFilter, FiLayers, FiMapPin, FiCalendar, FiSearch, FiRotateCcw, FiDownload,
@@ -415,6 +416,7 @@ const PropertyForm = ({ initial, onSubmit, onCancel }) => {
 /*  Main component                                                    */
 /* ------------------------------------------------------------------ */
 const RentManagement = () => {
+  const navigate = useNavigate()
   const [rows, setRows] = useState([])
   const [loading, setLoading] = useState(true)
   const [draft, setDraft] = useState(DEFAULT_FILTERS)
@@ -735,7 +737,7 @@ const RentManagement = () => {
           </div>
           <div className="RentManagement-modalFoot">
             <button type="button" className="RentManagement-btn RentManagement-btn--ghost" onClick={closeModal}>Close</button>
-            <button type="button" className="RentManagement-btn RentManagement-btn--primary" onClick={() => setModal({ type: 'form', row: r })}>
+            <button type="button" className="RentManagement-btn RentManagement-btn--primary" onClick={() => navigate(`/rent/edit/${r.id}`)}>
               <FiEdit /> Edit property
             </button>
           </div>
@@ -859,7 +861,6 @@ const RentManagement = () => {
                 <th>Property Type</th>
                 <th>Rent Amount</th>
                 <th>Available From</th>
-                <th>Status</th>
                 <th>Publish</th>
                 <th className="RentManagement-colActions">Actions</th>
               </tr>
@@ -867,7 +868,7 @@ const RentManagement = () => {
             <tbody>
               {pageRows.length === 0 && (
                 <tr className="RentManagement-emptyRow">
-                  <td colSpan={10}>
+                  <td colSpan={9}>
                     <div className="RentManagement-empty">
                       <span><FiInbox /></span>
                       <h4>No rent properties found</h4>
@@ -888,7 +889,6 @@ const RentManagement = () => {
                       <PropertyThumb type={r.type} />
                       <div>
                         <strong className="RentManagement-propertyTitle">{r.title}</strong>
-                        <span className="RentManagement-propertyId">ID: {r.id}</span>
                       </div>
                     </div>
                   </td>
@@ -904,9 +904,6 @@ const RentManagement = () => {
                   <td data-label="Rent Amount"><span className="RentManagement-rent">{formatRent(r.rent)}</span></td>
                   <td data-label="Available From">
                     <span className="RentManagement-date"><FiCalendar />{formatDate(r.date)}</span>
-                  </td>
-                  <td data-label="Status">
-                    <span className={`RentManagement-status RentManagement-status--${STATUS_CLASS[r.status]}`}><i />{r.status}</span>
                   </td>
                   <td data-label="Publish">
                     <button
@@ -930,7 +927,7 @@ const RentManagement = () => {
                   <td className="RentManagement-cellActions">
                     <div className="RentManagement-actions">
                       <button type="button" className="RentManagement-actionBtn RentManagement-actionBtn--view" title="View" aria-label={`View ${r.title}`} onClick={() => setModal({ type: 'view', row: r })}><FiEye /></button>
-                      <button type="button" className="RentManagement-actionBtn RentManagement-actionBtn--edit" title="Edit" aria-label={`Edit ${r.title}`} onClick={() => setModal({ type: 'form', row: r })}><FiEdit /></button>
+                      <button type="button" className="RentManagement-actionBtn RentManagement-actionBtn--edit" title="Edit" aria-label={`Edit ${r.title}`} onClick={() => navigate(`/rent/edit/${r.id}`)}><FiEdit /></button>
                       <button type="button" className="RentManagement-actionBtn RentManagement-actionBtn--delete" title="Delete" aria-label={`Delete ${r.title}`} onClick={() => setModal({ type: 'delete', row: r })}><FiTrash2 /></button>
                     </div>
                   </td>

@@ -839,24 +839,7 @@ const Property = () => {
         </div>
       </div>
 
-      {!isSellEdit && (
-        <div className="PropertyForm-tabs" role="tablist">
-          <button
-            type="button"
-            className={`PropertyForm-tab ${isSell ? "is-active" : ""}`}
-            onClick={() => setMode("sell")}
-          >
-            <FaHome /> Sell Property
-          </button>
-          <button
-            type="button"
-            className={`PropertyForm-tab ${!isSell ? "is-active" : ""}`}
-            onClick={() => setMode("rent")}
-          >
-            <FaKey /> Rent Property
-          </button>
-        </div>
-      )}
+      {/* Sell / Rent mode tabs removed — /properties/add is for Sale properties */}
 
       <form
         className="PropertyForm-card"

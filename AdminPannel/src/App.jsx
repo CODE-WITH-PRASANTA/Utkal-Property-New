@@ -26,6 +26,7 @@ import BrandsPosting from './Components/BrandsPosting/BrandsPosting';
 import PropertyManagement from './Components/PropertyManagement/PropertyManagement';
 import SellManagement from './Components/SellManagement/SellManagement';
 import RentManagement from './Components/RentManagement/RentManagement';
+import AddRent from './Components/RentManagement/AddRent';
 import Enquiry from './Components/Enquiry/Enquiry';
 import ColdLead from './Components/ColdLead/ColdLead';
 import Property from './Components/Property/Property';
@@ -73,6 +74,8 @@ const App = () => {
             <Route path="/properties/reviews" element={<PropertyReviews />} />
             <Route path="/properties/sell" element={<SellManagement />} />
             <Route path="rent" element={<RentManagement />} />
+            <Route path="rent/add" element={<AddRent />} />
+            <Route path="rent/edit/:id" element={<AddRent />} />
 
             {/* Leads & CRM */}
             <Route path="enquiry" element={<Enquiry />} />
