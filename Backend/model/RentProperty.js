@@ -18,6 +18,7 @@ const rentPropertySchema = new mongoose.Schema(
     carpetArea: { type: String, trim: true, default: "" },
     builtUpArea: { type: String, trim: true, default: "" },
     furnishingStatus: { type: String, trim: true, default: "" },
+    facing: { type: String, trim: true, default: "" },
 
     // 3. Rental & Payment Details
     monthlyRent: { type: Number, required: [true, "Monthly rent is required"], default: 0 },

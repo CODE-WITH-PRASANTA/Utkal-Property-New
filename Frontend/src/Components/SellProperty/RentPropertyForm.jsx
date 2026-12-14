@@ -68,6 +68,7 @@ const BHK_OPTIONS = [
 const COUNT_OPTIONS = ['1', '2', '3', '4+'];
 const BALCONY_OPTIONS = ['0', '1', '2', '3', '4+'];
 const FURNISHING_OPTIONS = ['Unfurnished', 'Semi-Furnished', 'Fully Furnished'];
+const FACING_OPTIONS = ['North', 'East', 'South', 'West', 'North-East', 'North-West', 'South-East', 'South-West'];
 const MAINTENANCE_TYPES = ['Included in Rent', 'Extra', 'Not Applicable'];
 const LEASE_DURATIONS = ['6 Months', '11 Months', '1 Year', '2 Years', '3+ Years', 'Flexible'];
 const NOTICE_PERIODS = ['15 Days', '1 Month', '2 Months', '3 Months', 'None'];
@@ -117,6 +118,7 @@ const INITIAL_RENT_FORM = {
   carpetArea: '',
   builtUpArea: '',
   furnishingStatus: '',
+  facing: '',
   monthlyRent: '',
   securityDeposit: '',
   maintenanceCharges: '',
@@ -347,6 +349,7 @@ const RentPropertyForm = () => {
       fd.append('carpetArea', form.carpetArea.trim());
       fd.append('builtUpArea', form.builtUpArea.trim());
       fd.append('furnishingStatus', form.furnishingStatus);
+      fd.append('facing', form.facing);
       fd.append('monthlyRent', form.monthlyRent);
       if (form.securityDeposit) fd.append('securityDeposit', form.securityDeposit);
       if (form.maintenanceCharges) fd.append('maintenanceCharges', form.maintenanceCharges);
@@ -605,6 +608,17 @@ const RentPropertyForm = () => {
               value={form.furnishingStatus}
               onChange={(val) => setField('furnishingStatus', val)}
               placeholder="Select"
+            />
+          </div>
+
+          <div className="SellProperty-field">
+            <label className="SellProperty-label" htmlFor="rp-facing">Facing</label>
+            <RentDropdown
+              id="rp-facing"
+              options={FACING_OPTIONS}
+              value={form.facing}
+              onChange={(val) => setField('facing', val)}
+              placeholder="Select Facing"
             />
           </div>
         </div>

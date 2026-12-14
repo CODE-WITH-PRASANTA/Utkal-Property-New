@@ -5,6 +5,13 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-sizing: border-box;
+}
+
+.AddRent-page *,
+.AddRent-page *::before,
+.AddRent-page *::after {
+  box-sizing: border-box;
 }
 
 .AddRent-header {
@@ -363,4 +370,108 @@
   .AddRent-nearbyRow {
     grid-template-columns: 1fr;
   }
+}
+
+/* Custom Theme-Colored Dropdown */
+.AddRent-dd {
+  position: relative;
+  width: 100%;
+}
+
+.AddRent-ddTrigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #d1dfd6;
+  background: #fbfdfb;
+  color: #6b7280;
+  font-size: 14px;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.AddRent-ddTrigger.has-val {
+  color: #14281d;
+  font-weight: 500;
+}
+
+.AddRent-ddTrigger span {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.AddRent-dd.is-open .AddRent-ddTrigger,
+.AddRent-ddTrigger:focus-visible {
+  outline: none;
+  border-color: #1b8d44;
+  box-shadow: 0 0 0 3px rgba(27, 141, 68, 0.14);
+}
+
+.AddRent-ddChevron {
+  color: #1b8d44;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.AddRent-dd.is-open .AddRent-ddChevron {
+  transform: rotate(180deg);
+}
+
+.AddRent-ddMenu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #ffffff;
+  border: 1px solid #cce7d5;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 45, 28, 0.14);
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.AddRent-ddOpt {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #1f2937;
+  font-size: 13.5px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.AddRent-ddOpt:hover {
+  background: #eaf6ee;
+  color: #14532d;
+}
+
+.AddRent-ddOpt.is-active,
+.AddRent-ddOpt.is-active:hover {
+  background: #1b8d44;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.AddRent-ddOpt.is-active span {
+  color: #ffffff;
+  font-weight: 600;
 }

@@ -23,6 +23,7 @@ import {
   FiWind,
   FiLock,
   FiGrid,
+  FiChevronDown,
 } from "react-icons/fi";
 import { API_ENDPOINTS, getMediaUrl } from "../../config/api";
 import "./AddRent.css";
@@ -54,6 +55,7 @@ const BHK_OPTIONS = [
 const COUNT_OPTIONS = ["1", "2", "3", "4+"];
 const BALCONY_OPTIONS = ["0", "1", "2", "3", "4+"];
 const FURNISHING_OPTIONS = ["Unfurnished", "Semi-Furnished", "Fully Furnished"];
+const FACING_OPTIONS = ["North", "East", "South", "West", "North-East", "North-West", "South-East", "South-West"];
 const MAINTENANCE_TYPES = ["Included in Rent", "Extra", "Not Applicable"];
 const LEASE_DURATIONS = ["6 Months", "11 Months", "1 Year", "2 Years", "3+ Years", "Flexible"];
 const NOTICE_PERIODS = ["15 Days", "1 Month", "2 Months", "3 Months", "None"];
@@ -104,6 +106,7 @@ const INITIAL_STATE = {
   carpetArea: "",
   builtUpArea: "",
   furnishingStatus: "",
+  facing: "",
   monthlyRent: "",
   securityDeposit: "",
   maintenanceCharges: "",
@@ -124,6 +127,66 @@ const INITIAL_STATE = {
   ownerRole: "Owner",
   status: "Available",
   tenant: "",
+};
+
+const AddRentDropdown = ({ options, value, onChange, placeholder = "Select" }) => {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target)) setOpen(false);
+    };
+    const handleKey = (e) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, []);
+
+  return (
+    <div className={`AddRent-dd ${open ? "is-open" : ""}`} ref={wrapRef}>
+      <button
+        type="button"
+        className={`AddRent-ddTrigger ${value ? "has-val" : ""}`}
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+      >
+        <span>{value || placeholder}</span>
+        <FiChevronDown className="AddRent-ddChevron" />
+      </button>
+
+      {open && (
+        <ul className="AddRent-ddMenu" role="listbox">
+          {options.map((opt) => {
+            const active = value === opt;
+            return (
+              <li key={opt}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  className={`AddRent-ddOpt ${active ? "is-active" : ""}`}
+                  onClick={() => {
+                    onChange(opt);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{opt}</span>
+                  {active && <FiCheck size={14} />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
 };
 
 const AddRent = () => {
@@ -169,6 +232,7 @@ const AddRent = () => {
             carpetArea: d.carpetArea || "",
             builtUpArea: d.builtUpArea || "",
             furnishingStatus: d.furnishingStatus || "",
+            facing: d.facing || "",
             monthlyRent: d.monthlyRent ?? "",
             securityDeposit: d.securityDeposit ?? "",
             maintenanceCharges: d.maintenanceCharges ?? "",
@@ -282,6 +346,7 @@ const AddRent = () => {
         carpetArea: form.carpetArea.trim(),
         builtUpArea: form.builtUpArea.trim(),
         furnishingStatus: form.furnishingStatus,
+        facing: form.facing,
         monthlyRent: form.monthlyRent,
         securityDeposit: form.securityDeposit,
         maintenanceCharges: form.maintenanceCharges,
@@ -378,18 +443,15 @@ const AddRent = () => {
                   placeholder="Area, City, State"
                 />
               </label>
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>Property Type *</span>
-                <select
+                <AddRentDropdown
+                  options={RENT_PROPERTY_TYPES}
                   value={form.propertyType}
-                  onChange={(e) => setField("propertyType", e.target.value)}
-                >
-                  <option value="">Select type</option>
-                  {RENT_PROPERTY_TYPES.map((t) => (
-                    <option key={t} value={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
+                  onChange={(val) => setField("propertyType", val)}
+                  placeholder="Select type"
+                />
+              </div>
               <label className="AddRent-field">
                 <span>Available From</span>
                 <input
@@ -414,27 +476,33 @@ const AddRent = () => {
           <section className="AddRent-card">
             <h3>2. Property Specifications</h3>
             <div className="AddRent-grid">
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>BHK Configuration</span>
-                <select value={form.bhkConfig} onChange={(e) => setField("bhkConfig", e.target.value)}>
-                  <option value="">Select BHK</option>
-                  {BHK_OPTIONS.map((b) => <option key={b} value={b}>{b}</option>)}
-                </select>
-              </label>
-              <label className="AddRent-field">
+                <AddRentDropdown
+                  options={BHK_OPTIONS}
+                  value={form.bhkConfig}
+                  onChange={(val) => setField("bhkConfig", val)}
+                  placeholder="Select BHK"
+                />
+              </div>
+              <div className="AddRent-field">
                 <span>Bathrooms</span>
-                <select value={form.bathrooms} onChange={(e) => setField("bathrooms", e.target.value)}>
-                  <option value="">Select</option>
-                  {COUNT_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </label>
-              <label className="AddRent-field">
+                <AddRentDropdown
+                  options={COUNT_OPTIONS}
+                  value={form.bathrooms}
+                  onChange={(val) => setField("bathrooms", val)}
+                  placeholder="Select"
+                />
+              </div>
+              <div className="AddRent-field">
                 <span>Balconies</span>
-                <select value={form.balconies} onChange={(e) => setField("balconies", e.target.value)}>
-                  <option value="">Select</option>
-                  {BALCONY_OPTIONS.map((c) => <option key={c} value={c}>{c}</option>)}
-                </select>
-              </label>
+                <AddRentDropdown
+                  options={BALCONY_OPTIONS}
+                  value={form.balconies}
+                  onChange={(val) => setField("balconies", val)}
+                  placeholder="Select"
+                />
+              </div>
               <label className="AddRent-field">
                 <span>Total Floors</span>
                 <input value={form.totalFloors} onChange={(e) => setField("totalFloors", e.target.value)} placeholder="e.g. 5" />
@@ -451,13 +519,24 @@ const AddRent = () => {
                 <span>Built-up Area (Sq. Ft.)</span>
                 <input value={form.builtUpArea} onChange={(e) => setField("builtUpArea", e.target.value)} placeholder="e.g. 1400" />
               </label>
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>Furnishing Status</span>
-                <select value={form.furnishingStatus} onChange={(e) => setField("furnishingStatus", e.target.value)}>
-                  <option value="">Select</option>
-                  {FURNISHING_OPTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
-                </select>
-              </label>
+                <AddRentDropdown
+                  options={FURNISHING_OPTIONS}
+                  value={form.furnishingStatus}
+                  onChange={(val) => setField("furnishingStatus", val)}
+                  placeholder="Select"
+                />
+              </div>
+              <div className="AddRent-field">
+                <span>Facing</span>
+                <AddRentDropdown
+                  options={FACING_OPTIONS}
+                  value={form.facing}
+                  onChange={(val) => setField("facing", val)}
+                  placeholder="Select Facing"
+                />
+              </div>
             </div>
           </section>
 
@@ -492,27 +571,33 @@ const AddRent = () => {
                   placeholder="e.g. 1000"
                 />
               </label>
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>Maintenance Type</span>
-                <select value={form.maintenanceType} onChange={(e) => setField("maintenanceType", e.target.value)}>
-                  <option value="">Select</option>
-                  {MAINTENANCE_TYPES.map((m) => <option key={m} value={m}>{m}</option>)}
-                </select>
-              </label>
-              <label className="AddRent-field">
+                <AddRentDropdown
+                  options={MAINTENANCE_TYPES}
+                  value={form.maintenanceType}
+                  onChange={(val) => setField("maintenanceType", val)}
+                  placeholder="Select"
+                />
+              </div>
+              <div className="AddRent-field">
                 <span>Preferred Lease Duration</span>
-                <select value={form.preferredLeaseDuration} onChange={(e) => setField("preferredLeaseDuration", e.target.value)}>
-                  <option value="">Select</option>
-                  {LEASE_DURATIONS.map((d) => <option key={d} value={d}>{d}</option>)}
-                </select>
-              </label>
-              <label className="AddRent-field">
+                <AddRentDropdown
+                  options={LEASE_DURATIONS}
+                  value={form.preferredLeaseDuration}
+                  onChange={(val) => setField("preferredLeaseDuration", val)}
+                  placeholder="Select"
+                />
+              </div>
+              <div className="AddRent-field">
                 <span>Notice Period</span>
-                <select value={form.noticePeriod} onChange={(e) => setField("noticePeriod", e.target.value)}>
-                  <option value="">Select notice period</option>
-                  {NOTICE_PERIODS.map((n) => <option key={n} value={n}>{n}</option>)}
-                </select>
-              </label>
+                <AddRentDropdown
+                  options={NOTICE_PERIODS}
+                  value={form.noticePeriod}
+                  onChange={(val) => setField("noticePeriod", val)}
+                  placeholder="Select notice period"
+                />
+              </div>
             </div>
           </section>
 
@@ -520,24 +605,30 @@ const AddRent = () => {
           <section className="AddRent-card">
             <h3><FiUsers /> 4. Tenant Preferences</h3>
             <div className="AddRent-grid">
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>Preferred Tenant Type</span>
-                <select value={form.preferredTenantType} onChange={(e) => setField("preferredTenantType", e.target.value)}>
-                  {TENANT_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
-                </select>
-              </label>
-              <label className="AddRent-field">
+                <AddRentDropdown
+                  options={TENANT_TYPES}
+                  value={form.preferredTenantType}
+                  onChange={(val) => setField("preferredTenantType", val)}
+                />
+              </div>
+              <div className="AddRent-field">
                 <span>Pet Policy</span>
-                <select value={form.petPolicy} onChange={(e) => setField("petPolicy", e.target.value)}>
-                  {PET_POLICIES.map((p) => <option key={p} value={p}>{p}</option>)}
-                </select>
-              </label>
-              <label className="AddRent-field">
+                <AddRentDropdown
+                  options={PET_POLICIES}
+                  value={form.petPolicy}
+                  onChange={(val) => setField("petPolicy", val)}
+                />
+              </div>
+              <div className="AddRent-field">
                 <span>Rental Status</span>
-                <select value={form.status} onChange={(e) => setField("status", e.target.value)}>
-                  {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </label>
+                <AddRentDropdown
+                  options={STATUSES}
+                  value={form.status}
+                  onChange={(val) => setField("status", val)}
+                />
+              </div>
               <label className="AddRent-field">
                 <span>Tenant Name (Optional)</span>
                 <input value={form.tenant} onChange={(e) => setField("tenant", e.target.value)} placeholder="If already rented" />
@@ -694,13 +785,14 @@ const AddRent = () => {
                 <span>Email Address *</span>
                 <input type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} placeholder="Enter email address" />
               </label>
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>Owner Role</span>
-                <select value={form.ownerRole} onChange={(e) => setField("ownerRole", e.target.value)}>
-                  <option value="Owner">Owner</option>
-                  <option value="Agent / Broker">Agent / Broker</option>
-                </select>
-              </label>
+                <AddRentDropdown
+                  options={["Owner", "Agent / Broker"]}
+                  value={form.ownerRole}
+                  onChange={(val) => setField("ownerRole", val)}
+                />
+              </div>
             </div>
           </section>
 
