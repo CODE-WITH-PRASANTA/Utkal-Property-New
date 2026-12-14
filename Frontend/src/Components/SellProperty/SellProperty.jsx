@@ -13,6 +13,7 @@ import {
 } from 'react-icons/fa';
 import './SellProperty.css';
 import { API_ENDPOINTS } from '../../config/api';
+import RentPropertyForm from './RentPropertyForm';
 import sellImg from '../../assets/sell-1.jpg';
 import rentImg from '../../assets/rent-1.jpg'; // add this image, or point it to sell-1.png
 
@@ -697,6 +698,9 @@ const SellProperty = ({ onSubmit }) => {
       </div>
 
       <div className="SellProperty-layout">
+        {!isSell ? (
+          <RentPropertyForm />
+        ) : (
         <form className="SellProperty-card" ref={formRef} onSubmit={handleSubmit} noValidate>
           {done && (
             <div className="SellProperty-success" role="status">
@@ -1114,6 +1118,7 @@ const SellProperty = ({ onSubmit }) => {
           </button>
           <p className="SellProperty-secure"><FaLock /> Your information is safe with us</p>
         </form>
+        )}
 
         <aside className="SellProperty-aside">
           <div className="SellProperty-hero">

@@ -74,6 +74,12 @@ const propertySchema = new mongoose.Schema(
       default: null,
       index: true,
     },
+    rentPropertyId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "RentProperty",
+      default: null,
+      index: true,
+    },
 
     amenities: [{ type: String }],
     images: [{ type: String }],

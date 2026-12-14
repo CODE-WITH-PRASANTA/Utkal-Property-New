@@ -56,6 +56,7 @@ app.use("/api/enquiry", require("./routes/enquiryRoutes"));
 app.use("/api/enquiries", require("./routes/enquiryRoutes"));
 app.use("/api/leads", require("./routes/leadRoutes"));
 app.use("/api/sell-rent", require("./routes/sellRentRoutes"));
+app.use("/api/rent-properties", require("./routes/rentPropertyRoutes"));
 app.use("/api/property-reviews", require("./routes/propertyReviewRoutes"));
 app.use("/api/reviews", require("./routes/propertyReviewRoutes"));
 app.use("/api/blog-reviews", require("./routes/blogReviewRoutes"));

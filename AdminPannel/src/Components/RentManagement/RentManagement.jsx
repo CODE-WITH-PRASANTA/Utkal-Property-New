@@ -12,7 +12,18 @@ import { API_ENDPOINTS, getMediaUrl } from '../../config/api'
 /* ------------------------------------------------------------------ */
 /*  Constants & helpers                                               */
 /* ------------------------------------------------------------------ */
-const PROPERTY_TYPES = ['Apartment', 'Villa', 'House', 'Commercial', 'Plot / Land', 'Duplex', 'Shop']
+const PROPERTY_TYPES = [
+  'Apartment / Flat',
+  'Independent House',
+  'Villa',
+  'PG / Hostel',
+  'Room',
+  'Commercial Office',
+  'Shop / Showroom',
+  'Warehouse',
+  'Land',
+  'Other',
+]
 const STATUSES = ['Available', 'Request', 'Rented', 'In Review']
 const LOCATIONS = ['Bhubaneswar', 'Cuttack', 'Puri', 'Rourkela', 'Sambalpur', 'Berhampur', 'Bhadrak', 'Balasore']
 
@@ -24,8 +35,15 @@ const PER_PAGE_OPTIONS = ['10 per page', '20 per page', '50 per page']
 const STATUS_CLASS = { Available: 'available', Request: 'request', Rented: 'rented', 'In Review': 'review' }
 const STATUS_DOT = { Available: '#16a34a', Request: '#f59e0b', Rented: '#15803d', 'In Review': '#eab308' }
 const TYPE_CLASS = {
-  Apartment: 'apartment', Villa: 'villa', House: 'house', Commercial: 'commercial',
-  'Plot / Land': 'land', Duplex: 'duplex', Shop: 'shop',
+  'Apartment / Flat': 'apartment', Apartment: 'apartment',
+  'Independent House': 'house', House: 'house',
+  Villa: 'villa',
+  'PG / Hostel': 'duplex', Room: 'duplex',
+  'Commercial Office': 'commercial', Commercial: 'commercial',
+  'Shop / Showroom': 'shop', Shop: 'shop',
+  Warehouse: 'commercial',
+  Land: 'land', 'Plot / Land': 'land',
+  Other: 'apartment',
 }
 
 const DEFAULT_FILTERS = {
@@ -423,22 +441,44 @@ const RentManagement = () => {
     displayId: `RN-${String(doc._id || '').slice(-5).toUpperCase()}`,
     title: doc.title || 'Untitled Property',
     owner: doc.ownerName || 'Owner',
-    phone: formatPhone(doc.phone),
+    phone: formatPhone(doc.mobile || doc.phone),
     email: doc.email || '',
-    type: doc.propertyType || 'Apartment',
-    rent: doc.rent || 0,
-    date: doc.availability || (doc.createdAt ? new Date(doc.createdAt).toISOString().slice(0, 10) : toISO(new Date())),
+    ownerRole: doc.ownerRole || 'Owner',
+    type: doc.propertyType || 'Apartment / Flat',
+    rent: doc.monthlyRent ?? doc.rent ?? 0,
+    securityDeposit: doc.securityDeposit || 0,
+    maintenanceCharges: doc.maintenanceCharges || 0,
+    maintenanceType: doc.maintenanceType || '',
+    preferredLeaseDuration: doc.preferredLeaseDuration || '',
+    noticePeriod: doc.noticePeriod || '',
+    preferredTenantType: doc.preferredTenantType || 'Any Suitable Tenant',
+    petPolicy: doc.petPolicy || 'Not Allowed',
+    bhkConfig: doc.bhkConfig || '',
+    bathrooms: doc.bathrooms || '',
+    balconies: doc.balconies || '',
+    totalFloors: doc.totalFloors || '',
+    propertyFloor: doc.propertyFloor || '',
+    carpetArea: doc.carpetArea || '',
+    builtUpArea: doc.builtUpArea || '',
+    furnishingStatus: doc.furnishingStatus || '',
+    amenities: Array.isArray(doc.amenities) ? doc.amenities : [],
+    nearbyPlaces: Array.isArray(doc.nearbyPlaces) ? doc.nearbyPlaces : [],
+    youtubeUrl: doc.youtubeUrl || '',
+    floorPlans: Array.isArray(doc.floorPlans) ? doc.floorPlans : [],
+    date: doc.availableFrom || doc.availability || (doc.createdAt ? new Date(doc.createdAt).toISOString().slice(0, 10) : toISO(new Date())),
     status: doc.status || 'Request',
     publishStatus: doc.publishStatus || 'Draft',
     location: doc.location || 'Bhubaneswar',
     tenant: doc.tenant || '',
+    description: doc.description || '',
+    images: Array.isArray(doc.images) ? doc.images : [],
     image: Array.isArray(doc.images) && doc.images.length > 0 ? getMediaUrl(doc.images[0]) : null,
   })
 
   const fetchRentListings = useCallback(async () => {
     try {
       setLoading(true)
-      const res = await fetch(`${API_ENDPOINTS.SELL_RENT}?listingType=rent`)
+      const res = await fetch(API_ENDPOINTS.RENT_PROPERTIES)
       const json = await res.json()
       if (json && json.success && Array.isArray(json.data)) {
         setRows(json.data.map(mapRentFromApi))
@@ -505,20 +545,41 @@ const RentManagement = () => {
   const saveProperty = async (values) => {
     try {
       if (modal && modal.row) {
-        const res = await fetch(`${API_ENDPOINTS.SELL_RENT}/${modal.row.id}`, {
+        const res = await fetch(`${API_ENDPOINTS.RENT_PROPERTIES}/${modal.row.id}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...values, ownerName: values.owner, propertyType: values.type, availability: values.date }),
+          body: JSON.stringify({
+            title: values.title,
+            ownerName: values.owner,
+            mobile: values.phone,
+            propertyType: values.type,
+            location: values.location,
+            monthlyRent: values.rent,
+            availableFrom: values.date,
+            status: values.status,
+            tenant: values.tenant,
+          }),
         })
         const json = await res.json()
         if (!res.ok || !json.success) throw new Error(json.message || 'Update failed')
         setRows((prev) => prev.map((r) => (r.id === modal.row.id ? mapRentFromApi(json.data) : r)))
         showToast('Property updated successfully.')
       } else {
-        const res = await fetch(API_ENDPOINTS.SELL_RENT, {
+        const res = await fetch(API_ENDPOINTS.RENT_PROPERTIES, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...values, listingType: 'rent', ownerName: values.owner, propertyType: values.type, availability: values.date }),
+          body: JSON.stringify({
+            title: values.title,
+            ownerName: values.owner,
+            mobile: values.phone,
+            email: values.email || 'rent@utkalproperty.com',
+            propertyType: values.type,
+            location: values.location,
+            monthlyRent: values.rent,
+            availableFrom: values.date,
+            status: values.status,
+            tenant: values.tenant,
+          }),
         })
         const json = await res.json()
         if (!res.ok || !json.success) throw new Error(json.message || 'Create failed')
@@ -535,7 +596,7 @@ const RentManagement = () => {
   const togglePublish = async (row) => {
     const nextPublishStatus = row.publishStatus === 'Published' ? 'Draft' : 'Published'
     try {
-      const res = await fetch(`${API_ENDPOINTS.SELL_RENT}/${row.id}/publish`, {
+      const res = await fetch(`${API_ENDPOINTS.RENT_PROPERTIES}/${row.id}/publish`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ publishStatus: nextPublishStatus }),
@@ -560,9 +621,9 @@ const RentManagement = () => {
   const deleteRows = async (ids) => {
     try {
       if (ids.length === 1) {
-        await fetch(`${API_ENDPOINTS.SELL_RENT}/${ids[0]}`, { method: 'DELETE' })
+        await fetch(`${API_ENDPOINTS.RENT_PROPERTIES}/${ids[0]}`, { method: 'DELETE' })
       } else {
-        await fetch(`${API_ENDPOINTS.SELL_RENT}/bulk`, {
+        await fetch(`${API_ENDPOINTS.RENT_PROPERTIES}/bulk`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ids, action: 'delete' }),
@@ -582,7 +643,7 @@ const RentManagement = () => {
     if (selected.size === 0) { showToast('Select at least one property first.', 'error'); return }
     if (key === 'delete') { setModal({ type: 'bulkDelete' }); return }
     try {
-      await fetch(`${API_ENDPOINTS.SELL_RENT}/bulk`, {
+      await fetch(`${API_ENDPOINTS.RENT_PROPERTIES}/bulk`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: [...selected], status: key }),
@@ -626,11 +687,18 @@ const RentManagement = () => {
     if (modal.type === 'view') {
       const r = modal.row
       const details = [
-        ['Owner', r.owner, FiUser],
+        ['Owner', `${r.owner} (${r.ownerRole || 'Owner'})`, FiUser],
         ['Phone', r.phone, FiPhone],
+        ['Email', r.email || '-', FiFileText],
         ['Property type', r.type, FiLayers],
         ['Location', r.location, FiMapPin],
         ['Monthly rent', formatRent(r.rent), FiKey],
+        ['Security deposit', r.securityDeposit ? formatRent(r.securityDeposit).replace('/mo', '') : '-', FiKey],
+        ['Maintenance', r.maintenanceCharges ? `${formatRent(r.maintenanceCharges).replace('/mo', '')} (${r.maintenanceType || 'Extra'})` : (r.maintenanceType || '-'), FiInfo],
+        ['BHK / Furnishing', [r.bhkConfig, r.furnishingStatus].filter(Boolean).join(' • ') || '-', FiHome],
+        ['Area (Carpet / Built-up)', [r.carpetArea && `${r.carpetArea} Sq.Ft`, r.builtUpArea && `${r.builtUpArea} Sq.Ft`].filter(Boolean).join(' / ') || '-', FiLayers],
+        ['Preferred tenant', `${r.preferredTenantType || 'Any'} • ${r.petPolicy || 'Not Allowed'}`, FiUsers],
+        ['Lease / Notice', [r.preferredLeaseDuration, r.noticePeriod && `Notice: ${r.noticePeriod}`].filter(Boolean).join(' • ') || '-', FiCalendar],
         ['Available from', formatDate(r.date), FiCalendar],
       ]
       return (

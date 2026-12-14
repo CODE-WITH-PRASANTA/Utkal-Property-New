@@ -8,6 +8,7 @@ export const API_ENDPOINTS = {
   ENQUIRY: `${API_BASE_URL}/api/enquiry`,
   LEADS: `${API_BASE_URL}/api/leads`,
   SELL_RENT: `${API_BASE_URL}/api/sell-rent`,
+  RENT_PROPERTIES: `${API_BASE_URL}/api/rent-properties`,
   PROPERTY_REVIEWS: `${API_BASE_URL}/api/property-reviews`,
   BLOG_REVIEWS: `${API_BASE_URL}/api/blog-reviews`,
   TESTIMONIALS: `${API_BASE_URL}/api/testimonials`,
