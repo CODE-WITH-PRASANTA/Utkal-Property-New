@@ -25,8 +25,8 @@ const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURICom
   MAP_QUERY
 )}`;
 
-const PHONE_DISPLAY = "+91 7077600666";
-const PHONE_TEL = "+917077600666";
+const PHONE_DISPLAY = "+91 8338905897";
+const PHONE_TEL = "+918338905897";
 const ADVISOR_NAME = "Krushna Chandra Panda";
 const ADVISOR_ROLE = "Property Advisor";
 const ADVISOR_PHONE_DISPLAY = "+91 8338905897";

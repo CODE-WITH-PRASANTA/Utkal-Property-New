@@ -283,7 +283,7 @@ const Footer = () => {
             </a>
 
             <a
-              href="tel:+917077600666"
+              href="tel:+918338905897"
               className="uf-line"
               aria-label="Call Office Hotline"
             >

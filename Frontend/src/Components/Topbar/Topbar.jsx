@@ -15,7 +15,7 @@ const CONTACT_ITEMS = [
   {
     icon: FaPhoneVolume,
     text: "+91 70776 00666",
-    href: "tel:+917077600666",
+    href: "tel:+918338905897",
     className: "Topbar-item--phone",
   },
   {

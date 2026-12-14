@@ -1418,7 +1418,7 @@ const PropertyDetailsMain = () => {
                 <div className="pdm-lead-revealed">
                   <span className="pdm-lead-badge">✓ Verified Buyer</span>
                   <h4>Contact Details:</h4>
-                  <a href="tel:+917077600666" className="pdm-revealed-number">
+                  <a href="tel:+918338905897" className="pdm-revealed-number">
                     📞 +91 70776 00666
                   </a>
                   <a href="tel:+919861234567" className="pdm-revealed-number">
@@ -1630,14 +1630,14 @@ const PropertyDetailsMain = () => {
             <div className="pdm-modal-body">
               <p>Get in touch directly with our dedicated real estate advisor for <strong>{propData.title}</strong>.</p>
               <div className="pdm-contact-links">
-                <a href="tel:+917077600666" className="pdm-modal-phone">
+                <a href="tel:+918338905897" className="pdm-modal-phone">
                   📞 Call: +91 70776 00666
                 </a>
                 <a href="tel:+919861234567" className="pdm-modal-phone">
                   📞 Call: +91 98612 34567
                 </a>
                 <a
-                  href={`https://wa.me/917077600666?text=Hello%20Utkal%20Property,%20I%20am%20interested%20in%20${encodeURIComponent(propData.title)}`}
+                  href={`https://wa.me/918338905897?text=Hello%20Utkal%20Property,%20I%20am%20interested%20in%20${encodeURIComponent(propData.title)}`}
                   target="_blank"
                   rel="noreferrer"
                   className="pdm-modal-wa"

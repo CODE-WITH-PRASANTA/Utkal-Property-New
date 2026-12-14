@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./HomeOne.css";
-import heroimg from "../../assets/hero.webp";
+import heroimg from "../../assets/home-3.webp";
 
 /* ---------------- Skyline data ---------------- */
 const SKYLINE = [

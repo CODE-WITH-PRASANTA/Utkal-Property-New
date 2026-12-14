@@ -8,7 +8,7 @@ const CONTACT = {
   callDisplay: "+91 83389 05897",
   callTel: "+918338905897",
   whatsappDisplay: "+91 70776 00666",
-  whatsapp: "917077600666",
+  whatsapp: "918338905897",
 };
 
 const WHATSAPP_MESSAGE = encodeURIComponent(
