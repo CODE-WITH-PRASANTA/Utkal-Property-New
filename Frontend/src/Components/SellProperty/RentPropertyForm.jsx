@@ -208,7 +208,38 @@ const RentDropdown = ({ id, icon, options, value, onChange, placeholder, error }
 
 const RentPropertyForm = () => {
   const [form, setForm] = useState(INITIAL_RENT_FORM);
+  const [locationOptions, setLocationOptions] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    const fetchLocations = async () => {
+      try {
+        setLoadingLocations(true);
+        const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
+        const json = await res.json();
+        if (active && json.success && Array.isArray(json.data)) {
+          const opts = Array.from(
+            new Set(
+              json.data
+                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(', ') + (l.pincode ? ` - ${l.pincode}` : ''))
+                .filter(Boolean)
+            )
+          );
+          setLocationOptions(opts);
+        }
+      } catch (err) {
+        console.error('Failed to fetch active locations:', err);
+      } finally {
+        if (active) setLoadingLocations(false);
+      }
+    };
+    fetchLocations();
+    return () => {
+      active = false;
+    };
+  }, []);
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -444,15 +475,15 @@ const RentPropertyForm = () => {
             <label className="SellProperty-label" htmlFor="rp-location">
               Property Location <span className="SellProperty-req">*</span>
             </label>
-            <div className={`SellProperty-input ${errors.location ? 'SellProperty-input--error' : ''}`}>
-              <span className="SellProperty-input-icon"><FaMapMarkerAlt /></span>
-              <input
-                id="rp-location"
-                value={form.location}
-                onChange={(e) => setField('location', e.target.value)}
-                placeholder="Area, City, State"
-              />
-            </div>
+            <RentDropdown
+              id="rp-location"
+              icon={<FaMapMarkerAlt />}
+              options={locationOptions}
+              value={form.location}
+              onChange={(val) => setField('location', val)}
+              placeholder={loadingLocations ? 'Loading locations...' : 'Select Location'}
+              error={errors.location}
+            />
             {errors.location && <span className="SellProperty-error">{errors.location}</span>}
           </div>
         </div>

@@ -195,6 +195,8 @@ const AddRent = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(INITIAL_STATE);
+  const [locationOptions, setLocationOptions] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
   const [existingImages, setExistingImages] = useState([]);
   const [newImages, setNewImages] = useState([]);
   const [existingFloorPlans, setExistingFloorPlans] = useState([]);
@@ -206,6 +208,35 @@ const AddRent = () => {
 
   const imgRef = useRef(null);
   const fpRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    const fetchLocations = async () => {
+      try {
+        setLoadingLocations(true);
+        const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
+        const json = await res.json();
+        if (active && json.success && Array.isArray(json.data)) {
+          const opts = Array.from(
+            new Set(
+              json.data
+                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(", ") + (l.pincode ? ` - ${l.pincode}` : ""))
+                .filter(Boolean)
+            )
+          );
+          setLocationOptions(opts);
+        }
+      } catch (err) {
+        console.error("Failed to fetch active locations:", err);
+      } finally {
+        if (active) setLoadingLocations(false);
+      }
+    };
+    fetchLocations();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -435,14 +466,19 @@ const AddRent = () => {
                   placeholder="e.g. 2 BHK Flat for Rent in Patia"
                 />
               </label>
-              <label className="AddRent-field">
+              <div className="AddRent-field">
                 <span>Property Location *</span>
-                <input
+                <AddRentDropdown
+                  options={
+                    form.location && !locationOptions.includes(form.location)
+                      ? [form.location, ...locationOptions]
+                      : locationOptions
+                  }
                   value={form.location}
-                  onChange={(e) => setField("location", e.target.value)}
-                  placeholder="Area, City, State"
+                  onChange={(val) => setField("location", val)}
+                  placeholder={loadingLocations ? "Loading locations..." : "Select Location"}
                 />
-              </label>
+              </div>
               <div className="AddRent-field">
                 <span>Property Type *</span>
                 <AddRentDropdown

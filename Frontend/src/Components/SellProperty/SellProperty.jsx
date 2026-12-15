@@ -466,7 +466,38 @@ const SellProperty = ({ onSubmit }) => {
   const [mode, setMode] = useState('sell');
   const [forms, setForms] = useState({ sell: { ...initial }, rent: { ...initial } });
   const [errors, setErrors] = useState({});
+  const [locationOptions, setLocationOptions] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
   const [imgError, setImgError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    const fetchLocations = async () => {
+      try {
+        setLoadingLocations(true);
+        const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
+        const json = await res.json();
+        if (active && json.success && Array.isArray(json.data)) {
+          const opts = Array.from(
+            new Set(
+              json.data
+                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(', ') + (l.pincode ? ` - ${l.pincode}` : ''))
+                .filter(Boolean)
+            )
+          );
+          setLocationOptions(opts);
+        }
+      } catch (err) {
+        console.error('Failed to fetch active locations:', err);
+      } finally {
+        if (active) setLoadingLocations(false);
+      }
+    };
+    fetchLocations();
+    return () => {
+      active = false;
+    };
+  }, []);
   const [fpError, setFpError] = useState('');
   const [drag, setDrag] = useState(false);
   const [fpDrag, setFpDrag] = useState(false);
@@ -716,8 +747,15 @@ const SellProperty = ({ onSubmit }) => {
                   placeholder={isSell ? 'e.g. 3 BHK Luxury Home' : 'e.g. 3 BHK Luxury Apartment'} />
               </Field>
               <Field id="sp-location" label="Location" required error={err('location')}>
-                <InputBox id="sp-location" icon={<FaMapMarkerAlt />} value={f.location} onChange={txt('location')}
-                  error={err('location')} placeholder="e.g. Patia, Bhubaneswar" />
+                <Dropdown
+                  id="sp-location"
+                  icon={<FaMapMarkerAlt />}
+                  options={locationOptions}
+                  value={f.location}
+                  onChange={(v) => set('location', v)}
+                  placeholder={loadingLocations ? 'Loading locations...' : 'Select Location'}
+                  error={err('location')}
+                />
               </Field>
             </div>
             <div className="SellProperty-grid SellProperty-grid--2">

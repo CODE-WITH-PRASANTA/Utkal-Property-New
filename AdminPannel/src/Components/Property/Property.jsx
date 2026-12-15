@@ -419,6 +419,8 @@ const Property = () => {
 
   const [mode, setMode] = useState("sell");
   const [f, setF] = useState({ ...initial });
+  const [locationOptions, setLocationOptions] = useState([]);
+  const [loadingLocations, setLoadingLocations] = useState(true);
   const [errors, setErrors] = useState({});
   const [loadingInitial, setLoadingInitial] = useState(isEditing);
   const [busy, setBusy] = useState(false);
@@ -437,6 +439,35 @@ const Property = () => {
   };
 
   // Load existing SellRentListing or Property when editing
+  useEffect(() => {
+    let active = true;
+    const fetchLocations = async () => {
+      try {
+        setLoadingLocations(true);
+        const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
+        const json = await res.json();
+        if (active && json.success && Array.isArray(json.data)) {
+          const opts = Array.from(
+            new Set(
+              json.data
+                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(", ") + (l.pincode ? ` - ${l.pincode}` : ""))
+                .filter(Boolean)
+            )
+          );
+          setLocationOptions(opts);
+        }
+      } catch (err) {
+        console.error("Failed to fetch active locations:", err);
+      } finally {
+        if (active) setLoadingLocations(false);
+      }
+    };
+    fetchLocations();
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     if (!isEditing) return;
 
@@ -854,7 +885,18 @@ const Property = () => {
               <InputBox id="pf-title" icon={<FaHome />} value={f.title} onChange={txt("title")} error={err("title")} placeholder="e.g. 3 BHK Luxury Home" />
             </Field>
             <Field id="pf-location" label="Location">
-              <InputBox id="pf-location" icon={<FaMapMarkerAlt />} value={f.location} onChange={txt("location")} placeholder="e.g. Patia, Bhubaneswar" />
+              <SelectBox
+                id="pf-location"
+                icon={<FaMapMarkerAlt />}
+                options={
+                  f.location && !locationOptions.includes(f.location)
+                    ? [f.location, ...locationOptions]
+                    : locationOptions
+                }
+                value={f.location}
+                onChange={(v) => set("location", v)}
+                placeholder={loadingLocations ? "Loading locations..." : "Select Location"}
+              />
             </Field>
           </div>
 

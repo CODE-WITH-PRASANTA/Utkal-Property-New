@@ -22,6 +22,7 @@ const propertySchema = new mongoose.Schema(
       type: String,
       enum: ["sale", "rent"],
       default: "sale",
+      set: (v) => (String(v || "").trim().toLowerCase() === "rent" ? "rent" : "sale"),
     },
     status: {
       type: String,

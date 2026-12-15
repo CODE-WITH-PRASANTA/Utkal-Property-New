@@ -628,47 +628,91 @@ const Property = () => {
   return (
     <section className="pl">
       <div className="pl-layout">
-        {/* ---------- sidebar ---------- */}
-        <aside className="pl-side">
+        {/* ---------- top filter bar ---------- */}
+        <aside className="pl-side pl-topFilter">
           <form className="pl-form" onSubmit={(e) => e.preventDefault()}>
-            <div className="pl-listingTypeFilter" role="group" aria-label="Listing type">
-              {[
-                { key: "all", label: "All" },
-                { key: "sale", label: "For Sale" },
-                { key: "rent", label: "For Rent" },
-              ].map((tab) => (
+            <div className="pl-topPrimaryRow">
+              <div className="pl-listingTypeFilter" role="group" aria-label="Listing type">
+                {[
+                  { key: "all", label: "All" },
+                  { key: "sale", label: "For Sale" },
+                  { key: "rent", label: "For Rent" },
+                ].map((tab) => (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    className={`pl-listingTypeBtn ${listingTypeFilter === tab.key ? "is-active" : ""}`}
+                    onClick={() => setListingTypeFilter(tab.key)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+
+              <label className="pl-search">
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search project, location, or type..."
+                />
+                <IconSearch />
+              </label>
+
+              <div className="pl-topActions">
                 <button
-                  key={tab.key}
                   type="button"
-                  className={`pl-listingTypeBtn ${listingTypeFilter === tab.key ? "is-active" : ""}`}
-                  onClick={() => setListingTypeFilter(tab.key)}
+                  className={`pl-more ${moreOpen ? "is-open" : ""}`}
+                  onClick={() => setMoreOpen(!moreOpen)}
+                  aria-expanded={moreOpen}
                 >
-                  {tab.label}
+                  <span className="pl-more__icon"><IconPlus /></span>
+                  <span>Amenities</span>
+                  {selectedAmenities.length > 0 && (
+                    <span className="pl-amenity-pill">{selectedAmenities.length}</span>
+                  )}
                 </button>
-              ))}
+
+                {selectedAmenities.length > 0 && (
+                  <button
+                    type="button"
+                    className="pl-clear-link"
+                    onClick={() => setSelectedAmenities([])}
+                  >
+                    Clear
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  className="pl-submit"
+                  onClick={() => {
+                    setQuery("");
+                    setListingTypeFilter("all");
+                    setFilters({});
+                    setMinPrice("");
+                    setMaxPrice("");
+                    setMinSqft("");
+                    setMaxSqft("");
+                    setSelectedAmenities([]);
+                  }}
+                >
+                  <span>Reset</span> <IconArrow />
+                </button>
+              </div>
             </div>
 
-            <label className="pl-search">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search project, location, or type..."
-              />
-              <IconSearch />
-            </label>
+            <div className="pl-topControlsGrid">
+              {dynamicFilters.map((f) => (
+                <Select
+                  key={f.key}
+                  label={f.label}
+                  options={f.options}
+                  value={filters[f.key]}
+                  onChange={(v) => setFilter(f.key, v)}
+                />
+              ))}
 
-            {dynamicFilters.map((f) => (
-              <Select
-                key={f.key}
-                label={f.label}
-                options={f.options}
-                value={filters[f.key]}
-                onChange={(v) => setFilter(f.key, v)}
-              />
-            ))}
-
-            <div className="pl-row">
               <input
                 className="pl-input"
                 type="number"
@@ -683,9 +727,7 @@ const Property = () => {
                 value={maxSqft}
                 onChange={(e) => setMaxSqft(e.target.value)}
               />
-            </div>
 
-            <div className="pl-row">
               <Select
                 label="Min. Budget"
                 options={PRICES}
@@ -700,94 +742,47 @@ const Property = () => {
               />
             </div>
 
-            <div className="pl-amenities-header">
-              <button
-                type="button"
-                className={`pl-more ${moreOpen ? "is-open" : ""}`}
-                onClick={() => setMoreOpen(!moreOpen)}
-                aria-expanded={moreOpen}
-              >
-                <span className="pl-more__icon"><IconPlus /></span>
-                <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  Amenities &amp; Features
-                  {selectedAmenities.length > 0 && (
-                    <span className="pl-amenity-pill">{selectedAmenities.length}</span>
-                  )}
-                </span>
-              </button>
+            {moreOpen && (
+              <div className="pl-features is-open">
+                <div className="pl-featuresGrid">
+                  {(showAllAmenities ? allAmenities : allAmenities.slice(0, 10)).map((x) => {
+                    const matchCount = formattedProperties.filter((p) =>
+                      p.amenities.some((a) => matchAmenity(a, x))
+                    ).length;
 
-              {selectedAmenities.length > 0 && (
-                <button
-                  type="button"
-                  className="pl-clear-link"
-                  onClick={() => setSelectedAmenities([])}
-                >
-                  Clear
-                </button>
-              )}
-            </div>
+                    return (
+                      <label key={x} className="pl-check" title={`${x} (${matchCount} properties)`}>
+                        <input
+                          type="checkbox"
+                          checked={selectedAmenities.includes(x)}
+                          onChange={() => toggleAmenity(x)}
+                        />
+                        <span className="pl-check-text">{x}</span>
+                        {matchCount > 0 && (
+                          <span className="pl-check-count">({matchCount})</span>
+                        )}
+                      </label>
+                    );
+                  })}
+                </div>
 
-            <div className={`pl-features ${moreOpen ? "is-open" : ""}`}>
-              <div>
-                {(showAllAmenities ? allAmenities : allAmenities.slice(0, 8)).map((x) => {
-                  const matchCount = formattedProperties.filter((p) =>
-                    p.amenities.some((a) => matchAmenity(a, x))
-                  ).length;
-
-                  return (
-                    <label key={x} className="pl-check" title={`${x} (${matchCount} properties)`}>
-                      <input
-                        type="checkbox"
-                        checked={selectedAmenities.includes(x)}
-                        onChange={() => toggleAmenity(x)}
-                      />
-                      <span className="pl-check-text">{x}</span>
-                      {matchCount > 0 && (
-                        <span className="pl-check-count">({matchCount})</span>
-                      )}
-                    </label>
-                  );
-                })}
+                {allAmenities.length > 10 && (
+                  <button
+                    type="button"
+                    className="pl-show-more-amenities"
+                    onClick={() => setShowAllAmenities(!showAllAmenities)}
+                  >
+                    {showAllAmenities ? "Show Fewer Amenities" : `+ ${allAmenities.length - 10} More Amenities`}
+                  </button>
+                )}
               </div>
-
-              {allAmenities.length > 8 && (
-                <button
-                  type="button"
-                  className="pl-show-more-amenities"
-                  onClick={() => setShowAllAmenities(!showAllAmenities)}
-                >
-                  {showAllAmenities ? "Show Fewer Amenities" : `+ ${allAmenities.length - 8} More Amenities`}
-                </button>
-              )}
-            </div>
-
-            <button
-              type="button"
-              className="pl-submit"
-              onClick={() => {
-                setQuery("");
-                setListingTypeFilter("all");
-                setFilters({});
-                setMinPrice("");
-                setMaxPrice("");
-                setMinSqft("");
-                setMaxSqft("");
-                setSelectedAmenities([]);
-              }}
-            >
-              <span>Reset Filters</span> <IconArrow />
-            </button>
+            )}
           </form>
         </aside>
 
         {/* ---------- results ---------- */}
         <main className="pl-main">
           <div className="pl-bar">
-            <span className="pl-count">
-              {loading
-                ? "Loading properties..."
-                : `${filteredProperties.length} ${filteredProperties.length === 1 ? "property" : "properties"} found`}
-            </span>
             <div className="pl-sort">
               <span>Sort by</span>
               <Select

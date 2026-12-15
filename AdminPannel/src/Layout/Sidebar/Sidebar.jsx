@@ -21,6 +21,7 @@ import {
   FiStar,
   FiMessageSquare,
   FiAward,
+  FiMapPin,
 } from "react-icons/fi";
 
 import logo from "../../assets/logo.webp";
@@ -46,6 +47,20 @@ const menuItems = [
       { text: "Sell Management", path: "/properties/sell", icon: <FiTag size={16} /> },
       { text: "Property Reviews", path: "/properties/reviews", icon: <FiStar size={16} /> },
       
+    ],
+  },
+  {
+    text: "Add Location",
+    path: "/locations",
+    icon: <FiMapPin size={20} />,
+  },
+  {
+    type: "dropdown",
+    text: "Rent Management",
+    icon: <FiKey size={20} />,
+    children: [
+      { text: "Add Rent", path: "/rent/add", icon: <FiPlusSquare size={16} /> },
+      { text: "Manage Rent", path: "/rent", icon: <FiFileText size={16} /> },
     ],
   },
   {
@@ -75,15 +90,6 @@ const menuItems = [
     children: [
       { text: "Add Testimonial", path: "/testimonial/add", icon: <FiPlusSquare size={16} /> },
       { text: "Manage Testimonial", path: "/testimonial", icon: <FiFileText size={16} /> },
-    ],
-  },
-  {
-    type: "dropdown",
-    text: "Rent Management",
-    icon: <FiKey size={20} />,
-    children: [
-      { text: "Add Rent", path: "/rent/add", icon: <FiPlusSquare size={16} /> },
-      { text: "Manage Rent", path: "/rent", icon: <FiFileText size={16} /> },
     ],
   },
   {

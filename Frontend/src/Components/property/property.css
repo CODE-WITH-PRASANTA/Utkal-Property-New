@@ -493,9 +493,11 @@
 
 /* ---------- top bar ---------- */
 .pl-bar {
+  position: relative;
+  z-index: 30;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
   flex-wrap: wrap;
   margin-bottom: 28px;
@@ -1159,4 +1161,159 @@
   background: #1b8d44;
   color: #ffffff;
   box-shadow: 0 4px 10px rgba(27, 141, 68, 0.22);
+}
+
+/* ---------- End-to-End Top Filter Bar Layout ---------- */
+.pl {
+  padding: 28px clamp(14px, 2.5vw, 32px) 72px;
+}
+
+.pl-layout {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.pl-side.pl-topFilter {
+  position: relative;
+  top: 0;
+  width: 100%;
+  background: linear-gradient(135deg, #ffffff 0%, #f4faf6 100%);
+  border: 1px solid #d9e7de;
+  border-radius: 20px;
+  padding: 18px 22px;
+  box-shadow: 0 10px 30px rgba(15, 45, 28, 0.06);
+  animation: none;
+  z-index: 20;
+}
+
+.pl-topFilter .pl-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pl-topPrimaryRow {
+  display: grid;
+  grid-template-columns: auto minmax(240px, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+}
+
+.pl-topPrimaryRow .pl-listingTypeFilter {
+  min-width: 245px;
+}
+
+.pl-topPrimaryRow .pl-search {
+  height: 46px;
+  border-radius: 12px;
+  padding: 0 16px;
+  border-color: #d4e3d9;
+}
+
+.pl-topActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pl-topActions .pl-more {
+  height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid #d4e3d9;
+  background: #ffffff;
+  color: #1c3a29;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.pl-topActions .pl-more.is-open {
+  border-color: #1b8d44;
+  background: #eaf7ef;
+  color: #15803d;
+}
+
+.pl-topActions .pl-submit {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 12px;
+  margin-top: 0;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.pl-topControlsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: center;
+}
+
+.pl-topControlsGrid .pl-select__btn,
+.pl-topControlsGrid .pl-input {
+  height: 44px;
+  border-radius: 11px;
+  font-size: 13.5px;
+  padding: 0 12px;
+  border-color: #d4e3d9;
+  background: #ffffff;
+}
+
+.pl-topFilter .pl-features {
+  display: none;
+}
+
+.pl-topFilter .pl-features.is-open {
+  display: block;
+  padding-top: 12px;
+  border-top: 1px dashed #cfe2d5;
+}
+
+.pl-topFilter .pl-featuresGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: 8px 14px;
+}
+
+.pl-main {
+  width: 100%;
+}
+
+.pl-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+}
+
+@media (max-width: 1140px) {
+  .pl-topPrimaryRow {
+    grid-template-columns: 1fr;
+  }
+  .pl-topActions {
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .pl-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 680px) {
+  .pl-grid {
+    grid-template-columns: 1fr;
+  }
+  .pl-topActions {
+    justify-content: stretch;
+  }
+  .pl-topActions .pl-more,
+  .pl-topActions .pl-submit {
+    flex: 1;
+    justify-content: center;
+  }
 }
