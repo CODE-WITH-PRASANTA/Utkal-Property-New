@@ -6,7 +6,7 @@ const features = [
     id: 1,
     title: "Wide Range of Properties",
     description:
-      "We offer expert legal help for all related property items in Dubai.",
+      "Verified plots, apartments, and RERA-compliant documentation assistance across Bhubaneswar.",
     icon: (
       <>
         <rect x="15" y="7" width="65" height="77" rx="9" />
@@ -20,7 +20,7 @@ const features = [
     id: 2,
     title: "Buy or Rent Homes",
     description:
-      "We sell your home at the best market price and very quickly as well.",
+      "From Patia and Infocity to Khandagiri and Jaydev Vihar, we help you buy or lease quickly at fair value.",
     icon: (
       <>
         <path d="M13 40L42 16a13 13 0 0 1 17 0l29 24v36a9 9 0 0 1-9 9H22a9 9 0 0 1-9-9V40z" />
@@ -32,7 +32,7 @@ const features = [
     id: 3,
     title: "Trusted by Thousands",
     description:
-      "We offer you free consultancy to get a loan for your new home.",
+      "Dedicated guidance on BDA/RERA checks, registry paperwork, and home loan approvals in Odisha.",
     icon: (
       <>
         <path d="M50 10l31 12-3 35c-2 17-14 27-28 34C36 82 24 74 22 57l-3-35 31-12z" />
@@ -83,7 +83,7 @@ const HomeTwo = () => {
           </h2>
 
           <p className="ht2-anim" style={{ "--hd": "0.24s" }}>
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit.
+            Local market insight, transparent pricing, and end-to-end support across the Temple City.
           </p>
 
           <div className="heading-line"></div>
