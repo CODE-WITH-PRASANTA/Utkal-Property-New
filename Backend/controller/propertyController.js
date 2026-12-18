@@ -81,6 +81,7 @@ const createProperty = async (req, res) => {
 
       category: req.body.category || "Residential",
       propertyType: req.body.propertyType || "Apartment",
+      listingType: req.body.listingType === "rent" ? "rent" : "sale",
       status: req.body.status || (isDraft ? "Draft" : "Active"),
 
       price: parseNumber(req.body.price),
@@ -272,6 +273,9 @@ const updateProperty = async (req, res) => {
     if (req.body.description !== undefined) updates.description = req.body.description;
     if (req.body.category !== undefined) updates.category = req.body.category;
     if (req.body.propertyType !== undefined) updates.propertyType = req.body.propertyType;
+    if (req.body.listingType !== undefined) {
+      updates.listingType = req.body.listingType === "rent" ? "rent" : "sale";
+    }
     if (req.body.status !== undefined) updates.status = req.body.status;
 
     if (req.body.price !== undefined) updates.price = parseNumber(req.body.price);

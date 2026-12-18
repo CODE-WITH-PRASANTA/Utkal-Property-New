@@ -419,7 +419,9 @@ const Property = () => {
 
   const [mode, setMode] = useState("sell");
   const [f, setF] = useState({ ...initial });
-  const [locationOptions, setLocationOptions] = useState([]);
+  const [locationsList, setLocationsList] = useState([]);
+  const [selectedState, setSelectedState] = useState("");
+  const [selectedCity, setSelectedCity] = useState("");
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [errors, setErrors] = useState({});
   const [loadingInitial, setLoadingInitial] = useState(isEditing);
@@ -447,14 +449,7 @@ const Property = () => {
         const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
         const json = await res.json();
         if (active && json.success && Array.isArray(json.data)) {
-          const opts = Array.from(
-            new Set(
-              json.data
-                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(", ") + (l.pincode ? ` - ${l.pincode}` : ""))
-                .filter(Boolean)
-            )
-          );
-          setLocationOptions(opts);
+          setLocationsList(json.data);
         }
       } catch (err) {
         console.error("Failed to fetch active locations:", err);
@@ -884,20 +879,48 @@ const Property = () => {
             <Field id="pf-title" label="Property Title" required error={err("title")}>
               <InputBox id="pf-title" icon={<FaHome />} value={f.title} onChange={txt("title")} error={err("title")} placeholder="e.g. 3 BHK Luxury Home" />
             </Field>
-            <Field id="pf-location" label="Location">
+            <Field id="pf-state" label="State">
               <SelectBox
-                id="pf-location"
+                id="pf-state"
                 icon={<FaMapMarkerAlt />}
-                options={
-                  f.location && !locationOptions.includes(f.location)
-                    ? [f.location, ...locationOptions]
-                    : locationOptions
-                }
-                value={f.location}
-                onChange={(v) => set("location", v)}
-                placeholder={loadingLocations ? "Loading locations..." : "Select Location"}
+                options={Array.from(new Set(locationsList.map((l) => l.state).filter(Boolean))).sort((a, b) => a.localeCompare(b))}
+                value={selectedState}
+                onChange={(nextState) => {
+                  setSelectedState(nextState);
+                  setSelectedCity("");
+                  set("location", "");
+                }}
+                placeholder={loadingLocations ? "Loading states..." : "Select State"}
               />
             </Field>
+          </div>
+
+          <div className="PropertyForm-grid PropertyForm-grid--2">
+            <Field id="pf-city" label="City">
+              <SelectBox
+                id="pf-city"
+                icon={<FaMapMarkerAlt />}
+                options={
+                  selectedState
+                    ? Array.from(
+                        new Set(
+                          locationsList
+                            .filter((l) => l.state === selectedState)
+                            .map((l) => l.city)
+                            .filter(Boolean)
+                        )
+                      ).sort((a, b) => a.localeCompare(b))
+                    : []
+                }
+                value={selectedCity}
+                onChange={(nextCity) => {
+                  setSelectedCity(nextCity);
+                  set("location", nextCity && selectedState ? `${nextCity}, ${selectedState}` : nextCity);
+                }}
+                placeholder={selectedState ? "Select City" : "Select State first"}
+              />
+            </Field>
+            <div />
           </div>
 
           <div className="PropertyForm-grid PropertyForm-grid--2">

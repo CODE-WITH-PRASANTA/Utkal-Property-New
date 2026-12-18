@@ -208,7 +208,9 @@ const RentDropdown = ({ id, icon, options, value, onChange, placeholder, error }
 
 const RentPropertyForm = () => {
   const [form, setForm] = useState(INITIAL_RENT_FORM);
-  const [locationOptions, setLocationOptions] = useState([]);
+  const [locationsList, setLocationsList] = useState([]);
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedCity, setSelectedCity] = useState('');
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [errors, setErrors] = useState({});
 
@@ -220,14 +222,7 @@ const RentPropertyForm = () => {
         const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
         const json = await res.json();
         if (active && json.success && Array.isArray(json.data)) {
-          const opts = Array.from(
-            new Set(
-              json.data
-                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(', ') + (l.pincode ? ` - ${l.pincode}` : ''))
-                .filter(Boolean)
-            )
-          );
-          setLocationOptions(opts);
+          setLocationsList(json.data);
         }
       } catch (err) {
         console.error('Failed to fetch active locations:', err);
@@ -471,24 +466,56 @@ const RentPropertyForm = () => {
             {errors.title && <span className="SellProperty-error">{errors.title}</span>}
           </div>
 
-          <div className={`SellProperty-field ${errors.location ? 'SellProperty-field--error' : ''}`}>
-            <label className="SellProperty-label" htmlFor="rp-location">
-              Property Location <span className="SellProperty-req">*</span>
+          <div className={`SellProperty-field ${errors.location && !selectedState ? 'SellProperty-field--error' : ''}`}>
+            <label className="SellProperty-label" htmlFor="rp-state">
+              State <span className="SellProperty-req">*</span>
             </label>
             <RentDropdown
-              id="rp-location"
+              id="rp-state"
               icon={<FaMapMarkerAlt />}
-              options={locationOptions}
-              value={form.location}
-              onChange={(val) => setField('location', val)}
-              placeholder={loadingLocations ? 'Loading locations...' : 'Select Location'}
-              error={errors.location}
+              options={Array.from(new Set(locationsList.map((l) => l.state).filter(Boolean))).sort((a, b) => a.localeCompare(b))}
+              value={selectedState}
+              onChange={(nextState) => {
+                setSelectedState(nextState);
+                setSelectedCity('');
+                setField('location', '');
+              }}
+              placeholder={loadingLocations ? 'Loading states...' : 'Select State'}
+              error={errors.location && !selectedState ? errors.location : ''}
             />
-            {errors.location && <span className="SellProperty-error">{errors.location}</span>}
           </div>
         </div>
 
         <div className="SellProperty-grid SellProperty-grid--2">
+          <div className={`SellProperty-field ${errors.location ? 'SellProperty-field--error' : ''}`}>
+            <label className="SellProperty-label" htmlFor="rp-location">
+              City <span className="SellProperty-req">*</span>
+            </label>
+            <RentDropdown
+              id="rp-location"
+              icon={<FaMapMarkerAlt />}
+              options={
+                selectedState
+                  ? Array.from(
+                      new Set(
+                        locationsList
+                          .filter((l) => l.state === selectedState)
+                          .map((l) => l.city)
+                          .filter(Boolean)
+                      )
+                    ).sort((a, b) => a.localeCompare(b))
+                  : []
+              }
+              value={selectedCity}
+              onChange={(nextCity) => {
+                setSelectedCity(nextCity);
+                setField('location', nextCity && selectedState ? `${nextCity}, ${selectedState}` : nextCity);
+              }}
+              placeholder={selectedState ? 'Select City' : 'Select State first'}
+              error={errors.location}
+            />
+            {errors.location && <span className="SellProperty-error">{errors.location}</span>}
+          </div>
           <div className={`SellProperty-field ${errors.propertyType ? 'SellProperty-field--error' : ''}`}>
             <label className="SellProperty-label" htmlFor="rp-type">
               Property Type <span className="SellProperty-req">*</span>
