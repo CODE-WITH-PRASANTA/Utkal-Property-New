@@ -469,6 +469,8 @@ const SellProperty = ({ onSubmit }) => {
   const [locationsList, setLocationsList] = useState([]);
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
+  const [selectedArea, setSelectedArea] = useState('');
+  const [selectedPincode, setSelectedPincode] = useState('');
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [imgError, setImgError] = useState('');
 
@@ -750,6 +752,8 @@ const SellProperty = ({ onSubmit }) => {
                   onChange={(nextState) => {
                     setSelectedState(nextState);
                     setSelectedCity('');
+                    setSelectedArea('');
+                    setSelectedPincode('');
                     set('location', '');
                   }}
                   placeholder={loadingLocations ? 'Loading states...' : 'Select State'}
@@ -758,9 +762,9 @@ const SellProperty = ({ onSubmit }) => {
               </Field>
             </div>
             <div className="SellProperty-grid SellProperty-grid--2">
-              <Field id="sp-location" label="City" required error={err('location')}>
+              <Field id="sp-city" label="City" required error={err('location')}>
                 <Dropdown
-                  id="sp-location"
+                  id="sp-city"
                   icon={<FaMapMarkerAlt />}
                   options={
                     selectedState
@@ -777,10 +781,57 @@ const SellProperty = ({ onSubmit }) => {
                   value={selectedCity}
                   onChange={(nextCity) => {
                     setSelectedCity(nextCity);
-                    set('location', nextCity && selectedState ? `${nextCity}, ${selectedState}` : nextCity);
+                    setSelectedArea('');
+                    setSelectedPincode('');
+                    set('location', '');
                   }}
                   placeholder={selectedState ? 'Select City' : 'Select State first'}
+                  error={err('location') && !selectedCity ? err('location') : ''}
+                />
+              </Field>
+              <Field id="sp-location" label="Area / Locality" required error={err('location')}>
+                <Dropdown
+                  id="sp-location"
+                  icon={<FaMapMarkerAlt />}
+                  options={
+                    selectedState && selectedCity
+                      ? Array.from(
+                          new Set(
+                            locationsList
+                              .filter((l) => l.state === selectedState && l.city === selectedCity)
+                              .map((l) => l.area)
+                              .filter(Boolean)
+                          )
+                        ).sort((a, b) => a.localeCompare(b))
+                      : []
+                  }
+                  value={selectedArea}
+                  onChange={(nextArea) => {
+                    setSelectedArea(nextArea);
+                    const match = locationsList.find(
+                      (l) => l.state === selectedState && l.city === selectedCity && l.area === nextArea
+                    );
+                    const pin = match?.pincode || '';
+                    setSelectedPincode(pin);
+                    set(
+                      'location',
+                      [nextArea, selectedCity, selectedState].filter(Boolean).join(', ') +
+                        (pin ? ` - ${pin}` : '')
+                    );
+                  }}
+                  placeholder={selectedCity ? 'Select Area / Locality' : 'Select City first'}
                   error={err('location')}
+                />
+              </Field>
+            </div>
+            <div className="SellProperty-grid SellProperty-grid--2">
+              <Field id="sp-pincode" label="Pincode">
+                <InputBox
+                  id="sp-pincode"
+                  icon={<FaMapMarkerAlt />}
+                  value={selectedPincode}
+                  readOnly
+                  placeholder="Auto-filled from Area / Locality"
                 />
               </Field>
               <div />

@@ -422,6 +422,8 @@ const Property = () => {
   const [locationsList, setLocationsList] = useState([]);
   const [selectedState, setSelectedState] = useState("");
   const [selectedCity, setSelectedCity] = useState("");
+  const [selectedArea, setSelectedArea] = useState("");
+  const [selectedPincode, setSelectedPincode] = useState("");
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [errors, setErrors] = useState({});
   const [loadingInitial, setLoadingInitial] = useState(isEditing);
@@ -462,6 +464,55 @@ const Property = () => {
       active = false;
     };
   }, []);
+
+  // Sync saved location into State, City, Area & Pincode when editing
+  useEffect(() => {
+    if (!isEditing || !f.location) return;
+    if (selectedState || selectedCity || selectedArea) return;
+
+    const raw = String(f.location).trim();
+    if (!raw) return;
+
+    const pinMatch = raw.match(/\s*-\s*(\d{6})\s*$/);
+    const extractedPin = pinMatch ? pinMatch[1] : "";
+    const withoutPin = pinMatch ? raw.slice(0, pinMatch.index).trim() : raw;
+    const parts = withoutPin.split(",").map((s) => s.trim()).filter(Boolean);
+
+    // 1. Try matching against loaded locationsList
+    const exactMatch = locationsList.find((l) => {
+      const fullA = [l.area, l.city, l.state].filter(Boolean).join(", ").toLowerCase();
+      return (
+        fullA === withoutPin.toLowerCase() ||
+        (parts.length >= 3 &&
+          l.area?.toLowerCase() === parts[0].toLowerCase() &&
+          l.city?.toLowerCase() === parts[1].toLowerCase() &&
+          l.state?.toLowerCase() === parts[2].toLowerCase()) ||
+        (parts.length === 2 &&
+          l.area?.toLowerCase() === parts[0].toLowerCase() &&
+          l.city?.toLowerCase() === parts[1].toLowerCase())
+      );
+    });
+
+    if (exactMatch) {
+      setSelectedState(exactMatch.state || "");
+      setSelectedCity(exactMatch.city || "");
+      setSelectedArea(exactMatch.area || "");
+      setSelectedPincode(exactMatch.pincode || extractedPin || "");
+      return;
+    }
+
+    // 2. Fallback parse from string parts
+    if (parts.length >= 3) {
+      setSelectedArea(parts[0]);
+      setSelectedCity(parts[1]);
+      setSelectedState(parts[2]);
+      setSelectedPincode(extractedPin);
+    } else if (parts.length === 2) {
+      setSelectedCity(parts[0]);
+      setSelectedState(parts[1]);
+      setSelectedPincode(extractedPin);
+    }
+  }, [isEditing, f.location, locationsList, selectedState, selectedCity, selectedArea]);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -883,11 +934,18 @@ const Property = () => {
               <SelectBox
                 id="pf-state"
                 icon={<FaMapMarkerAlt />}
-                options={Array.from(new Set(locationsList.map((l) => l.state).filter(Boolean))).sort((a, b) => a.localeCompare(b))}
+                options={Array.from(
+                  new Set([
+                    ...locationsList.map((l) => l.state).filter(Boolean),
+                    ...(selectedState ? [selectedState] : []),
+                  ])
+                ).sort((a, b) => a.localeCompare(b))}
                 value={selectedState}
                 onChange={(nextState) => {
                   setSelectedState(nextState);
                   setSelectedCity("");
+                  setSelectedArea("");
+                  setSelectedPincode("");
                   set("location", "");
                 }}
                 placeholder={loadingLocations ? "Loading states..." : "Select State"}
@@ -903,21 +961,70 @@ const Property = () => {
                 options={
                   selectedState
                     ? Array.from(
-                        new Set(
-                          locationsList
+                        new Set([
+                          ...locationsList
                             .filter((l) => l.state === selectedState)
                             .map((l) => l.city)
-                            .filter(Boolean)
-                        )
+                            .filter(Boolean),
+                          ...(selectedCity ? [selectedCity] : []),
+                        ])
                       ).sort((a, b) => a.localeCompare(b))
                     : []
                 }
                 value={selectedCity}
                 onChange={(nextCity) => {
                   setSelectedCity(nextCity);
-                  set("location", nextCity && selectedState ? `${nextCity}, ${selectedState}` : nextCity);
+                  setSelectedArea("");
+                  setSelectedPincode("");
+                  set("location", "");
                 }}
                 placeholder={selectedState ? "Select City" : "Select State first"}
+              />
+            </Field>
+            <Field id="pf-area" label="Area / Locality *">
+              <SelectBox
+                id="pf-area"
+                icon={<FaMapMarkerAlt />}
+                options={
+                  selectedState && selectedCity
+                    ? Array.from(
+                        new Set([
+                          ...locationsList
+                            .filter((l) => l.state === selectedState && l.city === selectedCity)
+                            .map((l) => l.area)
+                            .filter(Boolean),
+                          ...(selectedArea ? [selectedArea] : []),
+                        ])
+                      ).sort((a, b) => a.localeCompare(b))
+                    : []
+                }
+                value={selectedArea}
+                onChange={(nextArea) => {
+                  setSelectedArea(nextArea);
+                  const match = locationsList.find(
+                    (l) => l.state === selectedState && l.city === selectedCity && l.area === nextArea
+                  );
+                  const pin = match?.pincode || "";
+                  setSelectedPincode(pin);
+                  set(
+                    "location",
+                    [nextArea, selectedCity, selectedState].filter(Boolean).join(", ") +
+                      (pin ? ` - ${pin}` : "")
+                  );
+                }}
+                placeholder={selectedCity ? "Select Area / Locality" : "Select City first"}
+              />
+            </Field>
+          </div>
+
+          <div className="PropertyForm-grid PropertyForm-grid--2">
+            <Field id="pf-pincode" label="Pincode">
+              <InputBox
+                id="pf-pincode"
+                icon={<FaMapMarkerAlt />}
+                value={selectedPincode}
+                readOnly
+                placeholder="Auto-filled from Area / Locality"
               />
             </Field>
             <div />

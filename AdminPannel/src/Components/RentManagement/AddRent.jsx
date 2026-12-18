@@ -195,7 +195,11 @@ const AddRent = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState(INITIAL_STATE);
-  const [locationOptions, setLocationOptions] = useState([]);
+  const [locationsList, setLocationsList] = useState([]);
+  const [selectedState, setSelectedState] = useState("");
+  const [selectedCity, setSelectedCity] = useState("");
+  const [selectedArea, setSelectedArea] = useState("");
+  const [selectedPincode, setSelectedPincode] = useState("");
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [existingImages, setExistingImages] = useState([]);
   const [newImages, setNewImages] = useState([]);
@@ -217,14 +221,7 @@ const AddRent = () => {
         const res = await fetch(`${API_ENDPOINTS.LOCATIONS}?status=Active`);
         const json = await res.json();
         if (active && json.success && Array.isArray(json.data)) {
-          const opts = Array.from(
-            new Set(
-              json.data
-                .map((l) => [l.area, l.city, l.state].filter(Boolean).join(", ") + (l.pincode ? ` - ${l.pincode}` : ""))
-                .filter(Boolean)
-            )
-          );
-          setLocationOptions(opts);
+          setLocationsList(json.data);
         }
       } catch (err) {
         console.error("Failed to fetch active locations:", err);
@@ -237,6 +234,53 @@ const AddRent = () => {
       active = false;
     };
   }, []);
+
+  // Sync saved location into State, City, Area & Pincode when editing
+  useEffect(() => {
+    if (!isEdit || !form.location) return;
+    if (selectedState || selectedCity || selectedArea) return;
+
+    const raw = String(form.location).trim();
+    if (!raw) return;
+
+    const pinMatch = raw.match(/\s*-\s*(\d{6})\s*$/);
+    const extractedPin = pinMatch ? pinMatch[1] : "";
+    const withoutPin = pinMatch ? raw.slice(0, pinMatch.index).trim() : raw;
+    const parts = withoutPin.split(",").map((s) => s.trim()).filter(Boolean);
+
+    const exactMatch = locationsList.find((l) => {
+      const fullA = [l.area, l.city, l.state].filter(Boolean).join(", ").toLowerCase();
+      return (
+        fullA === withoutPin.toLowerCase() ||
+        (parts.length >= 3 &&
+          l.area?.toLowerCase() === parts[0].toLowerCase() &&
+          l.city?.toLowerCase() === parts[1].toLowerCase() &&
+          l.state?.toLowerCase() === parts[2].toLowerCase()) ||
+        (parts.length === 2 &&
+          l.area?.toLowerCase() === parts[0].toLowerCase() &&
+          l.city?.toLowerCase() === parts[1].toLowerCase())
+      );
+    });
+
+    if (exactMatch) {
+      setSelectedState(exactMatch.state || "");
+      setSelectedCity(exactMatch.city || "");
+      setSelectedArea(exactMatch.area || "");
+      setSelectedPincode(exactMatch.pincode || extractedPin || "");
+      return;
+    }
+
+    if (parts.length >= 3) {
+      setSelectedArea(parts[0]);
+      setSelectedCity(parts[1]);
+      setSelectedState(parts[2]);
+      setSelectedPincode(extractedPin);
+    } else if (parts.length === 2) {
+      setSelectedCity(parts[0]);
+      setSelectedState(parts[1]);
+      setSelectedPincode(extractedPin);
+    }
+  }, [isEdit, form.location, locationsList, selectedState, selectedCity, selectedArea]);
 
   useEffect(() => {
     if (!isEdit) return;
@@ -467,18 +511,92 @@ const AddRent = () => {
                 />
               </label>
               <div className="AddRent-field">
-                <span>Property Location *</span>
+                <span>State *</span>
                 <AddRentDropdown
-                  options={
-                    form.location && !locationOptions.includes(form.location)
-                      ? [form.location, ...locationOptions]
-                      : locationOptions
-                  }
-                  value={form.location}
-                  onChange={(val) => setField("location", val)}
-                  placeholder={loadingLocations ? "Loading locations..." : "Select Location"}
+                  options={Array.from(
+                    new Set([
+                      ...locationsList.map((l) => l.state).filter(Boolean),
+                      ...(selectedState ? [selectedState] : []),
+                    ])
+                  ).sort((a, b) => a.localeCompare(b))}
+                  value={selectedState}
+                  onChange={(nextState) => {
+                    setSelectedState(nextState);
+                    setSelectedCity("");
+                    setSelectedArea("");
+                    setSelectedPincode("");
+                    setField("location", "");
+                  }}
+                  placeholder={loadingLocations ? "Loading states..." : "Select State"}
                 />
               </div>
+              <div className="AddRent-field">
+                <span>City *</span>
+                <AddRentDropdown
+                  options={
+                    selectedState
+                      ? Array.from(
+                          new Set([
+                            ...locationsList
+                              .filter((l) => l.state === selectedState)
+                              .map((l) => l.city)
+                              .filter(Boolean),
+                            ...(selectedCity ? [selectedCity] : []),
+                          ])
+                        ).sort((a, b) => a.localeCompare(b))
+                      : []
+                  }
+                  value={selectedCity}
+                  onChange={(nextCity) => {
+                    setSelectedCity(nextCity);
+                    setSelectedArea("");
+                    setSelectedPincode("");
+                    setField("location", "");
+                  }}
+                  placeholder={selectedState ? "Select City" : "Select State first"}
+                />
+              </div>
+              <div className="AddRent-field">
+                <span>Area / Locality *</span>
+                <AddRentDropdown
+                  options={
+                    selectedState && selectedCity
+                      ? Array.from(
+                          new Set([
+                            ...locationsList
+                              .filter((l) => l.state === selectedState && l.city === selectedCity)
+                              .map((l) => l.area)
+                              .filter(Boolean),
+                            ...(selectedArea ? [selectedArea] : []),
+                          ])
+                        ).sort((a, b) => a.localeCompare(b))
+                      : []
+                  }
+                  value={selectedArea}
+                  onChange={(nextArea) => {
+                    setSelectedArea(nextArea);
+                    const match = locationsList.find(
+                      (l) => l.state === selectedState && l.city === selectedCity && l.area === nextArea
+                    );
+                    const pin = match?.pincode || "";
+                    setSelectedPincode(pin);
+                    setField(
+                      "location",
+                      [nextArea, selectedCity, selectedState].filter(Boolean).join(", ") +
+                        (pin ? ` - ${pin}` : "")
+                    );
+                  }}
+                  placeholder={selectedCity ? "Select Area / Locality" : "Select City first"}
+                />
+              </div>
+              <label className="AddRent-field">
+                <span>Pincode</span>
+                <input
+                  value={selectedPincode}
+                  readOnly
+                  placeholder="Auto-filled from Area / Locality"
+                />
+              </label>
               <div className="AddRent-field">
                 <span>Property Type *</span>
                 <AddRentDropdown

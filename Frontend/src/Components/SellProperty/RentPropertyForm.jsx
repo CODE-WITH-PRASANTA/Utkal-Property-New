@@ -211,6 +211,8 @@ const RentPropertyForm = () => {
   const [locationsList, setLocationsList] = useState([]);
   const [selectedState, setSelectedState] = useState('');
   const [selectedCity, setSelectedCity] = useState('');
+  const [selectedArea, setSelectedArea] = useState('');
+  const [selectedPincode, setSelectedPincode] = useState('');
   const [loadingLocations, setLoadingLocations] = useState(true);
   const [errors, setErrors] = useState({});
 
@@ -478,6 +480,8 @@ const RentPropertyForm = () => {
               onChange={(nextState) => {
                 setSelectedState(nextState);
                 setSelectedCity('');
+                setSelectedArea('');
+                setSelectedPincode('');
                 setField('location', '');
               }}
               placeholder={loadingLocations ? 'Loading states...' : 'Select State'}
@@ -487,12 +491,12 @@ const RentPropertyForm = () => {
         </div>
 
         <div className="SellProperty-grid SellProperty-grid--2">
-          <div className={`SellProperty-field ${errors.location ? 'SellProperty-field--error' : ''}`}>
-            <label className="SellProperty-label" htmlFor="rp-location">
+          <div className={`SellProperty-field ${errors.location && !selectedCity ? 'SellProperty-field--error' : ''}`}>
+            <label className="SellProperty-label" htmlFor="rp-city">
               City <span className="SellProperty-req">*</span>
             </label>
             <RentDropdown
-              id="rp-location"
+              id="rp-city"
               icon={<FaMapMarkerAlt />}
               options={
                 selectedState
@@ -509,13 +513,74 @@ const RentPropertyForm = () => {
               value={selectedCity}
               onChange={(nextCity) => {
                 setSelectedCity(nextCity);
-                setField('location', nextCity && selectedState ? `${nextCity}, ${selectedState}` : nextCity);
+                setSelectedArea('');
+                setSelectedPincode('');
+                setField('location', '');
               }}
               placeholder={selectedState ? 'Select City' : 'Select State first'}
+              error={errors.location && !selectedCity ? errors.location : ''}
+            />
+          </div>
+
+          <div className={`SellProperty-field ${errors.location ? 'SellProperty-field--error' : ''}`}>
+            <label className="SellProperty-label" htmlFor="rp-location">
+              Area / Locality <span className="SellProperty-req">*</span>
+            </label>
+            <RentDropdown
+              id="rp-location"
+              icon={<FaMapMarkerAlt />}
+              options={
+                selectedState && selectedCity
+                  ? Array.from(
+                      new Set(
+                        locationsList
+                          .filter((l) => l.state === selectedState && l.city === selectedCity)
+                          .map((l) => l.area)
+                          .filter(Boolean)
+                      )
+                    ).sort((a, b) => a.localeCompare(b))
+                  : []
+              }
+              value={selectedArea}
+              onChange={(nextArea) => {
+                setSelectedArea(nextArea);
+                const match = locationsList.find(
+                  (l) => l.state === selectedState && l.city === selectedCity && l.area === nextArea
+                );
+                const pin = match?.pincode || '';
+                setSelectedPincode(pin);
+                setField(
+                  'location',
+                  [nextArea, selectedCity, selectedState].filter(Boolean).join(', ') +
+                    (pin ? ` - ${pin}` : '')
+                );
+              }}
+              placeholder={selectedCity ? 'Select Area / Locality' : 'Select City first'}
               error={errors.location}
             />
             {errors.location && <span className="SellProperty-error">{errors.location}</span>}
           </div>
+        </div>
+
+        <div className="SellProperty-grid SellProperty-grid--2">
+          <div className="SellProperty-field">
+            <label className="SellProperty-label" htmlFor="rp-pincode">
+              Pincode
+            </label>
+            <div className="SellProperty-input">
+              <span className="SellProperty-input-icon"><FaMapMarkerAlt /></span>
+              <input
+                id="rp-pincode"
+                value={selectedPincode}
+                readOnly
+                placeholder="Auto-filled from Area / Locality"
+              />
+            </div>
+          </div>
+          <div />
+        </div>
+
+        <div className="SellProperty-grid SellProperty-grid--2">
           <div className={`SellProperty-field ${errors.propertyType ? 'SellProperty-field--error' : ''}`}>
             <label className="SellProperty-label" htmlFor="rp-type">
               Property Type <span className="SellProperty-req">*</span>
